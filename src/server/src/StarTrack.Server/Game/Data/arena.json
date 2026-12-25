@@ -1,0 +1,111 @@
+{
+  "sources": [
+    "https://m.87g.com/zixun/97990.html",
+    "https://m.diyiyou.com/news/gnxw/109400.html",
+    "https://app.3dmgame.com/news/39594.html",
+    "https://app.ali213.net/mip/news/124467.html",
+    "https://card.weibo.com/article/m/show/id/2309404392185364611434",
+    "https://akatuki.swiki.jp/index.php?%E5%B0%8F%E3%83%8D%E3%82%BF%E3%83%BB%E5%B0%8F%E6%8A%80",
+    "https://gamerch.com/akatuki-database/entry/145210",
+    "https://akatuki.swiki.jp/index.php?Comments%2F%E6%AD%A6%E8%A1%93%E5%A4%A7%E4%BC%9A",
+    "https://akatuki.swiki.jp/index.php?cmd=backup&action=source&page=Comments%2F%E6%AD%A6%E8%A1%93%E5%A4%A7%E4%BC%9A&age=22",
+    "https://akatuki.swiki.jp/index.php?%E6%9C%9F%E9%99%90%E4%BB%98%E3%81%8D%E5%AE%9F%E7%B8%BE"
+  ],
+  "season": {
+    "reset_weekday": 4,
+    "reset_hour": 6,
+    "utc_offset_hours": 8,
+    "initial_score": 1000,
+    "win_score": 25,
+    "upset_gap": 25000,
+    "upset_score": 50,
+    "daily_win_bonus_at": 5,
+    "daily_win_bonus": 50,
+    "daily_free_battles": 5,
+    "paid_ladder": [10, 20, 40, 60],
+    "bp_max": 3,
+    "bp_regen_minutes": 60,
+    "max_losses_per_opponent": 3,
+    "ladder_size": 1000,
+    "max_records": 30,
+    "opponent_count": 5
+  },
+  "theme_text": 200007506,
+  "battle_title": 200007502,
+  "battle_desc": 200007503,
+  "reward_pages": [
+    [
+      { "lower": 0, "upper": 0, "items": [{ "id": 86, "count": 1000 }] },
+      { "lower": 1, "upper": 4, "items": [{ "id": 86, "count": 800 }] },
+      { "lower": 5, "upper": 9, "items": [{ "id": 86, "count": 600 }] },
+      { "lower": 10, "upper": 49, "items": [{ "id": 86, "count": 400 }] },
+      { "lower": 50, "upper": 99, "items": [{ "id": 86, "count": 300 }] },
+      { "lower": 100, "upper": 499, "items": [{ "id": 86, "count": 200 }] },
+      { "lower": 500, "upper": 999, "items": [{ "id": 86, "count": 150 }] },
+      { "lower": 1000, "upper": 99999, "items": [{ "id": 86, "count": 100 }] }
+    ],
+    [
+      { "lower": 0, "upper": 5, "items": [{ "id": 86, "count": 300 }] },
+      { "lower": 6, "upper": 20, "items": [{ "id": 86, "count": 200 }] },
+      { "lower": 21, "upper": 50, "items": [{ "id": 86, "count": 150 }] },
+      { "lower": 51, "upper": 100, "items": [{ "id": 86, "count": 100 }] }
+    ],
+    [
+      { "lower": 0, "upper": 1249, "items": [{ "id": 86, "count": 50 }] },
+      { "lower": 1250, "upper": 1499, "items": [{ "id": 86, "count": 80 }] },
+      { "lower": 1500, "upper": 1749, "items": [{ "id": 86, "count": 120 }] },
+      { "lower": 1750, "upper": 1999, "items": [{ "id": 86, "count": 160 }] },
+      { "lower": 2000, "upper": 99999, "items": [{ "id": 86, "count": 220 }] }
+    ],
+    [
+      { "lower": 0, "upper": 4, "items": [{ "id": 86, "count": 50 }] },
+      { "lower": 5, "upper": 9, "items": [{ "id": 86, "count": 80 }] },
+      { "lower": 10, "upper": 19, "items": [{ "id": 86, "count": 120 }] },
+      { "lower": 20, "upper": 49, "items": [{ "id": 86, "count": 200 }] },
+      { "lower": 50, "upper": 99999, "items": [{ "id": 86, "count": 300 }] }
+    ]
+  ],
+  "weekly_rewards": [
+    { "max_rank": 1, "medals": 3000 },
+    { "max_rank": 2, "medals": 2500 },
+    { "max_rank": 3, "medals": 2000 },
+    { "max_rank": 10, "medals": 1500 },
+    { "max_rank": 30, "medals": 1000 },
+    { "max_rank": 100, "medals": 800 },
+    { "max_rank": 300, "medals": 600 },
+    { "max_rank": 500, "medals": 500 },
+    { "max_rank": 1000, "medals": 400 },
+    { "max_rank": 2000, "medals": 300 },
+    { "max_rank": 5000, "medals": 200 },
+    { "max_rank": 0, "medals": 100 }
+  ],
+  "shop": {
+    "version": 1,
+    "bands": [
+      {
+        "band": 2,
+        "rows": [
+          { "item": 300, "count": 1, "cost": 300, "cost_id": 159335, "limit": 1 },
+          { "item": 250, "count": 1, "cost": 150, "cost_id": 159252, "limit": 1 },
+          { "item": 249, "count": 2, "cost": 100, "cost_id": 159271, "limit": 1 }
+        ]
+      },
+      {
+        "band": 1,
+        "rows": [
+          { "item": 248, "count": 2, "cost": 60, "cost_id": 159251, "limit": 2 },
+          { "item": 247, "count": 3, "cost": 35, "cost_id": 159233, "limit": 2 },
+          { "item": 241, "count": 1, "cost": 23, "cost_id": 159232, "limit": 2 }
+        ]
+      },
+      {
+        "band": 0,
+        "rows": [
+          { "item": 247, "count": 1, "cost": 15, "cost_id": 159231, "limit": 5 },
+          { "item": 242, "count": 1, "cost": 7, "cost_id": 159236, "limit": 5 },
+          { "item": 243, "count": 1, "cost": 3, "cost_id": 159234, "limit": 5 }
+        ]
+      }
+    ]
+  }
+}

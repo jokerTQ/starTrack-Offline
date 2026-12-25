@@ -1,0 +1,61 @@
+{
+ "sources": [
+  "skill rows with EnType 3 whose short description (int32_62) states the numbers; the add list is a Basic-case shell the client never reads"
+ ],
+ "pursuit": {
+  "127934": {
+   "chance": 50,
+   "power": 120,
+   "enemy_cp_loss": 10,
+   "scraft_chance": 5,
+   "scraft_cp": 100,
+   "damage_percent": 15,
+   "craft_sub_type": 2,
+   "scraft_sub_type": 1,
+   "statuses": [
+    9195,
+    9201,
+    9207,
+    8267,
+    724
+   ],
+   "source": "skill 127934 desc text 758931: 1.使用“音速攻击·改”、“零·飞狼碎击拳·改”攻击敌人时，有50%概率额外触发一次追击效果。"
+  },
+  "127935": {
+   "chance": 75,
+   "power": 120,
+   "enemy_cp_loss": 10,
+   "scraft_chance": 10,
+   "scraft_cp": 100,
+   "damage_percent": 25,
+   "craft_sub_type": 2,
+   "scraft_sub_type": 1,
+   "statuses": [
+    9196,
+    9202,
+    9208,
+    8267,
+    724
+   ],
+   "source": "skill 127935 desc text 758932: 1.使用“音速攻击·改”、“零·飞狼碎击拳·改”攻击敌人时，有75%概率额外触发一次追击效果。"
+  },
+  "127936": {
+   "chance": 100,
+   "power": 120,
+   "enemy_cp_loss": 10,
+   "scraft_chance": 10,
+   "scraft_cp": 100,
+   "damage_percent": 35,
+   "craft_sub_type": 2,
+   "scraft_sub_type": 1,
+   "statuses": [
+    9197,
+    9203,
+    9208,
+    8267,
+    724
+   ],
+   "source": "skill 127936 desc text 758933: 1.使用“音速攻击·改”、“零·飞狼碎击拳·改”攻击敌人时，有100%概率额外触发一次追击效果。"
+  }
+ }
+}

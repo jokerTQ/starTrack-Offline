@@ -1,0 +1,57 @@
+{
+  "boxes": [
+    { "id": 1043711, "name": "米拉×50", "breakType": 5, "slots": [ { "type": 1, "id": 16, "amount": 50 } ] },
+    { "id": 1043716, "name": "米拉×100", "breakType": 5, "slots": [ { "type": 1, "id": 16, "amount": 100 } ] },
+    { "id": 1043721, "name": "米拉×200", "breakType": 5, "slots": [ { "type": 1, "id": 16, "amount": 200 } ] },
+    { "id": 1043726, "name": "米拉×300", "breakType": 5, "slots": [ { "type": 1, "id": 16, "amount": 300 } ] },
+    { "id": 55001, "name": "米拉×500", "breakType": 5, "slots": [ { "type": 1, "id": 16, "amount": 500 } ] },
+    { "id": 106001, "name": "米拉×1000", "breakType": 5, "slots": [ { "type": 1, "id": 16, "amount": 1000 } ] },
+    { "id": 900727, "name": "米拉×2000", "breakType": 5, "slots": [ { "type": 1, "id": 16, "amount": 2000 } ] },
+    { "id": 1143735, "name": "米拉×3000", "breakType": 5, "slots": [ { "type": 1, "id": 16, "amount": 3000 } ] },
+    { "id": 1143502, "name": "米拉×5000 + 初级强化石×5", "breakType": 3, "slots": [ { "type": 1, "id": 16, "amount": 5000 }, { "type": 2, "id": 75601, "amount": 5 } ] },
+    { "id": 20004, "name": "铜×3", "breakType": 3, "slots": [ { "type": 2, "id": 75051, "amount": 3 } ] },
+    { "id": 20005, "name": "铜×4", "breakType": 3, "slots": [ { "type": 2, "id": 75051, "amount": 4 } ] },
+    { "id": 20006, "name": "铜×5", "breakType": 3, "slots": [ { "type": 2, "id": 75051, "amount": 5 } ] },
+    { "id": 200096, "name": "琥珀×20", "breakType": 3, "slots": [ { "type": 2, "id": 75101, "amount": 20 } ] },
+    { "id": 200110, "name": "中和剂×5", "breakType": 3, "slots": [ { "type": 2, "id": 75301, "amount": 5 } ] },
+    { "id": 200059, "name": "中和剂×50", "breakType": 3, "slots": [ { "type": 2, "id": 75301, "amount": 50 } ] },
+    { "id": 200103, "name": "初级强化石×5", "breakType": 3, "slots": [ { "type": 2, "id": 75601, "amount": 5 } ] }
+  ],
+  "breakBoxes": {
+    "1": [
+      { "gift": 0, "weight": 18 },
+      { "gift": 1043711, "weight": 22 },
+      { "gift": 1043716, "weight": 18 },
+      { "gift": 1043721, "weight": 12 },
+      { "gift": 1043726, "weight": 8 },
+      { "gift": 20004, "weight": 10 },
+      { "gift": 200110, "weight": 7 },
+      { "gift": 200103, "weight": 3 },
+      { "gift": 200096, "weight": 2 }
+    ],
+    "2": [
+      { "gift": 0, "weight": 10 },
+      { "gift": 1043721, "weight": 15 },
+      { "gift": 1043726, "weight": 15 },
+      { "gift": 55001, "weight": 18 },
+      { "gift": 106001, "weight": 10 },
+      { "gift": 20006, "weight": 8 },
+      { "gift": 200096, "weight": 8 },
+      { "gift": 200110, "weight": 8 },
+      { "gift": 200103, "weight": 5 },
+      { "gift": 900727, "weight": 3 }
+    ],
+    "3": [
+      { "gift": 0, "weight": 5 },
+      { "gift": 55001, "weight": 10 },
+      { "gift": 106001, "weight": 20 },
+      { "gift": 900727, "weight": 18 },
+      { "gift": 1143735, "weight": 12 },
+      { "gift": 1143502, "weight": 8 },
+      { "gift": 200059, "weight": 7 },
+      { "gift": 200096, "weight": 5 },
+      { "gift": 200103, "weight": 10 },
+      { "gift": 20006, "weight": 5 }
+    ]
+  }
+}

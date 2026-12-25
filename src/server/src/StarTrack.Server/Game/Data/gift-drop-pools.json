@@ -1,0 +1,544 @@
+{
+  "version": 1,
+  "sources": [
+    "giftbox type-4 references in story-content/daily-quests/melee-stages/continuous-stages",
+    "itemdrop + itemdrop_CNAN"
+  ],
+  "pools": {
+    "79": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 131,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 131,
+          "amount": 2
+        }
+      ],
+      "star": false
+    },
+    "80": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 131,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 131,
+          "amount": 2
+        },
+        {
+          "type": 2,
+          "id": 131,
+          "amount": 3
+        },
+        {
+          "type": 2,
+          "id": 131,
+          "amount": 4
+        }
+      ],
+      "star": false
+    },
+    "100001": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 3
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 4
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 5
+        }
+      ],
+      "star": false
+    },
+    "100002": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 6
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 7
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 8
+        }
+      ],
+      "star": false
+    },
+    "100003": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 9
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 10
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 11
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 12
+        }
+      ],
+      "star": false
+    },
+    "100011": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 6
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 7
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 8
+        }
+      ],
+      "star": false
+    },
+    "100012": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 9
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 10
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 11
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 12
+        }
+      ],
+      "star": false
+    },
+    "100013": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 12
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 13
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 14
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 15
+        },
+        {
+          "type": 2,
+          "id": 1077,
+          "amount": 16
+        }
+      ],
+      "star": false
+    },
+    "200000001": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 300016,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 300116,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 300216,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 300316,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 300416,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 300516,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 300616,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 300716,
+          "amount": 1
+        }
+      ],
+      "star": false
+    },
+    "200000002": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 302016,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 302116,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 302216,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 302316,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 302416,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 302516,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 302616,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 302716,
+          "amount": 1
+        }
+      ],
+      "star": false
+    },
+    "200000003": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 304016,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 304116,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 304216,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 304316,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 304416,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 304516,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 304616,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 304716,
+          "amount": 1
+        }
+      ],
+      "star": false
+    },
+    "200000004": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 306016,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 306116,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 306216,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 306316,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 306416,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 306516,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 306616,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 306716,
+          "amount": 1
+        }
+      ],
+      "star": false
+    },
+    "200000005": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 308016,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 308116,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 308216,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 308316,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 308416,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 308516,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 308616,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 308716,
+          "amount": 1
+        }
+      ],
+      "star": false
+    },
+    "200000006": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 310016,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 310116,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 310216,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 310316,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 310416,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 310516,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 310616,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 310716,
+          "amount": 1
+        }
+      ],
+      "star": false
+    },
+    "200000007": {
+      "slots": [
+        {
+          "type": 2,
+          "id": 312016,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 312116,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 312216,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 312316,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 312416,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 312516,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 312616,
+          "amount": 1
+        },
+        {
+          "type": 2,
+          "id": 312716,
+          "amount": 1
+        }
+      ],
+      "star": false
+    },
+    "200000008": {
+      "slots": [
+        {
+          "type": 4,
+          "id": 200000001,
+          "amount": 1
+        },
+        {
+          "type": 4,
+          "id": 200000002,
+          "amount": 1
+        },
+        {
+          "type": 4,
+          "id": 200000003,
+          "amount": 1
+        },
+        {
+          "type": 4,
+          "id": 200000004,
+          "amount": 1
+        },
+        {
+          "type": 4,
+          "id": 200000005,
+          "amount": 1
+        },
+        {
+          "type": 4,
+          "id": 200000006,
+          "amount": 1
+        },
+        {
+          "type": 4,
+          "id": 200000007,
+          "amount": 1
+        }
+      ],
+      "star": false
+    }
+  }
+}

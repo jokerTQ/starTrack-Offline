@@ -1,0 +1,79 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.32" />
+    <PackageReference Include="Npgsql" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StarTrack.Proto\StarTrack.Proto.csproj" />
+    <EmbeddedResource Include="Game\Data\story-mainline.json" />
+    <EmbeddedResource Include="Game\Data\story-content.json" />
+    <EmbeddedResource Include="Game\Data\daily-quests.json" />
+    <EmbeddedResource Include="Game\Data\battle-timing.json" />
+    <EmbeddedResource Include="Game\Data\battle-status-effects.json" />
+    <EmbeddedResource Include="Game\Data\battle-passive-effects.json" />
+    <EmbeddedResource Include="Game\Data\battle-rules.json" />
+    <EmbeddedResource Include="Game\Data\mob-skills.json" />
+    <EmbeddedResource Include="Game\Data\battle-boards.json" />
+    <EmbeddedResource Include="Game\Data\battle-board-library.json" />
+    <EmbeddedResource Include="Game\Data\orbment.json" />
+    <EmbeddedResource Include="Game\Data\master-quartz.json" />
+    <EmbeddedResource Include="Game\Data\regular-quartz.json" />
+    <EmbeddedResource Include="Game\Data\equipment.json" />
+    <EmbeddedResource Include="Game\Data\login-bonus.json" />
+    <EmbeddedResource Include="Game\Data\shop.json" />
+    <EmbeddedResource Include="Game\Data\market.json" />
+    <EmbeddedResource Include="Game\Data\limited-reward.json" />
+    <EmbeddedResource Include="Game\Data\achievement.json" />
+    <EmbeddedResource Include="Game\Data\identify.json" />
+    <EmbeddedResource Include="Game\Data\drop-rate-defaults.json" />
+    <EmbeddedResource Include="Game\Data\gift-drop-pools.json" />
+    <EmbeddedResource Include="Game\Data\energy.json" />
+    <EmbeddedResource Include="Game\Data\ap-items.json" />
+    <EmbeddedResource Include="Game\Data\gacha.json" />
+    <EmbeddedResource Include="Game\Data\gacha-rules.json" />
+    <EmbeddedResource Include="Game\Data\gacha-schedule.json" />
+    <EmbeddedResource Include="Game\Data\notification.json" />
+    <EmbeddedResource Include="Game\Data\role-consume.json" />
+    <EmbeddedResource Include="Game\Data\kizuna.json" />
+    <EmbeddedResource Include="Game\Data\role-return.json" />
+    <EmbeddedResource Include="Game\Data\role-shop.json" />
+    <EmbeddedResource Include="Game\Data\advance.json" />
+    <EmbeddedResource Include="Game\Data\growth.json" />
+    <EmbeddedResource Include="Game\Data\star-plate.json" />
+    <EmbeddedResource Include="Game\Data\star-stone.json" />
+    <EmbeddedResource Include="Game\Data\item-bags.json" />
+    <EmbeddedResource Include="Game\Data\guild.json" />
+    <EmbeddedResource Include="Game\Data\endless-tower.json" />
+    <EmbeddedResource Include="Game\Data\mall.json" />
+    <EmbeddedResource Include="Game\Data\airship.json" />
+    <EmbeddedResource Include="Game\Data\expedition.json" />
+    <EmbeddedResource Include="Game\Data\beginner-carnival.json" />
+    <EmbeddedResource Include="Game\Data\dungeon.json" />
+    <EmbeddedResource Include="Game\Data\dungeon-floors.json" />
+    <EmbeddedResource Include="Game\Data\dungeon-config.json" />
+    <EmbeddedResource Include="Game\Data\dungeon-skills.json" />
+    <EmbeddedResource Include="Game\Data\conquering.json" />
+    <EmbeddedResource Include="Game\Data\melee-stages.json" />
+    <EmbeddedResource Include="Game\Data\continuous-stages.json" />
+    <EmbeddedResource Include="Game\Data\battle-skills.json" />
+    <EmbeddedResource Include="Game\Data\challenge.json" />
+    <EmbeddedResource Include="Game\Data\challenge-schedule.json" />
+    <EmbeddedResource Include="Game\Data\arena.json" />
+    <EmbeddedResource Include="Game\Data\tutor-rewards.json" />
+    <EmbeddedResource Include="Game\Data\raid.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The row-driven trigger executor is internal by design; its tests walk the exported rows. -->
+    <InternalsVisibleTo Include="StarTrack.Server.Tests" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

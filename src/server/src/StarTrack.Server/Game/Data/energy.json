@@ -1,0 +1,115 @@
+{
+  "sources": [
+    "energy + energy_CNAN (CN layer wins)"
+  ],
+  "rows": [
+    {
+      "energy_default": 40,
+      "cap_default": 40,
+      "cap_max": 9999,
+      "exceedable": true,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 0,
+      "autofill_param": "360",
+      "autofill_amount": 1,
+      "id": 1
+    },
+    {
+      "energy_default": 8,
+      "cap_default": 8,
+      "cap_max": 8,
+      "exceedable": true,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 0,
+      "autofill_param": "3600",
+      "autofill_amount": 1,
+      "id": 16
+    },
+    {
+      "energy_default": 3,
+      "cap_default": 3,
+      "cap_max": 3,
+      "exceedable": true,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 0,
+      "autofill_param": "3600",
+      "autofill_amount": 1,
+      "id": 17
+    },
+    {
+      "energy_default": 3,
+      "cap_default": 3,
+      "cap_max": 999,
+      "exceedable": true,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 0,
+      "autofill_param": "21600",
+      "autofill_amount": 1,
+      "id": 256
+    },
+    {
+      "energy_default": 5,
+      "cap_default": 15,
+      "cap_max": 999,
+      "exceedable": true,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 0,
+      "autofill_param": "900",
+      "autofill_amount": 1,
+      "id": 4096
+    },
+    {
+      "energy_default": 10,
+      "cap_default": 10,
+      "cap_max": 999,
+      "exceedable": false,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 1,
+      "autofill_param": "0,1,2,3,4,5,6",
+      "autofill_amount": 10,
+      "id": 5001
+    },
+    {
+      "energy_default": 10,
+      "cap_default": 10,
+      "cap_max": 999,
+      "exceedable": false,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 1,
+      "autofill_param": "0,1,2,3,4,5,6",
+      "autofill_amount": 10,
+      "id": 5002
+    },
+    {
+      "energy_default": 10,
+      "cap_default": 10,
+      "cap_max": 999,
+      "exceedable": false,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 1,
+      "autofill_param": "0,1,2,3,4,5,6",
+      "autofill_amount": 10,
+      "id": 5003
+    },
+    {
+      "energy_default": 10,
+      "cap_default": 10,
+      "cap_max": 999,
+      "exceedable": false,
+      "autofill_start_time": "",
+      "autofill_timezone": 0,
+      "autofill_type": 1,
+      "autofill_param": "0,1,2,3,4,5,6",
+      "autofill_amount": 10,
+      "id": 5004
+    }
+  ]
+}

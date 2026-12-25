@@ -1,0 +1,27 @@
+{
+  "sources": [
+    "Phase 3 moved the authored boards and story template to battle-board-library.json (the single embedded source); this file now carries only board_size / ids / tutorial_anchors. The notes below document the calibration those library boards still carry.",
+    "authored boards: CN01 forest prologue and CN02 qualification exam",
+    "coordinates are board cells from bb_scene_b21 / bb_scene_b15 layout 206; scene ids come from trigger a_battle_scene",
+    "the client's CraftState forces the 9065 tutorial anchor to (8,7); the exam enemy tiles in the board library are checked against it",
+    "opening `stats` are the numbers the CN01 video's party panel reads; they replace what the design role rows would derive, because those rows are guests on the mob-growth path (EP 200/200/500 and SPD 15-18 cannot reach the video's 688/484/850 and 30/34/26)",
+    "opening attack/defence columns are pinned by the video's damage numbers under (2.5*ATK-1.25*RES)*power/100: Joshua Str1393 vs clown Def10 -> 3816; Ren Ats9305 vs clown Adf76 -> 34750; clown Ats750/power250 -> Estelle/Joshua/Ren 2021/2840/2293 against Adf 853/591/766; clown Str750 -> the 380/533/431 first hit against Def 1196/1073/1155",
+    "clown Hp=25000 is the design row's own HP and the official wiki's 炎傷 10% of max HP gives the video's 2500 per tick; the clown's first turn is the dialogue wait (beat -1), the second is 伪·盐之桩, so burn ticks twice (5000 total) before Ren's S-craft",
+    "opening `opening_status` are the icons the video shows over each head at battle start (火↑ 8603, STR 514/515, ATS 518/519, AGL 528/529, 白兔 9411)",
+    "`at_bonus` false = the board keeps the neutral Case-None slot instead of the live five-slot roll. `opening` and the CN02 underground tutorial board (exam_101, quest 9065's 斧枪冲击 lesson) both opt out: a NoDelay/Restore slot would move the beat the tutorial is teaching, and the video's lesson has no reward icon on the strip"
+  ],
+  "board_size": { "width": 17, "height": 17 },
+  "ids": {
+    "nahat_axe": 120011,
+    "nahat_art": 140,
+    "chloe_art": 180
+  },
+  "tutorial_anchors": [
+    {
+      "quest": 9065,
+      "x": 8,
+      "y": 7,
+      "why": "CraftState.cs:66-71 replaces ClosestTile with (8,7) while quest 9065 is pending"
+    }
+  ]
+}

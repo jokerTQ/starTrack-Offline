@@ -1,0 +1,166 @@
+{
+ "sources": [
+  "status (case == Basic, fx 151/152/153)",
+  "status (case == ImmuneDeath, event_counter_cap > 0)",
+  "skill + skill_CNAN short description (int32_62)",
+  "curated entries carry their own source string"
+ ],
+ "periodic": {
+  "9003": {
+   "attribute": "Cp",
+   "amount": 4,
+   "percent": false,
+   "source": "skill 12339 desc text 760891: 辅助技能（被动）：我方全员战技伤害+10%、每回合CP+4"
+  },
+  "9004": {
+   "attribute": "Cp",
+   "amount": 7,
+   "percent": false,
+   "source": "skill 129912 desc text 760892: 辅助技能（被动）：我方全员战技伤害+15%、每回合CP+7"
+  },
+  "9005": {
+   "attribute": "Cp",
+   "amount": 10,
+   "percent": false,
+   "source": "skill 129913 desc text 760893: 辅助技能（被动）：我方全员战技伤害+20%、每回合CP+10"
+  },
+  "9058": {
+   "attribute": "Ep",
+   "amount": 10,
+   "percent": false,
+   "source": "skill 12348 desc text 762131: 辅助技能（被动）：我方全体成员"
+  },
+  "9059": {
+   "attribute": "Ep",
+   "amount": 20,
+   "percent": false,
+   "source": "skill 131132 desc text 762132: 辅助技能（被动）：我方全体成员"
+  },
+  "9060": {
+   "attribute": "Ep",
+   "amount": 30,
+   "percent": false,
+   "source": "skill 131133 desc text 762133: 辅助技能（被动）：我方全体成员"
+  },
+  "10301": {
+   "attribute": "Cp",
+   "amount": 10,
+   "percent": false,
+   "source": "skill 202/1202 振奋之激 (desc text 20605/20606: 一定回合内CP自动上升); quantity from the 9005 tier (text 760893) and the CN30 16:45-17:03 in-battle CP-HEAL +10 tick"
+  },
+  "10302": {
+   "attribute": "Hp",
+   "amount": 10,
+   "percent": true,
+   "source": "skill 120/1120 大地治愈 (desc text 20441/20442: 一定回合内HP自动回复); percent from the same-build HP regen passives (text 200751211: 每回合HP恢复10%)"
+  },
+  "10303": {
+   "attribute": "Hp",
+   "amount": 10,
+   "percent": true,
+   "source": "skill 43068 奇妙慕斯, same HP regen family as 10302 (text 200751211: 10%)"
+  },
+  "74062": {
+   "attribute": "Hp",
+   "amount": 0,
+   "percent": false,
+   "param": 2,
+   "source": "master quartz 515522 crisis regen: flat HP in case_params[2], duration in [0]"
+  },
+  "200010001": {
+   "attribute": "Cp",
+   "amount": 10,
+   "percent": false,
+   "source": "skill 200160011 desc text 200790011: 辅助技能（被动）：我方全体·每回合CP+10、持续3回合"
+  },
+  "200010056": {
+   "attribute": "Hp",
+   "amount": 10,
+   "percent": true,
+   "source": "skill 200120211 desc text 200751211: 辅助技能（被动）：我方全体成员"
+  },
+  "200010057": {
+   "attribute": "Cp",
+   "amount": 10,
+   "percent": false,
+   "source": "skill 200120211 desc text 200751211: 辅助技能（被动）：我方全体成员"
+  }
+ },
+ "death_ward": {
+  "9006": {
+   "hp_percent": 30,
+   "source": "skill 12226 desc text 758468: 辅助技能（被动）：自身·ATS+20%·即将阵亡时紧急回复30%HP（仅一次）。然后解除全状态异常，并减免一回合内所受伤害的30%。 (+2 variants)"
+  },
+  "9007": {
+   "hp_percent": 50,
+   "source": "skill 127482 desc text 758469: 辅助技能（被动）：自身·ATS+30%·即将阵亡时紧急回复50%HP（仅一次）。然后解除全状态异常，并减免一回合内所受伤害的50%。"
+  },
+  "9008": {
+   "hp_percent": 100,
+   "source": "skill 127483 desc text 758470: 辅助技能（被动）：自身·ATS+40%·即将阵亡时紧急回复100%HP（仅一次）。然后解除全状态异常，减免伤害100%持续一回合，免疫延迟持续一回合。"
+  },
+  "9082": {
+   "hp_percent": 15,
+   "source": "skill 12327 desc text 759921: 6.即将阵亡时紧急回复HP15%、CP20（仅一次）。 (+1 variants)"
+  },
+  "9083": {
+   "hp_percent": 25,
+   "source": "skill 128952 desc text 759922: 6.即将阵亡时紧急回复HP25%、CP20（仅一次）。"
+  },
+  "9084": {
+   "hp_percent": 35,
+   "source": "skill 128953 desc text 759923: 6.即将阵亡时紧急回复HP35%、CP20（仅一次）。"
+  },
+  "9160": {
+   "hp_percent": 30,
+   "source": "skill 12432 desc text 758497: 2.即将阵亡时紧急回复30%HP（仅一次）、CP+30。然后解除全状态异常，伤害减免30%持续一回合。 (+2 variants)"
+  },
+  "9161": {
+   "hp_percent": 50,
+   "source": "skill 127505 desc text 758498: 2.即将阵亡时紧急回复50%HP（仅一次）、CP+40。然后解除全状态异常，伤害减免50%持续一回合。 (+1 variants)"
+  },
+  "9162": {
+   "hp_percent": 100,
+   "source": "skill 127506 desc text 758499: 2.即将阵亡时紧急回复100%HP（仅一次）、CP+50。然后解除全状态异常，伤害减免100%持续一回合，免疫延迟持续一回合。 (+1 variants)"
+  },
+  "9185": {
+   "hp": 1,
+   "guard": 506,
+   "source": "skill 121731 desc text 752701: 3.即将阵亡时紧急回复HP1（仅一次），获得一次的完全防御。 (+2 variants)"
+  },
+  "9327": {
+   "hp_percent": 35,
+   "cp": 20,
+   "source": "skill 128961 desc text 759931: 5.即将阵亡时紧急回复HP35%、SPD+25%、爆击率+20%、CP+20（仅一次）。"
+  },
+  "9328": {
+   "hp_percent": 45,
+   "cp": 35,
+   "source": "skill 128962 desc text 759932: 5.即将阵亡时紧急回复HP45%、SPD+25%、爆击率+20%、CP+35（仅一次）。"
+  },
+  "9329": {
+   "hp_percent": 55,
+   "cp": 50,
+   "source": "skill 128963 desc text 759933: 5.即将阵亡时紧急回复HP55%、SPD+25%、爆击率+20%、CP+50（仅一次）。"
+  },
+  "9897": {
+   "hp": 1,
+   "guard": 506,
+   "source": "skill 163481 desc text 793471: 3. 即将阵亡时紧急回复HP1(仅一次)，获得一次的完全防御。 (+2 variants)"
+  },
+  "11124": {
+   "hp": 1,
+   "source": "skill 163111 desc text 793091: 1. 即将阵亡时紧急回复HP1(仅一次) (+2 variants)"
+  },
+  "11303": {
+   "hp": 1,
+   "source": "skill 163691 desc text 793681: 3. 即将阵亡时紧急回复HP1（仅一次）时，获得AT DOWN 无效1回合，并且解除自身异常状态/能力下降。 (+2 variants)"
+  }
+ },
+ "skipped": [
+  {
+   "status": 10304,
+   "reason": "skill 43071 圣诞节蛋糕 / EP regen icon 1053, description is the id-0 sentinel"
+  }
+ ]
+}

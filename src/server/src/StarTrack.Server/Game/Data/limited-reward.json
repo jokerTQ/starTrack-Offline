@@ -1,0 +1,19 @@
+{
+  "sources": [
+    "limited_reward"
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "start": "120000",
+      "end": "140000",
+      "energy": 50
+    },
+    {
+      "id": 2,
+      "start": "180000",
+      "end": "200000",
+      "energy": 50
+    }
+  ]
+}

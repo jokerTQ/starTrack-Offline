@@ -1,0 +1,767 @@
+{
+  "sources": [
+    "tutor",
+    "mail + mail_CNAN",
+    "giftbox + giftbox_CNAN"
+  ],
+  "rows": [
+    {
+      "lv": 10,
+      "tutor_mail": 2101,
+      "tutor_gift": 102001,
+      "recruit_mail": 2201,
+      "recruit_gift": 102101
+    },
+    {
+      "lv": 12,
+      "tutor_mail": 2102,
+      "tutor_gift": 102002,
+      "recruit_mail": 2202,
+      "recruit_gift": 102102
+    },
+    {
+      "lv": 14,
+      "tutor_mail": 2103,
+      "tutor_gift": 102003,
+      "recruit_mail": 2203,
+      "recruit_gift": 102103
+    },
+    {
+      "lv": 16,
+      "tutor_mail": 2104,
+      "tutor_gift": 102004,
+      "recruit_mail": 2204,
+      "recruit_gift": 102104
+    },
+    {
+      "lv": 18,
+      "tutor_mail": 2105,
+      "tutor_gift": 102005,
+      "recruit_mail": 2205,
+      "recruit_gift": 102105
+    },
+    {
+      "lv": 20,
+      "tutor_mail": 2106,
+      "tutor_gift": 102006,
+      "recruit_mail": 2206,
+      "recruit_gift": 102106
+    },
+    {
+      "lv": 21,
+      "tutor_mail": 2107,
+      "tutor_gift": 102007,
+      "recruit_mail": 2207,
+      "recruit_gift": 102107
+    },
+    {
+      "lv": 22,
+      "tutor_mail": 2108,
+      "tutor_gift": 102008,
+      "recruit_mail": 2208,
+      "recruit_gift": 102108
+    },
+    {
+      "lv": 23,
+      "tutor_mail": 2109,
+      "tutor_gift": 102009,
+      "recruit_mail": 2209,
+      "recruit_gift": 102109
+    },
+    {
+      "lv": 24,
+      "tutor_mail": 2110,
+      "tutor_gift": 102010,
+      "recruit_mail": 2210,
+      "recruit_gift": 102110
+    },
+    {
+      "lv": 25,
+      "tutor_mail": 2111,
+      "tutor_gift": 102011,
+      "recruit_mail": 2211,
+      "recruit_gift": 102111
+    },
+    {
+      "lv": 26,
+      "tutor_mail": 2112,
+      "tutor_gift": 102012,
+      "recruit_mail": 2212,
+      "recruit_gift": 102112
+    },
+    {
+      "lv": 27,
+      "tutor_mail": 2113,
+      "tutor_gift": 102013,
+      "recruit_mail": 2213,
+      "recruit_gift": 102113
+    },
+    {
+      "lv": 28,
+      "tutor_mail": 2114,
+      "tutor_gift": 102014,
+      "recruit_mail": 2214,
+      "recruit_gift": 102114
+    },
+    {
+      "lv": 29,
+      "tutor_mail": 2115,
+      "tutor_gift": 102015,
+      "recruit_mail": 2215,
+      "recruit_gift": 102115
+    },
+    {
+      "lv": 30,
+      "tutor_mail": 2116,
+      "tutor_gift": 102016,
+      "recruit_mail": 2216,
+      "recruit_gift": 102116
+    },
+    {
+      "lv": 31,
+      "tutor_mail": 2117,
+      "tutor_gift": 102017,
+      "recruit_mail": 2217,
+      "recruit_gift": 102117
+    },
+    {
+      "lv": 32,
+      "tutor_mail": 2118,
+      "tutor_gift": 102018,
+      "recruit_mail": 2218,
+      "recruit_gift": 102118
+    },
+    {
+      "lv": 33,
+      "tutor_mail": 2119,
+      "tutor_gift": 102019,
+      "recruit_mail": 2219,
+      "recruit_gift": 102119
+    },
+    {
+      "lv": 34,
+      "tutor_mail": 2120,
+      "tutor_gift": 102020,
+      "recruit_mail": 2220,
+      "recruit_gift": 102120
+    },
+    {
+      "lv": 35,
+      "tutor_mail": 2121,
+      "tutor_gift": 102021,
+      "recruit_mail": 2221,
+      "recruit_gift": 102121
+    },
+    {
+      "lv": 36,
+      "tutor_mail": 2122,
+      "tutor_gift": 102022,
+      "recruit_mail": 2222,
+      "recruit_gift": 102122
+    },
+    {
+      "lv": 37,
+      "tutor_mail": 2123,
+      "tutor_gift": 102023,
+      "recruit_mail": 2223,
+      "recruit_gift": 102123
+    },
+    {
+      "lv": 38,
+      "tutor_mail": 2124,
+      "tutor_gift": 102024,
+      "recruit_mail": 2224,
+      "recruit_gift": 102124
+    },
+    {
+      "lv": 39,
+      "tutor_mail": 2125,
+      "tutor_gift": 102025,
+      "recruit_mail": 2225,
+      "recruit_gift": 102125
+    },
+    {
+      "lv": 40,
+      "tutor_mail": 2126,
+      "tutor_gift": 102026,
+      "recruit_mail": 2226,
+      "recruit_gift": 102126
+    },
+    {
+      "lv": 41,
+      "tutor_mail": 2127,
+      "tutor_gift": 102027,
+      "recruit_mail": 2227,
+      "recruit_gift": 102127
+    },
+    {
+      "lv": 42,
+      "tutor_mail": 2128,
+      "tutor_gift": 102028,
+      "recruit_mail": 2228,
+      "recruit_gift": 102128
+    },
+    {
+      "lv": 43,
+      "tutor_mail": 2129,
+      "tutor_gift": 102029,
+      "recruit_mail": 2229,
+      "recruit_gift": 102129
+    },
+    {
+      "lv": 44,
+      "tutor_mail": 2130,
+      "tutor_gift": 102030,
+      "recruit_mail": 2230,
+      "recruit_gift": 102130
+    },
+    {
+      "lv": 45,
+      "tutor_mail": 2131,
+      "tutor_gift": 102031,
+      "recruit_mail": 2231,
+      "recruit_gift": 102131
+    },
+    {
+      "lv": 46,
+      "tutor_mail": 2132,
+      "tutor_gift": 102032,
+      "recruit_mail": 2232,
+      "recruit_gift": 102132
+    },
+    {
+      "lv": 47,
+      "tutor_mail": 2133,
+      "tutor_gift": 102033,
+      "recruit_mail": 2233,
+      "recruit_gift": 102133
+    },
+    {
+      "lv": 48,
+      "tutor_mail": 2134,
+      "tutor_gift": 102034,
+      "recruit_mail": 2234,
+      "recruit_gift": 102134
+    },
+    {
+      "lv": 49,
+      "tutor_mail": 2135,
+      "tutor_gift": 102035,
+      "recruit_mail": 2235,
+      "recruit_gift": 102135
+    },
+    {
+      "lv": 50,
+      "tutor_mail": 2136,
+      "tutor_gift": 102036,
+      "recruit_mail": 2236,
+      "recruit_gift": 102136
+    }
+  ],
+  "gifts": {
+    "102001": [
+      {
+        "type": 2,
+        "id": 1122,
+        "amount": 5
+      }
+    ],
+    "102002": [
+      {
+        "type": 2,
+        "id": 1122,
+        "amount": 5
+      }
+    ],
+    "102003": [
+      {
+        "type": 2,
+        "id": 1122,
+        "amount": 5
+      }
+    ],
+    "102004": [
+      {
+        "type": 2,
+        "id": 1122,
+        "amount": 5
+      }
+    ],
+    "102005": [
+      {
+        "type": 2,
+        "id": 1122,
+        "amount": 5
+      }
+    ],
+    "102006": [
+      {
+        "type": 2,
+        "id": 1123,
+        "amount": 5
+      }
+    ],
+    "102007": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 5
+      }
+    ],
+    "102008": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 5
+      }
+    ],
+    "102009": [
+      {
+        "type": 2,
+        "id": 1138,
+        "amount": 5
+      }
+    ],
+    "102010": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 5
+      }
+    ],
+    "102011": [
+      {
+        "type": 2,
+        "id": 1123,
+        "amount": 5
+      }
+    ],
+    "102012": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 5
+      }
+    ],
+    "102013": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 5
+      }
+    ],
+    "102014": [
+      {
+        "type": 2,
+        "id": 1138,
+        "amount": 5
+      }
+    ],
+    "102015": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 5
+      }
+    ],
+    "102016": [
+      {
+        "type": 2,
+        "id": 1123,
+        "amount": 5
+      }
+    ],
+    "102017": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 5
+      }
+    ],
+    "102018": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 5
+      }
+    ],
+    "102019": [
+      {
+        "type": 2,
+        "id": 1138,
+        "amount": 5
+      }
+    ],
+    "102020": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 5
+      }
+    ],
+    "102021": [
+      {
+        "type": 2,
+        "id": 1123,
+        "amount": 5
+      }
+    ],
+    "102022": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 5
+      }
+    ],
+    "102023": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 5
+      }
+    ],
+    "102024": [
+      {
+        "type": 2,
+        "id": 1138,
+        "amount": 5
+      }
+    ],
+    "102025": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 5
+      }
+    ],
+    "102026": [
+      {
+        "type": 2,
+        "id": 1124,
+        "amount": 5
+      }
+    ],
+    "102027": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 5
+      }
+    ],
+    "102028": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 5
+      }
+    ],
+    "102029": [
+      {
+        "type": 2,
+        "id": 1138,
+        "amount": 5
+      }
+    ],
+    "102030": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 5
+      }
+    ],
+    "102031": [
+      {
+        "type": 2,
+        "id": 1123,
+        "amount": 5
+      }
+    ],
+    "102032": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 5
+      }
+    ],
+    "102033": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 5
+      }
+    ],
+    "102034": [
+      {
+        "type": 2,
+        "id": 1138,
+        "amount": 5
+      }
+    ],
+    "102035": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 5
+      }
+    ],
+    "102036": [
+      {
+        "type": 2,
+        "id": 1000,
+        "amount": 30
+      }
+    ],
+    "102101": [
+      {
+        "type": 2,
+        "id": 1113,
+        "amount": 20
+      }
+    ],
+    "102102": [
+      {
+        "type": 2,
+        "id": 1114,
+        "amount": 40
+      }
+    ],
+    "102103": [
+      {
+        "type": 2,
+        "id": 1115,
+        "amount": 60
+      }
+    ],
+    "102104": [
+      {
+        "type": 2,
+        "id": 1110,
+        "amount": 20
+      }
+    ],
+    "102105": [
+      {
+        "type": 2,
+        "id": 1111,
+        "amount": 40
+      }
+    ],
+    "102106": [
+      {
+        "type": 2,
+        "id": 1000,
+        "amount": 10
+      }
+    ],
+    "102107": [
+      {
+        "type": 2,
+        "id": 1129,
+        "amount": 40
+      }
+    ],
+    "102108": [
+      {
+        "type": 2,
+        "id": 1129,
+        "amount": 40
+      }
+    ],
+    "102109": [
+      {
+        "type": 2,
+        "id": 1129,
+        "amount": 40
+      }
+    ],
+    "102110": [
+      {
+        "type": 2,
+        "id": 1122,
+        "amount": 20
+      }
+    ],
+    "102111": [
+      {
+        "type": 2,
+        "id": 1000,
+        "amount": 20
+      }
+    ],
+    "102112": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 10
+      }
+    ],
+    "102113": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 10
+      }
+    ],
+    "102114": [
+      {
+        "type": 2,
+        "id": 1138,
+        "amount": 20
+      }
+    ],
+    "102115": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 10
+      }
+    ],
+    "102116": [
+      {
+        "type": 2,
+        "id": 101,
+        "amount": 1
+      }
+    ],
+    "102117": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 10
+      }
+    ],
+    "102118": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 10
+      }
+    ],
+    "102119": [
+      {
+        "type": 2,
+        "id": 1138,
+        "amount": 20
+      }
+    ],
+    "102120": [
+      {
+        "type": 2,
+        "id": 1000,
+        "amount": 30
+      }
+    ],
+    "102121": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 20
+      }
+    ],
+    "102122": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 20
+      }
+    ],
+    "102123": [
+      {
+        "type": 2,
+        "id": 1147,
+        "amount": 20
+      }
+    ],
+    "102124": [
+      {
+        "type": 2,
+        "id": 1146,
+        "amount": 20
+      }
+    ],
+    "102125": [
+      {
+        "type": 2,
+        "id": 1000,
+        "amount": 40
+      }
+    ],
+    "102126": [
+      {
+        "type": 2,
+        "id": 1124,
+        "amount": 5
+      }
+    ],
+    "102127": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 10
+      }
+    ],
+    "102128": [
+      {
+        "type": 2,
+        "id": 1124,
+        "amount": 5
+      }
+    ],
+    "102129": [
+      {
+        "type": 2,
+        "id": 1000,
+        "amount": 50
+      }
+    ],
+    "102130": [
+      {
+        "type": 2,
+        "id": 1123,
+        "amount": 20
+      }
+    ],
+    "102131": [
+      {
+        "type": 2,
+        "id": 1000,
+        "amount": 50
+      }
+    ],
+    "102132": [
+      {
+        "type": 2,
+        "id": 1124,
+        "amount": 8
+      }
+    ],
+    "102133": [
+      {
+        "type": 2,
+        "id": 1123,
+        "amount": 20
+      }
+    ],
+    "102134": [
+      {
+        "type": 2,
+        "id": 1125,
+        "amount": 20
+      }
+    ],
+    "102135": [
+      {
+        "type": 2,
+        "id": 1124,
+        "amount": 10
+      }
+    ],
+    "102136": [
+      {
+        "type": 2,
+        "id": 1000,
+        "amount": 100
+      }
+    ]
+  }
+}

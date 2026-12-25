@@ -1,0 +1,288 @@
+{
+ "sources": [
+  "CN13.md 14:47 (first roll after quest 156), CN56.md 0:25 (late roll)",
+  "cost + cost_CNAN (price rows, unit amounts)",
+  "progressive_price MarketRefreshPrice (BC ladder)",
+  "system_define row 6 (refresh-ticket item id)"
+ ],
+ "market": 1,
+ "refresh_max": 10,
+ "refresh_prices": [
+  10,
+  20,
+  40,
+  60,
+  90,
+  120,
+  150,
+  180,
+  240,
+  300
+ ],
+ "refresh_item": 6,
+ "auto_refresh_hours": [
+  0,
+  9,
+  18
+ ],
+ "initial": [
+  {
+   "group": 2,
+   "item": 306,
+   "count": 1,
+   "cost": 151000
+  },
+  {
+   "group": 2,
+   "item": 307,
+   "count": 1,
+   "cost": 151025
+  },
+  {
+   "group": 1,
+   "item": 122,
+   "count": 10,
+   "cost": 151119
+  },
+  {
+   "group": 1,
+   "item": 98,
+   "count": 20,
+   "cost": 151081
+  },
+  {
+   "group": 1,
+   "item": 306011,
+   "count": 1,
+   "cost": 151011
+  },
+  {
+   "group": 0,
+   "item": 302111,
+   "count": 1,
+   "cost": 151011
+  },
+  {
+   "group": 0,
+   "item": 80040,
+   "count": 2,
+   "cost": 151031
+  },
+  {
+   "group": 0,
+   "item": 76801,
+   "count": 3,
+   "cost": 150210
+  }
+ ],
+ "always": [
+  {
+   "group": 2,
+   "item": 307,
+   "count": 1,
+   "cost": 151025
+  },
+  {
+   "group": 1,
+   "item": 98,
+   "count": 20,
+   "cost": 151081
+  },
+  {
+   "group": 1,
+   "item": 306011,
+   "count": 1,
+   "cost": 151011
+  },
+  {
+   "group": 0,
+   "item": 80040,
+   "count": 2,
+   "cost": 151031
+  }
+ ],
+ "rotating": {
+  "a": [
+   {
+    "group": 2,
+    "item": 306,
+    "count": 1,
+    "cost": 151000
+   },
+   {
+    "group": 2,
+    "item": 301,
+    "count": 1,
+    "cost": 150999
+   }
+  ],
+  "b": [
+   {
+    "group": 1,
+    "item": 122,
+    "count": 10,
+    "cost": 151119
+   },
+   {
+    "group": 1,
+    "item": 122,
+    "count": 5,
+    "cost": 151118
+   }
+  ],
+  "c": [
+   {
+    "group": 0,
+    "item": 302111,
+    "count": 1,
+    "cost": 151011
+   },
+   {
+    "group": 0,
+    "item": 304311,
+    "count": 1,
+    "cost": 151011
+   },
+   {
+    "group": 0,
+    "item": 76801,
+    "count": 3,
+    "cost": 150210
+   },
+   {
+    "group": 0,
+    "item": 76951,
+    "count": 3,
+    "cost": 150201
+   },
+   {
+    "group": 0,
+    "item": 75052,
+    "count": 2,
+    "cost": 150203
+   },
+   {
+    "group": 0,
+    "item": 75301,
+    "count": 5,
+    "cost": 150206
+   },
+   {
+    "group": 0,
+    "item": 80017,
+    "count": 2,
+    "cost": 151031
+   }
+  ]
+ },
+ "costs": {
+  "151000": {
+   "currency": [
+    [
+     1,
+     199
+    ]
+   ],
+   "items": []
+  },
+  "151025": {
+   "currency": [
+    [
+     1,
+     499
+    ]
+   ],
+   "items": []
+  },
+  "151119": {
+   "currency": [
+    [
+     16,
+     135000
+    ]
+   ],
+   "items": []
+  },
+  "151081": {
+   "currency": [
+    [
+     1,
+     100
+    ]
+   ],
+   "items": []
+  },
+  "151011": {
+   "currency": [
+    [
+     1,
+     65
+    ]
+   ],
+   "items": []
+  },
+  "151031": {
+   "currency": [
+    [
+     1,
+     20
+    ]
+   ],
+   "items": []
+  },
+  "150210": {
+   "currency": [
+    [
+     1,
+     56
+    ]
+   ],
+   "items": []
+  },
+  "150999": {
+   "currency": [
+    [
+     1,
+     49
+    ]
+   ],
+   "items": []
+  },
+  "151118": {
+   "currency": [
+    [
+     16,
+     67500
+    ]
+   ],
+   "items": []
+  },
+  "150201": {
+   "currency": [
+    [
+     1,
+     16
+    ]
+   ],
+   "items": []
+  },
+  "150203": {
+   "currency": [
+    [
+     1,
+     16
+    ]
+   ],
+   "items": []
+  },
+  "150206": {
+   "currency": [
+    [
+     1,
+     35
+    ]
+   ],
+   "items": []
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+  "sources": [
+    "item.param1 -> trigger + trigger_CNAN: a_energy_enabled/a_energy_val and self-consuming a_item/c_item",
+    "progressive_price + progressive_price_CNAN: AP price ladder by BuyApTimes"
+  ],
+  "rows": [
+    {
+      "id": 19995,
+      "energy": 5,
+      "consume": 1
+    },
+    {
+      "id": 19996,
+      "energy": 10,
+      "consume": 1
+    },
+    {
+      "id": 19997,
+      "energy": 25,
+      "consume": 1
+    },
+    {
+      "id": 19998,
+      "energy": 50,
+      "consume": 1
+    }
+  ],
+  "purchase": {
+    "item": 19999,
+    "energy": 100,
+    "prices": [
+      50,
+      150,
+      200,
+      250,
+      300,
+      350,
+      400,
+      500,
+      600,
+      700,
+      800
+    ]
+  }
+}

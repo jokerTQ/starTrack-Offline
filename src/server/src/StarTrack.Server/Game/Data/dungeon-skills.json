@@ -1,0 +1,12 @@
+{
+  "skills": [
+    { "id": 160, "name": "回复术", "cost": 20, "power": 150, "kind": "heal", "area": 1 },
+    { "id": 161, "name": "中回复术", "cost": 60, "power": 300, "kind": "heal", "area": 1 },
+    { "id": 162, "name": "大回复术", "cost": 140, "power": 500, "kind": "heal", "area": 1 },
+    { "id": 165, "name": "中复苏术", "cost": 160, "power": 300, "kind": "revive", "area": 1 },
+    { "id": 166, "name": "复苏术", "cost": 50, "power": 150, "kind": "revive", "area": 1 },
+    { "id": 240, "name": "生命之息", "cost": 90, "power": 300, "kind": "heal", "area": 2 },
+    { "id": 241, "name": "圣灵之息", "cost": 260, "power": 500, "kind": "heal", "area": 2 },
+    { "id": 322, "name": "圣灵苏生", "cost": 600, "power": 0, "kind": "revive", "area": 2 }
+  ]
+}

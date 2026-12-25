@@ -1,0 +1,60 @@
+{
+ "sources": [
+  "client code mirrors: BattleDefine.cs (MAX_TIMELINE_SPD 130, C_SBREAK_CP 100), TeamDefine.cs, ShowMovePreview tarry 20",
+  "reference server (Akatsuki_Offline_1.0 battle.py): AI chances, AT_BONUS_POOL, damage variance family",
+  "Ao no Kiseki wiki formulas (reports/AO_KAI_BATTLE_ANALYSIS.md): player damage curve, element ring basis, CP/being-hit",
+  "CN video calibration: element percentages 134/66, player curve constants",
+  "akatuki.swiki.jp 戦闘: DoT 7/10/13%",
+  "revival-side policy (no table): CP per action/hit, S-craft chance, heal coefficient, winnability budget"
+ ],
+ "cp": {
+  "per_action": 10,
+  "per_hit": 10,
+  "sbreak_gate": 99
+ },
+ "timing": {
+  "standby_tarry": 20
+ },
+ "ai": {
+  "craft_chance": 0.5,
+  "art_chance": 0.35,
+  "scraft_chance": 0.25,
+  "heal_threshold": 70
+ },
+ "at_bonus": {
+  "window": 5,
+  "pool": [
+   [2, 45],
+   [3, 14],
+   [4, 4],
+   [5, 12],
+   [6, 4],
+   [7, 10],
+   [8, 3],
+   [109, 0],
+   [111, 3],
+   [251, 2],
+   [110, 1]
+  ]
+ },
+ "damage": {
+  "variance_divisor": 15,
+  "attack_scale": 2.5,
+  "def_scale": 1.25,
+  "crit_attack_scale": 1.5,
+  "crit_def_scale": 0.5,
+  "overcoming_percent": 134,
+  "weak_percent": 66
+ },
+ "healing": {
+  "ats_percent": 100
+ },
+ "dot": {
+  "toxic": 7,
+  "burn": 10,
+  "freeze": 13
+ },
+ "balance": {
+  "round_budget": 200
+ }
+}

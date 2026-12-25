@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>StarTrack.OfflineCore</AssemblyName>
+    <RootNamespace>StarTrack.Server</RootNamespace>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Protocol layer: pure C#, unchanged. -->
+    <Compile Include="..\..\server\src\StarTrack.Proto\**\*.cs"
+             Exclude="..\..\server\src\StarTrack.Proto\bin\**;..\..\server\src\StarTrack.Proto\obj\**" />
+    <!-- Game/Channels/Gate/WebApi/Persistence: the server core, compiled unchanged.
+         Excluded: the ASP.NET Kestrel host (Program/endpoints) and operator tool pages,
+         which the Android host replaces with its own local listeners. -->
+    <Compile Include="..\..\server\src\StarTrack.Server\**\*.cs"
+             Exclude="..\..\server\src\StarTrack.Server\Program.cs;..\..\server\src\StarTrack.Server\StarTrack.Server.csproj.user;..\..\server\src\StarTrack.Server\WebApiEndpoints.cs;..\..\server\src\StarTrack.Server\Patch\PatchEndpoints.cs;..\..\server\src\StarTrack.Server\Pandora\PandoraEndpoints.cs;..\..\server\src\StarTrack.Server\Tool\**\*.cs;..\..\server\src\StarTrack.Server\bin\**;..\..\server\src\StarTrack.Server\obj\**" />
+    <Compile Include="Compat\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\server\src\StarTrack.Server\Game\Data\*.json">
+      <LogicalName>StarTrack.Server.Game.Data.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.32" />
+    <PackageReference Include="Npgsql" Version="8.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="8.0.2" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" />
+  </ItemGroup>
+
+</Project>
