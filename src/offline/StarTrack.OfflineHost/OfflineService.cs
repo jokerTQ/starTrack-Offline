@@ -9,8 +9,8 @@ namespace StarTrack.Offline;
 /// <summary>
 /// Foreground service that owns the local server for the whole process lifetime, so switching to
 /// the game client (another app) never lets Android reclaim the HTTP/Gate listeners. The service
-/// is exported so the game client (rebuilt to call it) can bring the server up on its own; the
-/// launcher activity just shows status and buttons.
+/// is exported so the game client (rebuilt to call it) can bring the server up on its own;
+/// <see cref="MainActivity"/> is an invisible router that only starts this service and the game.
 /// </summary>
 [Service(Name = "com.startrack.offline.server.OfflineService", Exported = true, ForegroundServiceType = ForegroundService.TypeSpecialUse)]
 [MetaData("android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE", Value = "local offline game server")]
@@ -34,7 +34,7 @@ public sealed class OfflineService : Service
         base.OnCreate();
         Instance = this;
         CreateChannel();
-        var notification = BuildNotification("StarTrack 离线服务", "正在启动本地服务…");
+        var notification = BuildNotification("星之轨迹", "正在启动本地服务…");
         StartForeground(NotificationId, notification);
 
         try
@@ -69,13 +69,13 @@ public sealed class OfflineService : Service
                 Runtime = runtime;
                 await runtime.StartAsync().ConfigureAwait(false);
                 State = "运行中";
-                UpdateNotification("StarTrack 离线服务运行中", "HTTP 127.0.0.1:8090 · Gate 127.0.0.1:9400");
+                UpdateNotification("星之轨迹", "本地服务运行中");
             }
             catch (Exception ex)
             {
                 State = "启动失败";
                 Log.Error("StartTrackOffline", ex.ToString());
-                UpdateNotification("StarTrack 离线服务启动失败", ex.Message);
+                UpdateNotification("星之轨迹", "本地服务启动失败");
             }
         })
         { IsBackground = true, Name = "startrack-offline-server" };
@@ -101,9 +101,9 @@ public sealed class OfflineService : Service
     {
         if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return;
         var manager = (NotificationManager)GetSystemService(NotificationService)!;
-        var channel = new NotificationChannel(ChannelId, "StarTrack 离线服务", NotificationImportance.Low)
+        var channel = new NotificationChannel(ChannelId, "星之轨迹", NotificationImportance.Low)
         {
-            Description = "在后台保持本地游戏服务（HTTP 8090 / Gate 9400）运行",
+            Description = "在后台保持本地游戏服务运行",
         };
         channel.SetShowBadge(false);
         manager.CreateNotificationChannel(channel);

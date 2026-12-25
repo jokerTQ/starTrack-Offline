@@ -3,81 +3,46 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Util;
-using Android.Views;
 using Android.Widget;
 
 namespace StarTrack.Offline;
 
 /// <summary>
-/// Status screen / launcher for the single-file offline package. The server itself lives in
-/// <see cref="OfflineService"/>; this activity only shows state and offers the two helper actions:
-/// install the game client embedded in the APK (assets/client.apk, rebuilt to default to
-/// 127.0.0.1:8090) and start it.
+/// Invisible entry point of the single-file offline package. There is no window and no UI: the
+/// launcher icon (activity-alias "LauncherAlias", game icon + game name) starts this activity,
+/// which
+///   1. makes sure the embedded server service (<see cref="OfflineService"/>) is running,
+///   2. if the game client is already installed → launches it and gets out of the way,
+///   3. on first run → hands the embedded client (assets/client.apk, rebuilt to default to
+///      127.0.0.1:8090) to the system PackageInstaller, forwards the system confirmation dialog,
+///      and once installed disables its own launcher icon and launches the game.
+/// After step 3 the only launcher icon left is the real game (com.bilibili.xzgj); tapping it starts
+/// the game directly, and the game itself brings this hidden app's service up when needed.
 /// </summary>
-[Activity(Name = "com.startrack.offline.server.MainActivity", Label = "StarTrack 离线版", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask)]
+[Activity(Name = "com.startrack.offline.server.MainActivity", Exported = false, LaunchMode = LaunchMode.SingleTask,
+    Theme = "@android:style/Theme.Translucent.NoTitleBar")]
 public class MainActivity : Activity
 {
     private const string ClientPackage = "com.bilibili.xzgj";
     private const string InstallResultAction = "com.startrack.offline.INSTALL_RESULT";
-    private const int NotificationPermissionRequest = 1001;
+    private const string LauncherAlias = "com.startrack.offline.server.LauncherAlias";
 
-    private TextView? _status;
-    private TextView? _hint;
-    private Button? _installButton;
-    private Button? _launchButton;
-    private Handler? _handler;
     private InstallResultReceiver? _receiver;
-
     private volatile bool _installing;
-    private volatile string _installMessage = "";
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
 
-        var layout = new LinearLayout(this) { Orientation = Orientation.Vertical };
-        layout.SetPadding(48, 64, 48, 48);
-
-        layout.AddView(new TextView(this) { Text = "StarTrack 离线版", TextSize = 24 });
-
-        _status = new TextView(this) { Text = "正在启动…", TextSize = 14 };
-        layout.AddView(_status, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { TopMargin = 32, BottomMargin = 32 });
-
-        _hint = new TextView(this) { Text = "", TextSize = 14 };
-        layout.AddView(_hint, new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent) { BottomMargin = 32 });
-
-        _installButton = new Button(this) { Text = "安装游戏客户端" };
-        _installButton.Click += (_, _) => OnInstallClicked();
-        layout.AddView(_installButton);
-
-        _launchButton = new Button(this) { Text = "启动游戏" };
-        _launchButton.Click += (_, _) => OnLaunchClicked();
-        layout.AddView(_launchButton);
-
-        SetContentView(layout);
-
-        // Android 13+: the foreground notification is only visible once this is granted.
-        if (OperatingSystem.IsAndroidVersionAtLeast(33) &&
-            CheckSelfPermission("android.permission.POST_NOTIFICATIONS") != Permission.Granted)
-        {
-            RequestPermissions(new[] { "android.permission.POST_NOTIFICATIONS" }, NotificationPermissionRequest);
-        }
-
         _receiver = new InstallResultReceiver(this);
         RegisterReceiver(_receiver, new IntentFilter(InstallResultAction));
 
         StartServerService();
-
-        _handler = new Handler(Looper.MainLooper!);
-        _handler.Post(Tick);
+        Route();
     }
 
     protected override void OnDestroy()
     {
-        _handler?.RemoveCallbacksAndMessages(null);
-        _handler = null;
         if (_receiver != null)
         {
             try { UnregisterReceiver(_receiver); } catch { /* not registered */ }
@@ -88,41 +53,59 @@ public class MainActivity : Activity
 
     private void StartServerService()
     {
-        var intent = new Intent(this, typeof(OfflineService));
-        if (OperatingSystem.IsAndroidVersionAtLeast(26)) StartForegroundService(intent);
-        else StartService(intent);
-    }
-
-    private void Tick()
-    {
-        try { RefreshUi(); }
-        catch (Exception ex) { Log.Warn("StartTrackOffline", "tick: " + ex.Message); }
-        _handler?.PostDelayed(Tick, 1000);
-    }
-
-    private void RefreshUi()
-    {
-        if (_status == null) return;
-        var sb = new System.Text.StringBuilder();
-        var svc = OfflineService.Instance;
-        sb.AppendLine(svc == null ? "服务：未启动" : $"服务：{svc.State}");
-        if (svc?.Runtime != null) sb.AppendLine(svc.Runtime.Describe());
-        if (_installMessage.Length > 0) sb.AppendLine(_installMessage);
-        _status!.Text = sb.ToString();
-
-        var installed = IsClientInstalled();
-        var embedded = HasEmbeddedClient();
-        if (_hint != null)
+        try
         {
-            // 分体包（服务端 APK 不含 client.apk：单包会超过 Android 的 2GB APK 读取上限）时给安装指引。
-            _hint!.Text = (!installed && !embedded)
-                ? "下一步：用文件管理器点开同目录下的 StarTrack-Offline-Client-1.2.8.apk 安装游戏客户端（本页的「安装游戏客户端」按钮只在单文件整合包里出现）。装好后本页会出现「启动游戏」；点桌面上的游戏图标也能直接玩（会自动拉起本服务）。"
-                : "";
+            var intent = new Intent(this, typeof(OfflineService));
+            if (OperatingSystem.IsAndroidVersionAtLeast(26)) StartForegroundService(intent);
+            else StartService(intent);
         }
-        _installButton!.Visibility = embedded && !installed ? ViewStates.Visible : ViewStates.Gone;
-        _installButton.Enabled = !_installing;
-        _installButton.Text = _installing ? "正在准备安装…" : "安装游戏客户端";
-        _launchButton!.Visibility = installed ? ViewStates.Visible : ViewStates.Gone;
+        catch (Exception ex)
+        {
+            Log.Warn("StartTrackOffline", "start service: " + ex.Message);
+        }
+    }
+
+    /// <summary>Decides what a tap on the icon means right now.</summary>
+    private void Route()
+    {
+        if (IsClientInstalled())
+        {
+            HideLauncherIcon();
+            LaunchClient();
+            return;
+        }
+
+        if (!HasEmbeddedClient())
+        {
+            Toast.MakeText(this, "安装包不完整（缺少内嵌游戏客户端），请使用单文件整合版 APK", ToastLength.Long)?.Show();
+            Finish();
+            return;
+        }
+
+        if (OperatingSystem.IsAndroidVersionAtLeast(26) && PackageManager?.CanRequestPackageInstalls() != true)
+        {
+            // Android 8+: installing a second app needs the per-source "install unknown apps" toggle.
+            // One trip to Settings; after toggling, tapping the game icon again continues here.
+            Toast.MakeText(this, "请打开「允许来自此来源的应用」，返回后再点一次游戏图标", ToastLength.Long)?.Show();
+            try
+            {
+                var settings = new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES",
+                    Android.Net.Uri.Parse("package:" + PackageName));
+                settings.AddFlags(ActivityFlags.NewTask);
+                StartActivity(settings);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("StartTrackOffline", "open unknown-sources settings: " + ex);
+            }
+            Finish();
+            return;
+        }
+
+        if (_installing) return;
+        _installing = true;
+        Toast.MakeText(this, "首次运行：正在安装游戏，稍候自动进入…", ToastLength.Long)?.Show();
+        new Thread(InstallEmbeddedClient) { IsBackground = true }.Start();
     }
 
     private bool IsClientInstalled() => PackageManager?.GetLaunchIntentForPackage(ClientPackage) != null;
@@ -141,31 +124,6 @@ public class MainActivity : Activity
     }
 
     // ---- install the embedded client ----------------------------------------------------------
-
-    private void OnInstallClicked()
-    {
-        if (_installing) return;
-        if (OperatingSystem.IsAndroidVersionAtLeast(26) && PackageManager?.CanRequestPackageInstalls() != true)
-        {
-            _installMessage = "请先在系统设置里允许本应用「安装未知应用」，返回后再点安装";
-            try
-            {
-                var settings = new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES",
-                    Android.Net.Uri.Parse("package:" + PackageName));
-                settings.AddFlags(ActivityFlags.NewTask);
-                StartActivity(settings);
-            }
-            catch (Exception ex)
-            {
-                _installMessage = "无法打开设置: " + ex.Message;
-            }
-            return;
-        }
-
-        _installing = true;
-        _installMessage = "正在把客户端 APK 交给系统安装器…";
-        new Thread(InstallEmbeddedClient) { IsBackground = true }.Start();
-    }
 
     private void InstallEmbeddedClient()
     {
@@ -188,36 +146,73 @@ public class MainActivity : Activity
                 var pending = PendingIntent.GetBroadcast(this, 0, resultIntent, flags)!;
                 session.Commit(pending.IntentSender!);
             }
-            _installMessage = "已交给系统安装器：请在系统弹窗里点「安装」";
         }
         catch (Exception ex)
         {
             Log.Error("StartTrackOffline", ex.ToString());
-            _installMessage = "安装失败：" + ex.Message;
+            _installing = false;
+            RunOnUiThread(() =>
+            {
+                Toast.MakeText(this, "安装失败：" + ex.Message, ToastLength.Long)?.Show();
+                Finish();
+            });
         }
-        finally
+    }
+
+    private void OnInstallResult(int status)
+    {
+        Log.Info("StartTrackOffline", "install status " + status);
+        if (status == 0)
         {
             _installing = false;
+            HideLauncherIcon();
+            LaunchClient();
+            return;
         }
+        if (status == (int)PackageInstallStatus.PendingUserAction)
+        {
+            // User is looking at the system confirmation dialog right now.
+            return;
+        }
+        _installing = false;
+        Toast.MakeText(this, "安装未完成，请再点一次游戏图标重试", ToastLength.Long)?.Show();
+        Finish();
     }
 
-    private void OnInstallResult(int status, string message)
-    {
-        _installMessage = status == 0 ? "客户端安装成功" : $"安装状态 {status} {message}";
-    }
+    // ---- launching the game / hiding our own icon ----------------------------------------------
 
-    // ---- start the installed client -----------------------------------------------------------
-
-    private void OnLaunchClicked()
+    private void LaunchClient()
     {
         var launch = PackageManager?.GetLaunchIntentForPackage(ClientPackage);
         if (launch == null)
         {
-            _installMessage = "还没有安装游戏客户端";
+            Finish();
             return;
         }
         launch.AddFlags(ActivityFlags.NewTask);
         StartActivity(launch);
+        Finish();
+    }
+
+    /// <summary>
+    /// Removes our launcher icon (the activity-alias) once the real game is installed, so the home
+    /// screen / app drawer only shows the game itself, exactly like the official build.
+    /// </summary>
+    private void HideLauncherIcon()
+    {
+        try
+        {
+            var component = new ComponentName(PackageName!, LauncherAlias);
+            // DontKillApp: 隐藏图标时不要连带杀进程
+            var flags = OperatingSystem.IsAndroidVersionAtLeast(24)
+                ? ComponentEnableOption.DontKillApp
+                : 0;
+            PackageManager?.SetComponentEnabledSetting(component, ComponentEnabledState.Disabled, flags);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("StartTrackOffline", "hide launcher icon: " + ex.Message);
+        }
     }
 
     private sealed class InstallResultReceiver : BroadcastReceiver
@@ -231,7 +226,25 @@ public class MainActivity : Activity
             if (intent == null) return;
             var status = intent.GetIntExtra(PackageInstaller.ExtraStatus, -1);
             var message = intent.GetStringExtra(PackageInstaller.ExtraStatusMessage) ?? "";
-            _owner.OnInstallResult(status, message);
+            if (status == (int)PackageInstallStatus.PendingUserAction)
+            {
+                // STATUS_PENDING_USER_ACTION: the system hands us the confirmation dialog Intent in
+                // EXTRA_INTENT.  A manifest-less BroadcastReceiver cannot show UI, so forward it.
+                var confirm = OperatingSystem.IsAndroidVersionAtLeast(33)
+                    ? intent.GetParcelableExtra(Intent.ExtraIntent, Java.Lang.Class.FromType(typeof(Intent))) as Intent
+                    : intent.GetParcelableExtra(Intent.ExtraIntent) as Intent;
+                if (confirm != null)
+                {
+                    confirm.AddFlags(ActivityFlags.NewTask);
+                    try { context?.StartActivity(confirm); }
+                    catch (Exception ex) { Log.Error("StartTrackOffline", "start installer confirm: " + ex); }
+                }
+            }
+            else if (status != 0 && message.Length > 0)
+            {
+                Log.Warn("StartTrackOffline", "install status " + status + ": " + message);
+            }
+            _owner.OnInstallResult(status);
         }
     }
 }

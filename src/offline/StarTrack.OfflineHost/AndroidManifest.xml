@@ -4,5 +4,18 @@
   <queries>
     <package android:name="com.bilibili.xzgj" />
   </queries>
-  <application android:label="StarTrack离线服务" android:allowBackup="false" />
+  <!-- 桌面只出现这一个图标（游戏官方图标/名字），点开由 MainActivity 无界面地路由：
+       已装游戏 → 直接进游戏；首次 → 交给系统安装内嵌客户端后自动进游戏，并把自己这个图标隐掉。 -->
+  <application android:label="英雄传说：星之轨迹" android:icon="@drawable/appicon" android:allowBackup="false">
+    <activity-alias
+        android:name="com.startrack.offline.server.LauncherAlias"
+        android:targetActivity="com.startrack.offline.server.MainActivity"
+        android:exported="true"
+        android:label="英雄传说：星之轨迹">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity-alias>
+  </application>
 </manifest>

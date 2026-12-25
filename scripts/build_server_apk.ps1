@@ -1,26 +1,28 @@
 # 构建「离线单机版」APK（Android 宿主 net8.0-android + 内嵌 patchroot 资源树）
 #
-# 两种形态：
-#   默认（分体包，推荐/已验证）：
-#     dist\StarTrack-Offline-Server-1.2.8.apk   服务端宿主 + 内嵌 1.4GB patchroot（约 1.46GB，首启释放到应用 files 目录）
+# 推荐直接用单文件整合包（只有一个 APK，桌面图标=官方游戏图标/名字，点开自动进游戏）：
+#     dist\StarTrack-Offline-1.2.8.apk   约 1.46 GB = 宿主 ~41MB + 精简 patchroot 356MB + 内嵌 client.apk 1.06GB
+#     （精简 patchroot 由 scripts\prune_patchroot.py 生成：剔除了与客户端 APK 内置 assets 逐字节相同的 3431 个文件/999.5MB）
+#   仍可输出分体双包（-SplitPackages）：
+#     dist\StarTrack-Offline-Server-1.2.8.apk   服务端宿主 + 内嵌 patchroot
 #     dist\StarTrack-Offline-Client-1.2.8.apk   重打过的客户端（1.06GB，默认连 127.0.0.1:8090，启动时自动拉起服务端 Service）
-#   单文件整合包（-SingleFile，约 2.46GB，仅 64 位设备实验性，未验证）：
-#     dist\StarTrack-Offline-1.2.8.apk          上面两个合体（assets/client.apk 内嵌）
-#     ⚠️ Android 上 >2GB 的 APK 在 32 位系统（含本仓库的 Android 9 x86 模拟器）读不了：
-#        ziparchive: failed to read at offset 2577920035 → INSTALL_PARSE_FAILED_NOT_APK。
 #
-# 前置：work\patchroot\assets（本脚本会从 starTrack 项目 work\patchroot\assets 复制，约 1.3GB / 3774 文件）
+# 前置：work\patchroot-lite\assets（由 scripts\prune_patchroot.py 生成，约 356MB / 343 文件），
+#       或 work\patchroot\assets（完整 1.3GB / 3774 文件，本脚本会从 starTrack 项目复制）
 #       work\client\client.apk（不存在时自动调用 scripts\build_client_apk.ps1）
 #
-# 用法： powershell -ExecutionPolicy Bypass -File scripts\build_server_apk.ps1 [-SingleFile] [-SkipPatchrootCopy] [-SkipClientBuild]
+# 用法： powershell -ExecutionPolicy Bypass -File scripts\build_server_apk.ps1 [-SingleFile | -SplitPackages] [-SkipPatchrootCopy] [-SkipClientBuild] [-PatchRootDir DIR]
+#   -PatchRootDir 可指定替代的 patchroot 资源目录。
 param(
     [string]$StarTrackRoot = "E:\workbuddyWorkspace_master\starTrack",
     [string]$AndroidSdk = "E:\android-sdk",
     [string]$JavaHome = "D:\devTools\jdk-21",
     [string]$Dotnet = "D:\dotnet\dotnet.exe",
     [switch]$SingleFile,
+    [switch]$SplitPackages,
     [switch]$SkipPatchrootCopy,
-    [switch]$SkipClientBuild
+    [switch]$SkipClientBuild,
+    [string]$PatchRootDir = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,7 +41,15 @@ $env:PATH = (Join-Path $JavaHome "bin") + ";" + $env:PATH
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 
 # 1. patchroot 资源
-if (-not (Test-Path (Join-Path $patchrootDst "holder\holderVersion.txt"))) {
+$liteDst = Join-Path $repo "work\patchroot-lite\assets"
+if ($PatchRootDir -ne "") {
+    if (-not (Test-Path (Join-Path $PatchRootDir "holder\holderVersion.txt"))) { throw "指定的 -PatchRootDir 不完整：$PatchRootDir" }
+    $patchrootDst = (Resolve-Path $PatchRootDir).Path
+    Write-Host "[1/4] 使用指定 patchroot：$patchrootDst"
+} elseif (Test-Path (Join-Path $liteDst "holder\holderVersion.txt")) {
+    $patchrootDst = $liteDst
+    Write-Host "[1/4] 使用精简 patchroot：work\patchroot-lite\assets（约 356MB；完整树用 -PatchRootDir work\patchroot\assets）"
+} elseif (-not (Test-Path (Join-Path $patchrootDst "holder\holderVersion.txt"))) {
     if ($SkipPatchrootCopy) { throw "work\patchroot\assets 不完整，且指定了 -SkipPatchrootCopy" }
     $src = Join-Path $StarTrackRoot "work\patchroot\assets"
     if (-not (Test-Path $src)) { throw "找不到 patchroot 源：$src" }
@@ -60,18 +70,19 @@ if (-not (Test-Path $clientApk)) {
     Write-Host ("[2/4] 客户端 APK 已存在：{0:N1} MB" -f ((Get-Item $clientApk).Length / 1MB))
 }
 
-# 3. 发布服务端宿主 APK
-$embed = if ($SingleFile) { "true" } else { "false" }
+# 3. 发布服务端宿主 APK（默认单文件整合包；-SplitPackages 出分体双包）
+$single = -not $SplitPackages
+$embed = if ($single) { "true" } else { "false" }
 Write-Host "[3/4] dotnet publish StarTrack.OfflineHost (net8.0-android, Release, EmbedClientApk=$embed)"
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
-& $Dotnet publish $proj -c Release -f net8.0-android --nologo -v:q "-p:AndroidSdkDirectory=$AndroidSdk" "-p:EmbedClientApk=$embed"
+& $Dotnet publish $proj -c Release -f net8.0-android --nologo -v:q "-p:AndroidSdkDirectory=$AndroidSdk" "-p:EmbedClientApk=$embed" "-p:EmbeddedPatchRoot=$patchrootDst"
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败（exit $LASTEXITCODE）" }
 $sw.Stop()
 Write-Host ("      publish 用时 {0:N0}s" -f $sw.Elapsed.TotalSeconds)
 if (-not (Test-Path $builtApk)) { throw "发布产物不存在：$builtApk" }
 
 # 4. 复制到 dist/ 并核对内嵌条目
-if ($SingleFile) {
+if ($single) {
     $distApk = Join-Path $distDir "StarTrack-Offline-1.2.8.apk"
     Copy-Item $builtApk $distApk -Force
 } else {
