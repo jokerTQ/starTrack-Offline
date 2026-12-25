@@ -1,0 +1,331 @@
+"""Merge the offline server runtime into the game client APK -> ONE single APK, one package.
+
+Result APK keeps the official package id (com.bilibili.xzgj) and identity (icon/name) and adds:
+  * lib/<abi>/*.so            from the .NET Android host (monodroid / monosgen-2.0 / xamarin-app / ...)
+  * assemblies/*              .NET assembly store (assemblies.blob + per-ABI blobs + manifest)
+  * classes2.dex              the host's dex (MonoRuntimeProvider + generated OfflineService wrapper)
+  * assets/patchroot/**       slim patch tree (work/patchroot-lite/assets, 343 files / 356 MB)
+  * AndroidManifest.xml       patched: adds
+        <uses-permission WAKE_LOCK / FOREGROUND_SERVICE / FOREGROUND_SERVICE_SPECIAL_USE / POST_NOTIFICATIONS>
+        <service com.startrack.offline.server.OfflineService android:process=":offline" ...>
+        <provider mono.MonoRuntimeProvider android:process=":offline" ...>
+      so the .NET runtime boots in its own ":offline" process of the same app when the game
+      client calls startForegroundService(...), and never loads inside Unity's process.
+Only ABIs already present in the client APK are populated (client ships armeabi-v7a + x86), so
+devices keep picking the 32-bit ABI they always used.
+
+Usage:
+    python scripts/merge_into_client_apk.py \
+        --client-apk work/client/client.apk \
+        --host-apk   src/offline/StarTrack.OfflineHost/bin/Release/net8.0-android/publish/com.startrack.offline.server-Signed.apk \
+        --patchroot  work/patchroot-lite/assets \
+        --out        work/merged/merged-unsigned.apk
+"""
+import argparse
+import os
+import struct
+import sys
+import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import axml  # noqa: E402
+
+ANDROID_NS = "http://schemas.android.com/apk/res/android"
+RES_PROCESS = 0x01010011
+RES_EXTRACT_NATIVE_LIBS = 0x010104ea
+FGS_SPECIAL_USE = 0x40000000
+SERVICE_NAME = "com.startrack.offline.server.OfflineService"
+PROVIDER_AUTHORITY_SUFFIX = ".mono.MonoRuntimeProvider.__mono_init__"
+
+EXTRA_PERMISSIONS = [
+    "android.permission.WAKE_LOCK",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+    "android.permission.POST_NOTIFICATIONS",
+]
+
+
+def attr_template(host_ax, elem_name, attr_name):
+    """Find an attribute (as parsed from the host manifest) inside <elem_name>."""
+    for i, nd in enumerate(host_ax.nodes):
+        if nd.kind == "start" and host_ax.s(nd.name) == elem_name:
+            for a in nd.attrs:
+                if host_ax.s(a.name) == attr_name:
+                    return a
+    return None
+
+
+def patch_manifest(client_bytes, host_bytes):
+    ax = axml.parse(client_bytes)
+    host_ax = axml.parse(host_bytes)
+
+    # android namespace uri index (from the document's own namespace declarations)
+    ns_idx = None
+    for nd in ax.nodes:
+        if nd.kind == "start_ns" and ax.s(nd.ns) == ANDROID_NS:
+            ns_idx = nd.ns
+            break
+    if ns_idx is None:
+        raise RuntimeError("android namespace not found in client manifest")
+    uri_of = lambda: ns_idx  # noqa: E731
+
+    def attr_by_example(elem, attr_name, host_elem=None):
+        t = attr_template(host_ax, host_elem or elem, attr_name)
+        if t is None:
+            raise RuntimeError("no template for %s/@%s in host manifest" % (host_elem or elem, attr_name))
+        return t
+
+    def make_attr(template_attr, host_ax_ref, value=None, int_value=None, name=None, res_id=None):
+        """Clone a host attr into the client pool. value=str -> string attr; int_value -> int attr."""
+        nm = name if name is not None else host_ax_ref.s(template_attr.name)
+        rid = res_id if res_id is not None else (host_ax_ref.res_id_of_attr(template_attr.name) or 0)
+        name_idx = ax.str_index(nm, res_id=rid if rid else None)
+        if value is not None:
+            si = ax.str_index(value)
+            return axml.Attr(ns_idx, name_idx, si, axml.TYPE_STRING, si)
+        data_type = template_attr.data_type
+        if data_type == axml.TYPE_STRING:
+            data_type = axml.TYPE_INT_DEC
+        data = (int_value if int_value is not None else template_attr.data) & 0xFFFFFFFF
+        return axml.Attr(ns_idx, name_idx, axml.NO_INDEX, data_type, data)
+
+    def start_el(name, attrs, line=0):
+        return axml.Node("start", line, axml.NO_INDEX, axml.NO_INDEX, ax.str_index(name), attrs)
+
+    def end_el(name, line=0):
+        return axml.Node("end", line, axml.NO_INDEX, axml.NO_INDEX, ax.str_index(name))
+
+    # locate <application> and existing permissions
+    app_idx = axml.find_child(ax, "manifest", "application")
+    if app_idx < 0:
+        raise RuntimeError("no <application> in client manifest")
+    app_end = axml.find_end_of(ax, app_idx)
+
+    existing_perms = set()
+    for nd in ax.nodes:
+        if nd.kind == "start" and ax.s(nd.name) == "uses-permission":
+            for a in nd.attrs:
+                if ax.s(a.name) == "name" and a.data_type == axml.TYPE_STRING:
+                    existing_perms.add(ax.s(a.data))
+
+    # Android's styled-attribute lookup (Resources.obtainAttributes -> AssetManager.applyStyle)
+    # does a binary search over the element's attributes and expects them sorted by resource id
+    # ascending (aapt2 emits them in that order).  Keep that invariant or attrs like
+    # android:process silently read as absent!
+    def sort_attrs(attrs):
+        return sorted(attrs, key=lambda a: ax.res_id_of_attr(a.name) or 0xFFFFFFFF)
+
+    new_nodes = []
+    p_name_t = attr_by_example("uses-permission", "name")
+    for perm in EXTRA_PERMISSIONS:
+        if perm in existing_perms:
+            continue
+        pa = make_attr(p_name_t, host_ax, value=perm)
+        new_nodes.append(start_el("uses-permission", [pa]))
+        new_nodes.append(end_el("uses-permission"))
+
+    # ---- <service> ----
+    svc_attrs = []
+    svc_attrs.append(make_attr(attr_by_example("service", "name"), host_ax, value=SERVICE_NAME))
+    exp_t = attr_by_example("service", "exported")
+    svc_attrs.append(make_attr(exp_t, host_ax, int_value=0))  # exported=false: same app only
+    svc_attrs.append(make_attr(attr_by_example("service", "foregroundServiceType"), host_ax, int_value=FGS_SPECIAL_USE))
+    # android:process=":offline" — not present in host manifest, build manually
+    proc_s = ax.str_index(":offline")
+    svc_attrs.append(axml.Attr(ns_idx, ax.str_index("process", res_id=RES_PROCESS), proc_s, axml.TYPE_STRING, proc_s))
+
+    md_name_t = attr_by_example("meta-data", "name", "meta-data")
+    md_val_t = attr_by_example("meta-data", "value", "meta-data")
+    md_attrs = [
+        make_attr(md_name_t, host_ax, value="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"),
+        make_attr(md_val_t, host_ax, value="local offline game server"),
+    ]
+    new_nodes.append(start_el("service", sort_attrs(svc_attrs)))
+    new_nodes.append(start_el("meta-data", md_attrs))
+    new_nodes.append(end_el("meta-data"))
+    new_nodes.append(end_el("service"))
+
+    # ---- <provider mono.MonoRuntimeProvider> ----
+    pkg_name = None
+    for nd in ax.nodes:
+        if nd.kind == "start" and ax.s(nd.name) == "manifest":
+            for a in nd.attrs:
+                if ax.s(a.name) == "package" and a.data_type == axml.TYPE_STRING:
+                    pkg_name = ax.s(a.data)
+    if not pkg_name:
+        raise RuntimeError("no package attr in client manifest")
+    prov_attrs = [
+        make_attr(attr_by_example("provider", "name"), host_ax, value="mono.MonoRuntimeProvider"),
+        make_attr(attr_by_example("provider", "exported"), host_ax, int_value=0),
+        make_attr(attr_by_example("provider", "authorities"), host_ax, value=pkg_name + PROVIDER_AUTHORITY_SUFFIX),
+        make_attr(attr_by_example("provider", "initOrder"), host_ax, int_value=1999999999),
+    ]
+    prov_attrs.append(axml.Attr(ns_idx, ax.str_index("process", res_id=RES_PROCESS), proc_s, axml.TYPE_STRING, proc_s))
+    new_nodes.append(start_el("provider", sort_attrs(prov_attrs)))
+    new_nodes.append(end_el("provider"))
+
+    # insert: permissions before <application>, service/provider before </application>
+    nodes = ax.nodes
+    perms_nodes = []
+    rest_nodes = []
+    seen_rest = False
+    for n in new_nodes:
+        is_perm = n.kind in ("start", "end") and ax.s(n.name) == "uses-permission"
+        if not seen_rest and is_perm:
+            perms_nodes.append(n)
+        else:
+            seen_rest = True
+            rest_nodes.append(n)
+    ax.nodes = nodes[:app_idx] + perms_nodes + nodes[app_idx:app_end] + rest_nodes + nodes[app_end:]
+
+    # ensure android:extractNativeLibs=true on <application> (so the added .so are installed/extracted)
+    app_node = next(n for n in ax.nodes if n.kind == "start" and ax.s(n.name) == "application")
+    if not any(ax.s(a.name) == "extractNativeLibs" for a in app_node.attrs):
+        true_s = 0xFFFFFFFF
+        app_node.attrs.append(axml.Attr(ns_idx, ax.str_index("extractNativeLibs", res_id=RES_EXTRACT_NATIVE_LIBS),
+                                        axml.NO_INDEX, axml.TYPE_INT_BOOLEAN, true_s))
+    app_node.attrs = sort_attrs(app_node.attrs)
+
+    # sanity: every start element's attributes must be sorted ascending by resource id
+    for nd in ax.nodes:
+        if nd.kind == "start":
+            ids = [ax.res_id_of_attr(a.name) for a in nd.attrs]
+            real = [i for i in ids if i]
+            if real != sorted(real):
+                raise RuntimeError("unsorted attrs in <%s>: %s" % (ax.s(nd.name), [hex(i) for i in ids]))
+
+    return axml.serialize(ax)
+
+
+def abis_of(zf):
+    abis = set()
+    for n in zf.namelist():
+        if n.startswith("lib/"):
+            parts = n.split("/")
+            if len(parts) > 2:
+                abis.add(parts[1])
+    return abis
+
+
+def build(client_apk, host_apk, patchroot, out_path):
+    cz = zipfile.ZipFile(client_apk)
+    hz = zipfile.ZipFile(host_apk)
+    client_abis = sorted(abis_of(cz))
+    print("client ABIs:", client_abis)
+    client_names = set(cz.namelist())
+
+    # host entries to merge
+    add = []  # (arcname, source_zip_or_path, kind)
+    for info in hz.infolist():
+        n = info.filename
+        if n.startswith("lib/"):
+            abi = n.split("/")[1]
+            if abi in client_abis:
+                if n in client_names:
+                    raise RuntimeError("lib name conflict: " + n)
+                add.append((n, ("zip", hz, n), True))
+        elif n.startswith("assemblies/"):
+            if n in client_names:
+                raise RuntimeError("assemblies conflict: " + n)
+            # only per-ABI blobs for ABIs the client ships
+            parts = n.split("/")
+            if len(parts) == 2 and parts[1].startswith("assemblies.") and parts[1].endswith(".blob") and parts[1] != "assemblies.blob":
+                abi_part = parts[1][len("assemblies."):-len(".blob")]
+                abi = {"armeabi_v7a": "armeabi-v7a", "arm64_v8a": "arm64-v8a"}.get(abi_part, abi_part)
+                if abi not in client_abis:
+                    print("  skip (ABI not in client):", n)
+                    continue
+            add.append((n, ("zip", hz, n), True))
+        elif n == "classes.dex":
+            add.append(("classes2.dex", ("zip", hz, n), True))
+    # patchroot
+    proot_count = 0
+    proot_bytes = 0
+    for dp, _dn, fn in os.walk(patchroot):
+        for f in fn:
+            p = os.path.join(dp, f)
+            rel = os.path.relpath(p, patchroot).replace("\\", "/")
+            arc = "assets/patchroot/" + rel
+            add.append((arc, ("path", p, None), False))
+            proot_count += 1
+            proot_bytes += os.path.getsize(p)
+
+    new_manifest = patch_manifest(cz.read("AndroidManifest.xml"), hz.read("AndroidManifest.xml"))
+    print("new manifest bytes:", len(new_manifest))
+
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    written = set()
+    with zipfile.ZipFile(out_path, "w", allowZip64=True) as zout:
+        def put_stream(arcname, opener, compress_type):
+            zi = zipfile.ZipInfo(arcname, date_time=(2020, 4, 23, 0, 0, 0))
+            zi.compress_type = compress_type
+            zi.external_attr = 0o644 << 16
+            with zout.open(zi, "w") as dst:
+                with opener() as src:
+                    while True:
+                        b = src.read(4 * 1024 * 1024)
+                        if not b:
+                            break
+                        dst.write(b)
+            written.add(arcname)
+
+        n_copied = 0
+        for info in cz.infolist():
+            n = info.filename
+            if n in written:
+                continue
+            if n == "AndroidManifest.xml":
+                zi = zipfile.ZipInfo(n, date_time=info.date_time)
+                zi.compress_type = info.compress_type
+                zi.external_attr = info.external_attr
+                zout.writestr(zi, new_manifest)
+                written.add(n)
+                continue
+            zi = zipfile.ZipInfo(n, date_time=info.date_time)
+            zi.compress_type = info.compress_type
+            zi.external_attr = info.external_attr
+            with zout.open(zi, "w") as dst:
+                with cz.open(info) as src:
+                    while True:
+                        b = src.read(4 * 1024 * 1024)
+                        if not b:
+                            break
+                        dst.write(b)
+            written.add(n)
+            n_copied += 1
+
+        for arc, src, stored in add:
+            if arc in written:
+                raise RuntimeError("duplicate entry " + arc)
+            if src[0] == "zip":
+                put_stream(arc, (lambda z=src[1], nm=src[2]: z.open(nm)), zipfile.ZIP_STORED)
+            else:
+                put_stream(arc, (lambda p=src[1]: open(p, "rb")), zipfile.ZIP_STORED)
+
+    print("merged: copied %d client entries, added %d entries (patchroot %d files / %.1f MB)"
+          % (n_copied, len(add), proot_count, proot_bytes / 1048576))
+    print("out:", out_path, "%.1f MB" % (os.path.getsize(out_path) / 1048576))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ap.add_argument("--client-apk", default=os.path.join(root, "work", "client", "client.apk"))
+    ap.add_argument("--host-apk", default=os.path.join(root, "src", "offline", "StarTrack.OfflineHost", "bin", "Release",
+                                                       "net8.0-android", "publish", "com.startrack.offline.server-Signed.apk"))
+    ap.add_argument("--patchroot", default=os.path.join(root, "work", "patchroot-lite", "assets"))
+    ap.add_argument("--out", default=os.path.join(root, "work", "merged", "merged-unsigned.apk"))
+    args = ap.parse_args()
+    for p in (args.client_apk, args.host_apk):
+        if not os.path.isfile(p):
+            print("missing:", p)
+            return 1
+    if not os.path.isdir(args.patchroot):
+        print("missing patchroot:", args.patchroot)
+        return 1
+    build(args.client_apk, args.host_apk, args.patchroot, args.out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

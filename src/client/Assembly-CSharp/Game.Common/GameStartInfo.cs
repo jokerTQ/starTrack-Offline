@@ -132,9 +132,22 @@ namespace Game.Common
 					context = activity;
 				}
 				// 注意：不做 getPackageInfo 存在性检查——Android 11+ 包可见性限制下跨包查询会 NameNotFound。
-				// 没装离线服务端时 startService 只是静默失败（不抛异常），下面的端口轮询等满 10 秒后照常继续。
+				// 服务端 Service 就在本 APK 同包内（独立 :offline 进程，见合并后的 AndroidManifest），
+				// 所以包名直接用 getPackageName()；兼容旧分体包时仍可回落到固定包名。
+				string serverPackage = null;
+				try
+				{
+					serverPackage = context.Call<string>("getPackageName", new object[0]);
+				}
+				catch (System.Exception)
+				{
+				}
+				if (string.IsNullOrEmpty(serverPackage))
+				{
+					serverPackage = OFFLINE_SERVER_PACKAGE;
+				}
 				AndroidJavaObject intent = new AndroidJavaObject("android.content.Intent", new object[0]);
-				intent.Call<AndroidJavaObject>("setClassName", new object[2] { OFFLINE_SERVER_PACKAGE, OFFLINE_SERVER_SERVICE });
+				intent.Call<AndroidJavaObject>("setClassName", new object[2] { serverPackage, OFFLINE_SERVER_SERVICE });
 				AndroidJavaClass version = new AndroidJavaClass("android.os.Build$VERSION");
 				int sdkInt = version.GetStatic<int>("SDK_INT");
 				if (sdkInt >= 26)
@@ -145,9 +158,10 @@ namespace Game.Common
 				{
 					context.Call<AndroidJavaObject>("startService", new object[1] { intent });
 				}
-				// 冷启动时服务端 .NET 运行时初始化要 3~5 秒：等本地 HTTP 端口就绪再继续，
-				// 否则客户端首个「获取服务器列表」请求会落空（弹窗报错）。最多等 10 秒。
-				for (int i = 0; i < 100; i++)
+				// 冷启动时服务端 .NET 运行时初始化 + 首次从 APK 释放 patchroot 要 10~15 秒：
+				// 等本地 HTTP 端口（127.0.0.1:8090）就绪再继续，否则客户端首个「获取服务器列表」
+				// 请求会落空（弹窗「获取服务器列表失败」）。最多等 90 秒；服务已常驻时第 1 次就返回。
+				for (int i = 0; i < 900; i++)
 				{
 					if (IsLocalPortOpen(8090))
 					{
