@@ -1,0 +1,35 @@
+namespace BRM.Widget
+{
+	public enum ShortIconType
+	{
+		UIApplicationShortcutIconTypeCompose,
+		UIApplicationShortcutIconTypePlay,
+		UIApplicationShortcutIconTypePause,
+		UIApplicationShortcutIconTypeAdd,
+		UIApplicationShortcutIconTypeLocation,
+		UIApplicationShortcutIconTypeSearch,
+		UIApplicationShortcutIconTypeShare,
+		UIApplicationShortcutIconTypeProhibit,
+		UIApplicationShortcutIconTypeContact,
+		UIApplicationShortcutIconTypeHome,
+		UIApplicationShortcutIconTypeMarkLocation,
+		UIApplicationShortcutIconTypeFavorite,
+		UIApplicationShortcutIconTypeLove,
+		UIApplicationShortcutIconTypeCloud,
+		UIApplicationShortcutIconTypeInvitation,
+		UIApplicationShortcutIconTypeConfirmation,
+		UIApplicationShortcutIconTypeMail,
+		UIApplicationShortcutIconTypeMessage,
+		UIApplicationShortcutIconTypeDate,
+		UIApplicationShortcutIconTypeTime,
+		UIApplicationShortcutIconTypeCapturePhoto,
+		UIApplicationShortcutIconTypeCaptureVideo,
+		UIApplicationShortcutIconTypeTask,
+		UIApplicationShortcutIconTypeTaskComplete,
+		UIApplicationShortcutIconTypeAlarm,
+		UIApplicationShortcutIconTypeBookmark,
+		UIApplicationShortcutIconTypeShuffle,
+		UIApplicationShortcutIconTypeAudio,
+		UIApplicationShortcutIconTypeUpdate
+	}
+}

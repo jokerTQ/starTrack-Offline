@@ -1,0 +1,35 @@
+namespace Game.Battle.TargetHandler
+{
+	public enum EnHandler
+	{
+		RngHandler,
+		CursorHandler,
+		CameraViewHandler,
+		CreateAreaHandler,
+		AreaFollowTileHandler,
+		AreaFollowUnitHandler,
+		CancelResetHandler,
+		MoveCancelHandler,
+		ConfirmResetHandler,
+		SpellConfirmHandler,
+		ArtCastConfirmHandler,
+		MoveConfirmHandler,
+		MapShowHandler,
+		MapMoveRangeHandler,
+		UnitSelectHpBarHandler,
+		RPCHandler,
+		SkillPreviewHandler,
+		CraftPreviewHandler,
+		ItemPreviewHandler,
+		AttackPreviewHandler,
+		MovePreviewHandler,
+		FleePreviewHandler,
+		SbreakErrorHandler,
+		TileDragSelectHandler,
+		AddGrayMaskHandler,
+		WatchHandler,
+		UnitNameHandler,
+		PerformDataHandler,
+		TargetCancelHandler
+	}
+}

@@ -7,9 +7,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationId>com.startrack.offline.server</ApplicationId>
-    <ApplicationTitle>StarTrack离线服务</ApplicationTitle>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationTitle>StarTrack离线版</ApplicationTitle>
+    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <RuntimeIdentifiers>android-arm;android-arm64;android-x86;android-x64</RuntimeIdentifiers>
     <!-- Server code uses reflection-based System.Text.Json; trimming can break its metadata. -->
@@ -17,6 +17,16 @@
     <AndroidLinkMode>None</AndroidLinkMode>
     <RunAOTCompilation>false</RunAOTCompilation>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <!-- Single-file offline package inputs, staged by scripts/build_server_apk.ps1 into work/:
+           work/patchroot/assets  -> assets/patchroot/**  (1.3 GB patch tree, released on first start)
+           work/client/client.apk -> assets/client.apk    (rebuilt client defaulting to 127.0.0.1:8090) -->
+    <EmbeddedPatchRoot Condition="'$(EmbeddedPatchRoot)' == ''">$(MSBuildProjectDirectory)\..\..\..\work\patchroot\assets</EmbeddedPatchRoot>
+    <EmbeddedClientApk Condition="'$(EmbeddedClientApk)' == ''">$(MSBuildProjectDirectory)\..\..\..\work\client\client.apk</EmbeddedClientApk>
+    <!-- 是否把 client.apk 内嵌进服务端 APK。默认 true（单文件整合包，约 2.46GB）。
+         注意：>2GB 的 APK 在 32 位 Android（含本仓库用的 Android 9 x86 模拟器）上装不了
+         （libziparchive 读偏移溢出：offset 2577920035），所以日常发布用 -p:EmbedClientApk=false 出分体包：
+         服务端 APK（宿主 + patchroot，约 1.46GB）+ 客户端 APK（1.06GB）。 -->
+    <EmbedClientApk Condition="'$(EmbedClientApk)' == ''">true</EmbedClientApk>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,6 +34,14 @@
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(EmbeddedPatchRoot)')">
+    <AndroidAsset Include="$(EmbeddedPatchRoot)\**\*" Link="patchroot\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(EmbeddedClientApk)') and '$(EmbedClientApk)' == 'true'">
+    <AndroidAsset Include="$(EmbeddedClientApk)" Link="client.apk" />
   </ItemGroup>
 
 </Project>

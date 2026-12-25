@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using Android.Content;
 using Microsoft.Extensions.Configuration;
@@ -14,9 +15,16 @@ namespace StarTrack.Offline;
 /// Hosts the original server core (StarTrack.OfflineCore) inside the Android app: the same
 /// configuration keys, the same static overlay wiring Program.cs does, a MessagePack-free loopback
 /// HTTP server for the boot-time WebApi/patch/pandora routes and the original TCP gate on 9400.
+///
+/// The 1.3 GB patch resource tree is embedded in the APK as <c>assets/patchroot/**</c> (see the
+/// csproj); on first start it is released to the app's external files dir, which mirrors the tree
+/// an adb push used to stage. Later starts reuse the extracted tree.
 /// </summary>
 public sealed class OfflineServerRuntime : IDisposable
 {
+    private const string PatchAssetDir = "patchroot";
+    private const string PatchCompleteMarker = ".complete";
+
     private readonly Context _context;
     private readonly CancellationTokenSource _cts = new();
     private ServiceProvider? _provider;
@@ -25,6 +33,11 @@ public sealed class OfflineServerRuntime : IDisposable
     private string _patchRoot = "";
     private string _logPath = "";
     private string _externalDir = "";
+
+    /// <summary>Human-readable phase, shown on the host's status screen.</summary>
+    public string Status { get; private set; } = "正在启动…";
+
+    public string PatchRoot => _patchRoot;
 
     public OfflineServerRuntime(Context context) => _context = context;
 
@@ -38,7 +51,9 @@ public sealed class OfflineServerRuntime : IDisposable
         Directory.CreateDirectory(Path.Combine(filesDir, "logs"));
         _logPath = Path.Combine(filesDir, "logs", "server.log");
 
-        _patchRoot = ResolvePatchRoot(filesDir);
+        Status = "准备资源…";
+        _patchRoot = await Task.Run(() => ResolvePatchRoot(filesDir)).ConfigureAwait(false);
+        Status = "启动服务…";
 
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -103,35 +118,123 @@ public sealed class OfflineServerRuntime : IDisposable
             _patchRoot);
         _http.Start(IPAddress.Loopback, 8090, _cts.Token);
 
+        Status = "运行中";
         logger.LogInformation("offline server ready: http {Http}, gate {Gate}, patch {Patch}",
             _http.Port, _gate.BoundPort, _patchRoot.Length == 0 ? "(none)" : _patchRoot);
     }
 
+    // ---- patch tree: staged dirs first, then the tree embedded in the APK ---------------------
+
     private string ResolvePatchRoot(string filesDir)
     {
-        // Stage 1: an adb-pushed tree under the app's own external files dir (no permission needed).
-        foreach (var candidate in new[]
-                 {
-                     Path.Combine(_externalDir, "patchroot", "assets"),
-                     Path.Combine(filesDir, "patchroot", "assets"),
-                 })
+        var externalRoot = Path.Combine(_externalDir, "patchroot");
+        var externalAssets = Path.Combine(externalRoot, "assets");
+
+        // Already released (or staged by an older adb push without the marker).
+        if (IsPatchTree(externalAssets)) return externalAssets;
+
+        var internalAssets = Path.Combine(filesDir, "patchroot", "assets");
+        if (IsPatchTree(internalAssets)) return internalAssets;
+
+        string[]? embedded;
+        try { embedded = _context.Assets?.List(PatchAssetDir); }
+        catch (Exception ex) { AppendLog("assets.List(patchroot) failed: " + ex.Message); embedded = null; }
+        if (embedded == null || embedded.Length == 0)
         {
-            if (Directory.Exists(candidate)) return candidate;
+            AppendLog("no embedded patchroot in APK and no staged tree; /patch will answer 404");
+            return "";
         }
-        return "";
+
+        var extracted = ExtractEmbeddedPatchRoot(externalRoot);
+        if (extracted.Length > 0) return extracted;
+
+        // External storage unavailable: fall back to the internal files dir.
+        return ExtractEmbeddedPatchRoot(Path.Combine(filesDir, "patchroot"));
+    }
+
+    private static bool IsPatchTree(string assetsDir) =>
+        File.Exists(Path.Combine(assetsDir, "holder", "holderVersion.txt"));
+
+    private string ExtractEmbeddedPatchRoot(string targetRoot)
+    {
+        var watch = Stopwatch.StartNew();
+        var tmp = targetRoot + ".tmp";
+        var files = 0;
+        try
+        {
+            Status = "首次启动：释放资源 0%";
+            if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
+            var assetsOut = Path.Combine(tmp, "assets");
+            Directory.CreateDirectory(assetsOut);
+            ExtractAssetDir(PatchAssetDir, assetsOut, ref files);
+            File.WriteAllText(Path.Combine(tmp, PatchCompleteMarker), DateTime.UtcNow.ToString("o"));
+            if (Directory.Exists(targetRoot)) Directory.Delete(targetRoot, true);
+            Directory.Move(tmp, targetRoot);
+            AppendLog($"patchroot released: {files} files in {watch.Elapsed.TotalSeconds:F1}s -> {Path.Combine(targetRoot, "assets")}");
+            return Path.Combine(targetRoot, "assets");
+        }
+        catch (Exception ex)
+        {
+            Status = "资源释放失败";
+            Android.Util.Log.Error("StartTrackOffline", ex.ToString());
+            AppendLog("patchroot release failed: " + ex);
+            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { /* best effort */ }
+            return "";
+        }
+    }
+
+    private void ExtractAssetDir(string assetPath, string destDir, ref int files)
+    {
+        var assets = _context.Assets!;
+        var names = assets.List(assetPath);
+        if (names == null) return;
+        foreach (var name in names)
+        {
+            var childAsset = assetPath + "/" + name;
+            var children = assets.List(childAsset);
+            if (children != null && children.Length > 0)
+            {
+                var sub = Path.Combine(destDir, name);
+                Directory.CreateDirectory(sub);
+                ExtractAssetDir(childAsset, sub, ref files);
+            }
+            else
+            {
+                using (var input = assets.Open(childAsset))
+                using (var output = new FileStream(Path.Combine(destDir, name), FileMode.Create, FileAccess.Write,
+                           FileShare.None, 65536))
+                {
+                    input.CopyTo(output, 65536);
+                }
+                files++;
+                if (files % 250 == 0) Status = $"首次启动：释放资源 {files} 个文件";
+            }
+        }
+    }
+
+    private void AppendLog(string message)
+    {
+        try
+        {
+            if (_logPath.Length > 0)
+                File.AppendAllText(_logPath, $"{DateTime.Now:HH:mm:ss.fff} [INF]OfflineHost: {message}\n");
+        }
+        catch { /* logging must never take the server down */ }
+        Android.Util.Log.Info("StartTrackOffline", message);
     }
 
     public string Describe()
     {
         var patch = _patchRoot.Length == 0
-            ? "未就绪（adb push 到 " + Path.Combine(_externalDir, "patchroot", "assets") + "）"
+            ? "未就绪"
             : _patchRoot;
-        return $"StarTrack 离线服务运行中\n\n" +
-               $"HTTP  http://127.0.0.1:{(_http?.Port ?? 0)}\n" +
-               $"Gate  127.0.0.1:{(_gate?.BoundPort ?? 0)}\n" +
+        var http = _http?.Port ?? 0;
+        var gate = _gate?.BoundPort ?? 0;
+        return $"状态：{Status}\n" +
+               $"HTTP  http://127.0.0.1:{http}\n" +
+               $"Gate  127.0.0.1:{gate}\n" +
                $"资源  {patch}\n" +
-               $"日志  {_logPath}\n\n" +
-               "客户端 UrlParameter：\n--web http://127.0.0.1:8090 --server StarTrack";
+               $"日志  {_logPath}";
     }
 
     public void Dispose()

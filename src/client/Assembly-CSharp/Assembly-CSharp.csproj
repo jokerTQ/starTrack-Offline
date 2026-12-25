@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The client assembly, decompiled from the shipped 1.2.8 APK and maintained as source.
+    Regenerate the tree with `python work/client_src.py decompile` (add force to overwrite);
+    never rename or reorder a [SerializeField] field: Unity binds prefab data by field name and
+    declaration order.
+  -->
+  <PropertyGroup>
+    <AssemblyName>Assembly-CSharp</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <TargetFramework>net35</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS0414</NoWarn>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <StarTrackNoSdk Condition="'$(StarTrackNoSdk)' == ''">true</StarTrackNoSdk>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(StarTrackNoSdk)' == 'true'">
+    <DefineConstants>$(DefineConstants);STARTRACK_NOSDK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine"><HintPath>..\..\..\extract\official\UnityEngine.dll</HintPath></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>..\..\..\extract\official\UnityEngine.UI.dll</HintPath></Reference>
+    <Reference Include="System.Core"><HintPath>..\..\..\extract\official\System.Core.dll</HintPath></Reference>
+    <Reference Include="Ionic.Zip.Unity"><HintPath>..\..\..\extract\official\Ionic.Zip.Unity.dll</HintPath></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>..\..\..\extract\official\Assembly-CSharp-firstpass.dll</HintPath></Reference>
+    <Reference Include="TitanProto"><HintPath>..\..\..\extract\official\TitanProto.dll</HintPath></Reference>
+    <Reference Include="TitanProtoRT"><HintPath>..\..\..\extract\official\TitanProtoRT.dll</HintPath></Reference>
+    <Reference Include="protobuf-net"><HintPath>..\..\..\extract\official\protobuf-net.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>..\..\..\extract\official\Newtonsoft.Json.dll</HintPath></Reference>
+    <Reference Include="P31RestKit"><HintPath>..\..\..\extract\official\P31RestKit.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,141 @@
+using Android.App;
+using Android.Content;
+using Android.Content.PM;
+using Android.OS;
+using Android.Util;
+
+namespace StarTrack.Offline;
+
+/// <summary>
+/// Foreground service that owns the local server for the whole process lifetime, so switching to
+/// the game client (another app) never lets Android reclaim the HTTP/Gate listeners. The service
+/// is exported so the game client (rebuilt to call it) can bring the server up on its own; the
+/// launcher activity just shows status and buttons.
+/// </summary>
+[Service(Name = "com.startrack.offline.server.OfflineService", Exported = true, ForegroundServiceType = ForegroundService.TypeSpecialUse)]
+[MetaData("android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE", Value = "local offline game server")]
+public sealed class OfflineService : Service
+{
+    public const string ChannelId = "startrack_offline";
+    public const int NotificationId = 1001;
+
+    public static OfflineService? Instance { get; private set; }
+
+    public OfflineServerRuntime? Runtime { get; private set; }
+
+    /// <summary>Coarse service state for the status screen: 启动中 / 运行中 / 失败.</summary>
+    public string State { get; private set; } = "启动中…";
+
+    private PowerManager.WakeLock? _wakeLock;
+    private bool _started;
+
+    public override void OnCreate()
+    {
+        base.OnCreate();
+        Instance = this;
+        CreateChannel();
+        var notification = BuildNotification("StarTrack 离线服务", "正在启动本地服务…");
+        StartForeground(NotificationId, notification);
+
+        try
+        {
+            var pm = (PowerManager)GetSystemService(PowerService)!;
+            _wakeLock = pm.NewWakeLock(WakeLockFlags.Partial, "StarTrack:OfflineServer");
+            _wakeLock?.Acquire();
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("StartTrackOffline", "wake lock: " + ex.Message);
+        }
+    }
+
+    public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
+    {
+        if (!_started)
+        {
+            _started = true;
+            StartServer();
+        }
+        return StartCommandResult.Sticky;
+    }
+
+    private void StartServer()
+    {
+        var thread = new Thread(async () =>
+        {
+            try
+            {
+                var runtime = new OfflineServerRuntime(this);
+                Runtime = runtime;
+                await runtime.StartAsync().ConfigureAwait(false);
+                State = "运行中";
+                UpdateNotification("StarTrack 离线服务运行中", "HTTP 127.0.0.1:8090 · Gate 127.0.0.1:9400");
+            }
+            catch (Exception ex)
+            {
+                State = "启动失败";
+                Log.Error("StartTrackOffline", ex.ToString());
+                UpdateNotification("StarTrack 离线服务启动失败", ex.Message);
+            }
+        })
+        { IsBackground = true, Name = "startrack-offline-server" };
+        thread.Start();
+    }
+
+    public override IBinder? OnBind(Intent? intent) => null;
+
+    public override void OnDestroy()
+    {
+        try { Runtime?.Dispose(); } catch { /* shutting down */ }
+        Runtime = null;
+        Instance = null;
+        try { _wakeLock?.Release(); } catch { /* not held */ }
+        _wakeLock = null;
+        try { if (OperatingSystem.IsAndroidVersionAtLeast(24)) StopForeground(StopForegroundFlags.Remove); else StopForeground(true); } catch { /* already gone */ }
+        base.OnDestroy();
+    }
+
+    // ---- notification -------------------------------------------------------------------------
+
+    private void CreateChannel()
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return;
+        var manager = (NotificationManager)GetSystemService(NotificationService)!;
+        var channel = new NotificationChannel(ChannelId, "StarTrack 离线服务", NotificationImportance.Low)
+        {
+            Description = "在后台保持本地游戏服务（HTTP 8090 / Gate 9400）运行",
+        };
+        channel.SetShowBadge(false);
+        manager.CreateNotificationChannel(channel);
+    }
+
+    private Notification BuildNotification(string title, string text)
+    {
+        var flags = PendingIntentFlags.UpdateCurrent;
+        if (OperatingSystem.IsAndroidVersionAtLeast(23)) flags |= PendingIntentFlags.Immutable;
+        var contentIntent = PendingIntent.GetActivity(this, 0, new Intent(this, typeof(MainActivity)), flags);
+
+        var builder = OperatingSystem.IsAndroidVersionAtLeast(26)
+            ? new Notification.Builder(this, ChannelId)
+            : new Notification.Builder(this);
+        builder.SetContentTitle(title)
+            .SetContentText(text)
+            .SetSmallIcon(Android.Resource.Drawable.StatSysDownload)
+            .SetOngoing(true)
+            .SetContentIntent(contentIntent);
+        return builder.Build();
+    }
+
+    private void UpdateNotification(string title, string text)
+    {
+        try
+        {
+            var manager = (NotificationManager)GetSystemService(NotificationService)!;
+            manager.Notify(NotificationId, BuildNotification(title, text));
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("StartTrackOffline", "notify: " + ex.Message);
+        }
+    }
+}

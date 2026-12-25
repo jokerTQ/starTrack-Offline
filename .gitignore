@@ -1,3 +1,9 @@
+# 从官方 APK 解出的编译引用 DLL（build_client_apk.ps1 自动生成）
+extract/
+
+# 发布产物（APK 1~2.5GB）
+dist/
+
 # 编译产物
 bin/
 obj/
