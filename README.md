@@ -96,6 +96,14 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
    - 根因：客户端 `TextDesign_UILoginBonus.HandleReadTextBody` 按**空格**切分 `LoginBonusGroupDisplay_CNAN` 每行（如 `2   13      N        Y`），而主仓库 `gacha_patch.py` 追加的 group 8 行是 **Tab** 分隔（`8\t29\tN\tY\n`）→ 字段数不足被跳过 → group 8 不在 `_displayMethods` 里 → 永不签到。
    - 修复：`scripts/patch_login_bonus_display.py` 把该行改成空格分隔（`8   29      N        Y\r\n`），只改这一张表（其余 253 张表逐字节不变）。修后每天首次回城弹一次签到（2 页都签到后当天不再弹），与官服一致。
    - 注：主仓库 `work/login-bonus-custom.json` 的 `display_line` 仍是 Tab 版（未动主仓库），以后从主仓库重新导出 patchroot 需重跑本脚本。
+4. **协会报道 AVG 播完回到地区地图，返回要点两次（源码级修复，本次修）**：
+   - 现象：序章 102 考试到第 7 步 → 探索 → 主线标记 → 选择地点「前往游击士协会」▶ → 报道 AVG 10004 播完停在地区地图（画面偏暗、9018「手册功能已开启」引导在场）→ 第一次点右上「返回」只是把画面点亮（关掉一张看不见的 Paper），第二次才回城。
+   - 根因：地区地图底下 `panel_delegation` 的任务详情 Paper 在 `TweenOpen.onFinished → OnShowQuestSubPanel` 里 `PushReturnEvent(HideSubPanel)`，只在 `TweenClose.onFinished → RemoveHideSub` 里移除；AVG 顶上来后 `panel_delegation` 没有 disable（实测 `OnPanelDisable` 不触发），Paper 的关闭 tween 不结束，这条返回事件就永远留在栈顶。主仓库 2026-11-02 的报告里 P1/P2/P3 只做过 IL 级补丁，从未进源码。
+   - 修复（`src/client/Assembly-CSharp`，3 个文件）：
+     - `Game.Gui.Panel/PanelDelegation.cs`：新增 `public void DropReturnEvent()`（内部调 `RemoveHideSub()`），`OnPanelDisable` 补一句 `RemoveHideSub()` 兜底。
+     - `Game.Gui.Panel/PanelAvg.cs`：`OnPanelDisable` 开头若 `BR.GCorePanelMgr.GetPanel("panel_delegation") as PanelDelegation` 非空则调 `DropReturnEvent()`。
+     - `CGamePanelManager.cs` `fixReturnBtnDepth`：`HasPanel("panel_district_map")` 为真时返回键 depth `+100`。只摘事件的话返回键 depth 会回落到地图 depth+1、落到引导遮罩下面，第一次点击被遮罩吞掉；AVG 激活期间 `doSwitchReturnBtn → IsAvgPanelShowing()` 会隐藏返回键，不会压住 AVG 的「略过」。
+   - 实机验证（模拟器，`test_61` 存档置于「102 第 7 步 / 协会报道前」，并删掉 9003、9018 让服务端在报道时像新号一样重新开出 9018 引导）：报道 AVG 10004 播完后停在地区地图 + 9018 引导在场（`work/v9.png`）→ 点**一次**「返回」直接回城（`work/v10.png`）；之后正常「探索 → 地区地图（无 AVG）→ 返回」也是一次回城，无回归。
 
 ## 已知限制 / 待验证
 

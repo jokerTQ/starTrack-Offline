@@ -1303,6 +1303,14 @@ public class CGamePanelManager : SingletonBase<CGamePanelManager>
 		{
 			num = mainTitleDepth + 2;
 		}
+		// 地区地图的默认返回事件（panel_district_map.Back）只比地图面板高 1。摘掉
+		// panel_delegation 残留的 HideSubPanel 后，返回按钮会落到引导遮罩之下、第一次点击被吞；
+		// 地图面板存在时把它抬到所有面板之上。AVG 激活期间 doSwitchReturnBtn 会隐藏按钮，
+		// 不会压住 AVG 的「略过」。
+		if (BR.GCorePanelMgr != null && BR.GCorePanelMgr.HasPanel("panel_district_map"))
+		{
+			num += 100;
+		}
 		_commButtonExitPanel.depth = num;
 	}
 

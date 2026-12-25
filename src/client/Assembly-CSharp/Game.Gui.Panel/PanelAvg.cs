@@ -280,6 +280,17 @@ namespace Game.Gui.Panel
 
 		protected override void OnPanelDisable()
 		{
+			// 协会报道等 AVG 播完回到地区地图时，藏在底下的 panel_delegation 的任务详情
+			// 返回事件还留在栈顶（它的 TweenClose 在 AVG 顶上来时没跑完，onFinished 不会来），
+			// 导致第一次点「返回」只关掉那张看不见的 Paper。AVG 收起时把它摘掉。
+			if ((bool)BR.GCorePanelMgr)
+			{
+				PanelDelegation gamePanelDelegation = BR.GCorePanelMgr.GetPanel("panel_delegation") as PanelDelegation;
+				if (gamePanelDelegation != null)
+				{
+					gamePanelDelegation.DropReturnEvent();
+				}
+			}
 			ResetAudioPlayer();
 			UnInit();
 			if ((bool)BR.GPanelMgr)

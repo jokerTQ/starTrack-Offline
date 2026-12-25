@@ -273,6 +273,7 @@ namespace Game.Gui.Panel
 		{
 			Event.RemoveExistListener(2, GoToWolrdMapLocation);
 			_dungeonId = 0;
+			RemoveHideSub();
 		}
 
 		protected override void OnPanelDestroy()
@@ -420,6 +421,17 @@ namespace Game.Gui.Panel
 		{
 			BR.GPanelMgr.RemoveReturnEvent(HideSubPanel);
 			SingletonBase<PlayerQuest>.Instance.LastGuildQuestID = 0;
+		}
+
+		/// <summary>
+		/// Drop the quest-detail sub panel's return event without playing TweenClose.
+		/// The sub panel can stay "open" from the return-stack's point of view after an AVG
+		/// took over the screen (its TweenClose never finishes while the AVG is up), which
+		/// left HideSubPanel on top of the stack and made the map's back button take two taps.
+		/// </summary>
+		public void DropReturnEvent()
+		{
+			RemoveHideSub();
 		}
 
 		private void CleanCache()
