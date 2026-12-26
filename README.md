@@ -16,6 +16,8 @@ sha256（2026-12-26，自动战斗偏好改为按账号隔离的离线专属 key
 
 sha256（2026-12-26，**v0.0.2**：同步联机版完美招募修复——未购预抽结果落存档、普通进入页面回放上次十个、仅「重新招募」重抽；10101–10105 全系列完美箱统一按 1960 游击士币扣费；并包含此前的冷启动登录预热与按账号隔离自动战斗偏好）：`CCCC459B334022F74192B65D3F9ED3BD6432C69AF5CBAADDAD35D7B3B129396C`
 
+sha256（2026-12-27，**v0.0.3**：离线宿主把只读 overlay（`battle-rosters.json` 剧情/塔/训练战板、`social.json` 社交名册）打进 APK `assets/data` 首启释放，修支线 160「制作克洛斯贝尔的市内地图」2/7 进三盗贼剧情战卡死；`scripts/patch_quest_intro_avg.py` 把客户端 design 表 quest 103 的 `avg_on_intro` 清零（`design_bin_1_1700000191` + holderVersion 1586316135）修主线 103 未接受就播 AVG 10005，宿主 `PatchTreeIsCurrent` 按 holderVersion 判断外置 patchroot 过期重释放；GM 通道新增 `save list|put|load|del` 存档/读档，客户端 GM 控制台第 8 页签「存档」目前内容区空白（待修，文本命令可用））：`0F829EED88055C5C503B812DD411F5B0D3371D24615492EB9EB95C3D779D3D53`（1,530,264,295 字节 / 1459.4 MB；单文件宿主壳 `com.startrack.offline.server` + 内嵌客户端 `com.bilibili.xzgj`，与 v0.0.2 的 `com.bilibili.xzgj.offline` 不同包名，属另装一个 App）
+
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
 - **换账号 / 建新号**：点一下账号框或密码框，会弹 Android 系统原生输入对话框（系统 AlertDialog + 输入框），打完点「确定」写回；改个新账号名 + 密码点「登入」，离线服务端首次登录自动建号（日志 `account <名字> claimed at first sign-in`），每个号独立存档；密码输错弹「无效的ID或者密码。」留在登录页。
@@ -162,6 +164,19 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
    - 根因与联机版相同：预抽结果只在 `GameSession._gachaPreview` 会话内存且服务端忽略请求第 6 个参数 `retryPregacha`，每次 cmd 1 都重抽；`gacha-rules.json` 只给 10102 配了 `perfect_price`，当前开放的 10101 回退到旧 `gacha_method 10101`（要 1 张 `200000104` 十连券）→ 服务端回 `NotEnoughMoney`。
    - 修复（与主仓库 `15ace35`/`7bc5d85` 同步到 `src/server/`）：`PlayerProgress.GachaPreview` 持久化到新表 `save_gacha_preview`（schema 51 / snapshot format 31，旧档自动升级）；cmd 1 普通进入回放上次十个、只有 retry 标志重抽；cmd 23 用存档预览扣费并清空；`gacha-rules.json` 顶层默认 `perfect_price={-1,1960}` 覆盖 10101–10105。客户端补丁树（design 190）已含 `gacha_method 10101 = -1/1960`，无需改客户端。
    - 验证：`StarTrack.OfflineCore` Release 编译通过；重新 publish 宿主并合并签名（`apksigner verify`、badging `com.bilibili.xzgj.offline` / label 离线版 / ABI `armeabi-v7a x86`，AndroidManifest 4422 条目含 343 个 patchroot 与 `design_bin_1_1700000190`）；sha256 `CCCC459B…B129396C`。**未上模拟器/真机复测**。
+
+11. **主线 103「调查诈骗案件(1)」点任务行、未点接受就播 AVG 10005（本次修，设计表级）**：
+   - 根因：客户端 `UIGuildQuestLabelsCtrl.cs:551-590` 点可接任务行时 `TriggerAvg(num)` 直接读 `RTDesignUtil.QuestForm.GetRow(id).AvgOnIntro`（客户端自己的 design 热更包 `design/design_bin_1_*.unity3d` → TextAsset `quest`），不读服务端 `story-mainline.json` 的 `avg_on_intro`；全表仅 103 配了 10005。
+   - 修复：`scripts/patch_quest_intro_avg.py` 只把 quest 103 的 avg_on_intro 10005→0，产出新版本 `design_bin_1_1700000191.unity3d`，同步更新 `holder/assetbundleHolder.unity3d` 的 `design/design_bin_1.unity3d` 记录与 `holder/holderVersion.txt`（+1）；`work/patchroot/assets` 与 `work/patchroot-lite/assets` 两棵树都跑。
+   - `OfflineServerRuntime.ResolvePatchRoot` 新增 `PatchTreeIsCurrent`：外置 patchroot 的 holderVersion.txt 与 APK 内嵌不一致 → 重新释放（否则覆盖安装后仍服务旧 holder/旧 design 包）。
+   - 接受后的播片仍走服务端 `quest_start_story {quest:103, trigger:100001}`（`story-mainline.json` 的 avg_on_intro 保持 0）。**从主仓库重拷 patchroot 覆盖后必须重跑 `patch_quest_intro_avg.py`**。
+   - 联机版（主仓库 `work/repack/patch/design` 头版本 192 的 design 包）尚未打同样补丁。
+
+12. **GM 控制台加「存档 / 读档」页（本次新功能）**：
+   - 服务端：`PlayerProgressStore` 新增 `PutMarkUnderGateAsync / LoadMarkUnderGateAsync / ListMarksAsync / DeleteMarkAsync`（复用 `save_snapshot` 表和 `PlayerProgressSnapshot`，与在线 `/tool/accounts` 的 marks 同一套数据）；`GameSession.Gm.cs` 的 `HandleGmSaveRequestAsync` 实现 GM 命令 `save list | save put <label> | save load <label|#id> | save del <label|#id>`；`GmChannel.Handle` 把 `save ...` 分流转 async 处理。因为 GM 请求本来就在连接批处理的 account gate 内跑，所以 store 给的是 *UnderGate 版本，不能再等 gate（会自锁）。
+   - 客户端：`Game.Console.Save.UISaveConsole` 是 GM 控制台（Esc / 左上角 `>>` 打开，gm_enabled 账号可见）的第 8 个页签「存档」，运行时用现有 prefab 控件拼出来（背景拷 `7 ServerConsole/Sprite_bg`、按钮/文字拷 `1 TitanConsole/Console/enter_btn`），三个固定槽位「槽位1..3」：点「存档N」= `save put 槽位N`（同槽位覆盖），点「读档N」= `save load 槽位N`，读档成功 1.5 秒后 `CommonUtil.RestartGame()` 回登录页重新进入（服务端 aggregate 已被原地回滚，客户端旧数据只能用重新登录丢弃）。`ConsoleManager` 新增 `InstallSaveConsole()` / `AddRuntimeConsole(go, "存档")`，页签文字写「存档」。
+   - 线上格式：`#id|label|createdAt|level|quests|roles|readable`；控制台文本页同样能敲 `/save put 槽位1`、`/save list` 等。
+   - 模拟器 /data 只剩 ~1.2 GB，`adb install -r work\client\client.apk` 报 `INSTALL_FAILED_INSUFFICIENT_STORAGE`：客户端更新用 root 原地覆写 `/data/app/com.bilibili.xzgj-*/base.apk`（先 push 到 `/data/local/tmp` 再 `cat > base.apk`，签名/manifest/dex 未变，仅 assets 里 Assembly-CSharp.dll 变了）；服务器宿主 APK `adb install -r` 不需要额外峰值空间可正常装。**注意 `MainActivity.Route()` 只在客户端未安装时才装内嵌 client.apk，已装客户端时不会自动升级内嵌客户端**——换客户端版本时要么 `adb install -r client.apk`，要么用上面的原地覆写。
 
 ## 已知限制 / 待验证
 

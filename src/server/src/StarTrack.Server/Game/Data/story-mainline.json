@@ -1233,7 +1233,7 @@
       "name": 60051,
       "client": 60052,
       "recommended_lv": 0,
-      "avg_on_intro": 10005,
+      "avg_on_intro": 0,
       "desc_on_qualify": 15103,
       "desc_on_pending": 60053,
       "desc_on_complete": 60054,
@@ -139622,6 +139622,13 @@
       "trigger": 175826,
       "settle": [],
       "why": "user report: accepting 公都警察的联合训练 reads 1/4 at once and AVG 12630 plays straight off 接受; its finish 175827 advances step 1 to step 2. 175802 is the guide's step-1 marker (公都警察本部) and 175826 is the completed-step carrier its tap pushes."
+    },
+    {
+      "quest": 103,
+      "event": 51302,
+      "trigger": 100001,
+      "settle": [],
+      "why": "CN04 f_0159->f_0193: before 接受 the quest panel only shows the commission details and reward; the 协会·接待室 opening AVG 10005 (纳哈特 briefing) plays only after accept. 100001 is its unconditional playback row; 51302 is the step-1 marker whose tap pushes 110326 (AVG 10006, meeting the client at 导力商店《原点》)."
     }
   ],
   "district_actions": [

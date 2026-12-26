@@ -46,4 +46,12 @@
     <AndroidAsset Include="$(EmbeddedClientApk)" Link="client.apk" />
   </ItemGroup>
 
+  <!-- Read-only server overlays staged by scripts/build_server_apk.ps1 into work/data:
+         work/data/battle-rosters.json -> assets/data/battle-rosters.json  (story 151 + tower 100 + training rosters)
+         work/data/social.json          -> assets/data/social.json          (friend/chat/referee roster seed)
+       On first start OfflineServerRuntime releases them to FilesDir/data; they are not saved-player state. -->
+  <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)\..\..\..\work\data')">
+    <AndroidAsset Include="$(MSBuildProjectDirectory)\..\..\..\work\data\**\*" Link="data\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

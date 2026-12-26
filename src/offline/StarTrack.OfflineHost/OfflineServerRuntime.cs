@@ -51,6 +51,8 @@ public sealed class OfflineServerRuntime : IDisposable
         Directory.CreateDirectory(Path.Combine(filesDir, "logs"));
         _logPath = Path.Combine(filesDir, "logs", "server.log");
 
+        ReleaseDataOverlays(dataDir);
+
         Status = "准备资源…";
         _patchRoot = await Task.Run(() => ResolvePatchRoot(filesDir)).ConfigureAwait(false);
         Status = "启动服务…";
@@ -136,11 +138,14 @@ public sealed class OfflineServerRuntime : IDisposable
         var externalRoot = Path.Combine(_externalDir, "patchroot");
         var externalAssets = Path.Combine(externalRoot, "assets");
 
-        // Already released (or staged by an older adb push without the marker).
-        if (IsPatchTree(externalAssets)) return externalAssets;
+        // Already released (or staged by an older adb push without the marker), and still the tree
+        // this APK ships. A reinstall keeps the external files dir, so a tree extracted by an older
+        // build would keep answering /patch with the old holder and old hot-fix bundles; in that
+        // case fall through and extract the embedded tree again.
+        if (IsPatchTree(externalAssets) && PatchTreeIsCurrent(externalAssets)) return externalAssets;
 
         var internalAssets = Path.Combine(filesDir, "patchroot", "assets");
-        if (IsPatchTree(internalAssets)) return internalAssets;
+        if (IsPatchTree(internalAssets) && PatchTreeIsCurrent(internalAssets)) return internalAssets;
 
         string[]? embedded;
         try { embedded = _context.Assets?.List(PatchAssetDir); }
@@ -160,6 +165,35 @@ public sealed class OfflineServerRuntime : IDisposable
 
     private static bool IsPatchTree(string assetsDir) =>
         File.Exists(Path.Combine(assetsDir, "holder", "holderVersion.txt"));
+
+    /// <summary>
+    /// True when the extracted tree was cut from the same patchroot as this APK's embedded one:
+    /// holder/holderVersion.txt (bumped whenever the embedded patchroot changes, see
+    /// scripts/patch_quest_intro_avg.py) equals the embedded text. No embedded stamp to compare
+    /// against keeps the old reuse behaviour.
+    /// </summary>
+    private bool PatchTreeIsCurrent(string assetsDir)
+    {
+        try
+        {
+            var assets = _context.Assets;
+            if (assets == null) return true;
+            string embedded;
+            using (var stream = assets.Open("patchroot/holder/holderVersion.txt"))
+            {
+                if (stream == null) return true;
+                using var reader = new StreamReader(stream);
+                embedded = reader.ReadToEnd().Trim();
+            }
+            if (embedded.Length == 0) return true;
+            var extracted = File.ReadAllText(Path.Combine(assetsDir, "holder", "holderVersion.txt")).Trim();
+            return embedded == extracted;
+        }
+        catch
+        {
+            return true; // a missing/unreadable stamp must never block startup
+        }
+    }
 
     private string ExtractEmbeddedPatchRoot(string targetRoot)
     {
@@ -186,6 +220,37 @@ public sealed class OfflineServerRuntime : IDisposable
             AppendLog("patchroot release failed: " + ex);
             try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { /* best effort */ }
             return "";
+        }
+    }
+
+    // Read-only server overlays embedded as assets/data/** (see csproj). Released to FilesDir/data
+    // on first start; an already-released file wins so a reinstall never wipes seeded rosters.
+    // Missing overlays fall back to the embedded defaults wired in OfflineCore; this only fills
+    // the external-layer tables the offline core has no seed for (story/tower battle rosters,
+    // the social roster seed).
+    private void ReleaseDataOverlays(string dataDir)
+    {
+        try
+        {
+            var names = _context.Assets?.List("data");
+            if (names == null || names.Length == 0) return;
+            var released = 0;
+            foreach (var name in names)
+            {
+                var child = "data/" + name;
+                var dest = Path.Combine(dataDir, name);
+                if (File.Exists(dest)) continue;
+                using var input = _context.Assets!.Open(child);
+                using var output = new FileStream(dest, FileMode.Create, FileAccess.Write,
+                    FileShare.None, 65536);
+                input.CopyTo(output, 65536);
+                released++;
+            }
+            if (released > 0) AppendLog($"released {released} data overlay(s) -> {dataDir}");
+        }
+        catch (Exception ex)
+        {
+            AppendLog("data overlay release failed: " + ex);
         }
     }
 

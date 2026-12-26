@@ -1,4 +1,4 @@
-# 构建「离线单机版」APK（Android 宿主 net8.0-android + 内嵌 patchroot 资源树）
+﻿# 构建「离线单机版」APK（Android 宿主 net8.0-android + 内嵌 patchroot 资源树）
 #
 # 推荐直接用单文件整合包（只有一个 APK，桌面图标=官方游戏图标/名字，点开自动进游戏）：
 #     dist\StarTrack-Offline-1.2.8.apk   约 1.46 GB = 宿主 ~41MB + 精简 patchroot 356MB + 内嵌 client.apk 1.06GB
@@ -28,6 +28,17 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $proj = Join-Path $repo "src\offline\StarTrack.OfflineHost\StarTrack.OfflineHost.csproj"
+
+# 0. 服务端只读 overlay（战板名册 story/tower/training、社交名册种子）：
+#    打进 assets/data，首启由 OfflineServerRuntime 释放到 FilesDir/data。
+#    掉落/塔楼层/副本/raid 关卡编排走 OfflineCore 内嵌默认，无需外部文件。
+$dataDst = Join-Path $repo "work\data"
+New-Item -ItemType Directory -Force -Path $dataDst | Out-Null
+foreach ($f in @("battle-rosters.json", "social.json")) {
+    $src = Join-Path $StarTrackRoot "work\$f"
+    if (Test-Path $src) { Copy-Item $src (Join-Path $dataDst $f) -Force }
+    else { Write-Host "  [warn] 缺少 overlay 源：$src" }
+}
 $patchrootDst = Join-Path $repo "work\patchroot\assets"
 $clientApk = Join-Path $repo "work\client\client.apk"
 $publishDir = Join-Path $repo "src\offline\StarTrack.OfflineHost\bin\Release\net8.0-android\publish"
