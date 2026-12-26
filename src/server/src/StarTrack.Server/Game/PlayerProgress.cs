@@ -1228,6 +1228,13 @@ public sealed class PlayerProgress
     public HashSet<int> GachaPerfect { get; } = [];
 
     /// <summary>
+    /// Per perfect-recruitment box, the ten role ids of the last unbought preview. The client's
+    /// dummy result page is memory-only, so this is the copy that lets every page entry show the
+    /// same ten until the player rerolls or pays; paying clears the entry.
+    /// </summary>
+    public Dictionary<int, List<int>> GachaPreview { get; } = [];
+
+    /// <summary>
     /// Per box, how many copies of each role that box has handed out: the bag a collect-them-all box
     /// draws without replacement from, and the numbers the 角色一览 page shows as 残り N. A probability
     /// box stays out of here because the client does not record its rolls either.

@@ -14,6 +14,8 @@ sha256（2026-12-26，v0.0.1：移除 `RECEIVE_SMS` 权限，其余同改包名 
 
 sha256（2026-12-26，自动战斗偏好改为按账号隔离的离线专属 key `{uid}_{acc}_OfflineBattleAiMode`，每个新账号默认手动、互不沿用；客户端重打、宿主未变）：`FDDB1C30BEC1FE4EB33C536E9FD4DA10B286C36B33E56A7807080F4AFF0028A5`
 
+sha256（2026-12-26，**v0.0.2**：同步联机版完美招募修复——未购预抽结果落存档、普通进入页面回放上次十个、仅「重新招募」重抽；10101–10105 全系列完美箱统一按 1960 游击士币扣费；并包含此前的冷启动登录预热与按账号隔离自动战斗偏好）：`CCCC459B334022F74192B65D3F9ED3BD6432C69AF5CBAADDAD35D7B3B129396C`
+
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
 - **换账号 / 建新号**：点一下账号框或密码框，会弹 Android 系统原生输入对话框（系统 AlertDialog + 输入框），打完点「确定」写回；改个新账号名 + 密码点「登入」，离线服务端首次登录自动建号（日志 `account <名字> claimed at first sign-in`），每个号独立存档；密码输错弹「无效的ID或者密码。」留在登录页。
@@ -154,6 +156,12 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
    - 根因：自动 / 半自动 / 手动是客户端 `PlayerBattle.AiMode` 存在 Unity PlayerPrefs 的 `{uid}_BattleAiMode` 里；离线服务端所有账号下发的 `uid` 都是 `"1"`（`SyncChannels.GeneralUid`），且覆盖安装（同包名同签名）不清 `shared_prefs` —— 之前安装/别的账号开过自动战斗，同一台设备上的新账号也会沿用；开场战斗的怪组 129 `close_ai_mode=false` 允许托管，于是进战斗就自动打。与第 8 条登录提速无关（那次没动客户端和战斗代码）。
    - 修复（`src/client/Assembly-CSharp/Game.Player.Battle/PlayerBattle.cs`）：战斗模式偏好换成**按账号隔离**的离线专属 key `{uid}_{acc}_OfflineBattleAiMode`（`AiModePrefKey()` 取 `SingletonBase<PlayerGeneral>.Instance.Acc`，即登录同步里服务端下发的账号名；读写共用），不再读旧的 `BattleAiMode` 键。每个账号各记各的：新账号没有该键 → `GetIntPrefData(..., 0)` → `BattleAiMode.None`（手动），所以无论新装、覆盖安装还是同机换新号（此时还没解锁模式按钮）都不会一进开场战斗就自动打；在一个号里手动切过自动/半自动只影响那个号。
    - 验证：`scripts/build_client_apk.ps1` + `scripts/build_merged_apk.ps1` 重打通过（`apksigner verify`；`Assembly-CSharp.dll` 已含新 key 字符串）；**未上模拟器/真机复测**。
+
+10. **完美招募进入页面看不到上次结果 / 游击士币足够却提示去商城购买（v0.0.2 同步联机版）**：
+   - 现象：完美招募每次进去都要重新抽，付费时明明游击士币足够仍弹「去商城购买」。
+   - 根因与联机版相同：预抽结果只在 `GameSession._gachaPreview` 会话内存且服务端忽略请求第 6 个参数 `retryPregacha`，每次 cmd 1 都重抽；`gacha-rules.json` 只给 10102 配了 `perfect_price`，当前开放的 10101 回退到旧 `gacha_method 10101`（要 1 张 `200000104` 十连券）→ 服务端回 `NotEnoughMoney`。
+   - 修复（与主仓库 `15ace35`/`7bc5d85` 同步到 `src/server/`）：`PlayerProgress.GachaPreview` 持久化到新表 `save_gacha_preview`（schema 51 / snapshot format 31，旧档自动升级）；cmd 1 普通进入回放上次十个、只有 retry 标志重抽；cmd 23 用存档预览扣费并清空；`gacha-rules.json` 顶层默认 `perfect_price={-1,1960}` 覆盖 10101–10105。客户端补丁树（design 190）已含 `gacha_method 10101 = -1/1960`，无需改客户端。
+   - 验证：`StarTrack.OfflineCore` Release 编译通过；重新 publish 宿主并合并签名（`apksigner verify`、badging `com.bilibili.xzgj.offline` / label 离线版 / ABI `armeabi-v7a x86`，AndroidManifest 4422 条目含 343 个 patchroot 与 `design_bin_1_1700000190`）；sha256 `CCCC459B…B129396C`。**未上模拟器/真机复测**。
 
 ## 已知限制 / 待验证
 

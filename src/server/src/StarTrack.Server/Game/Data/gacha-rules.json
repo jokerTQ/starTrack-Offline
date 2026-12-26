@@ -7,8 +7,13 @@
     "reports/cn-news/2020.md: 2020-02-25 #4739 十连抽送苍骑士·克萝蒂亚角色介绍信*20",
     "reports/cn-news/2020.md: 2020-03-17 #4856 十连抽送魔界皇子·黎恩角色介绍信*20",
     "reports/cn-news/2020.md: 2020-03-24 #4889 十连抽送舰长·莉夏角色介绍信*20",
-    "reports/cn-news/2020.md: 2020-04-07 #4982 十连抽送米莉亚姆·奥莱恩角色介绍信*20"
+    "reports/cn-news/2020.md: 2020-04-07 #4982 十连抽送米莉亚姆·奥莱恩角色介绍信*20",
+    "mall 20102 完美招募十连券: 98.00 RMB (currency 0); local conversion = 1960 游击士币 (98 RMB pack base 1960 BC, mall 203) for every pregacha box"
   ],
+  "perfect_price": {
+    "Currency": -1,
+    "Amount": 1960
+  },
   "boxes": {
     "20053": {
       "source": "2020-01-07 特别招募-雪伦·克鲁格; 十连抽送雪伦·克鲁格角色介绍信*20",
@@ -88,13 +93,6 @@
           "1212": 20
         },
         "role": {}
-      }
-    },
-    "10102": {
-      "source": "mall 20102 完美招募十连券: 98.00 RMB (currency 0); local conversion = 1960 游击士币 (98 RMB pack base 1960 BC, mall 203)",
-      "perfect_price": {
-        "Currency": -1,
-        "Amount": 1960
       }
     }
   }

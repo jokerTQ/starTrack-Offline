@@ -42,6 +42,9 @@ public static class GachaRules
     private sealed class Document
     {
         public Dictionary<int, BoxRule> boxes { get; init; } = [];
+
+        [JsonPropertyName("perfect_price")]
+        public PerfectPrice? DefaultPerfectPrice { get; init; }
     }
 
     private static readonly Document Files = Load();
@@ -59,9 +62,13 @@ public static class GachaRules
     public static Gift? BatchBonusFor(int boxId) =>
         Files.boxes.GetValueOrDefault(boxId)?.batch_bonus;
 
-    /// <summary>The direct perfect-ten price, or null to fall back to the box's gacha_method row.</summary>
+    /// <summary>
+    /// The direct perfect-ten price, or null to fall back to the box's gacha_method row. Every
+    /// pregacha box (10101-10105) is the same 98 RMB ticket locally converted to 游击士币, so the
+    /// top-level rule covers all of them unless a box overrides it.
+    /// </summary>
     public static PerfectPrice? PerfectPriceFor(int boxId) =>
-        Files.boxes.GetValueOrDefault(boxId)?.perfect_price;
+        Files.boxes.GetValueOrDefault(boxId)?.perfect_price ?? Files.DefaultPerfectPrice;
 
     private static Document Load()
     {

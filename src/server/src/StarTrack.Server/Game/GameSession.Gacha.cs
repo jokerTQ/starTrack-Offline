@@ -28,10 +28,12 @@ namespace StarTrack.Server.Game;
 /// banners -- halves the first single of the Beijing day. The server runs the same choice over the
 /// same state, and a mismatch reads as a box 20067 charged in 游击士币 while the player held 额外招募券.
 ///
-/// A pre-gacha box (10102, mall_id 20102) never commits on the draw: cmd 1 returns a free dummy ten
-/// the client may reroll, and cmd 23 buys the last preview for the local perfect price. A special-ticket
-/// draw is still refused as the wrong method: no shipped table or play record says what a 介绍信 pull
-/// draws. The bonus payloads are real: slot 1 carries the official 3★ 任意人介绍信 (the price row's
+/// A pre-gacha box (10101-10105, mall_id 20102) never commits on the draw: cmd 1 returns a free
+/// ten the client shows as dummy cards, and cmd 23 buys the last preview for the local perfect
+/// price. The preview lives in the account save, so every page entry returns the same ten until
+/// the player rerolls (request arg 5 retryPregacha) or pays it; only then is a new ten drawn.
+/// A special-ticket draw is still refused as the wrong method: no shipped table or play record
+/// says what a 介绍信 pull draws. The bonus payloads are real: slot 1 carries the official 3★ 任意人介绍信 (the price row's
 /// limited_group_b), slot 2 the per-banner ten-pull gift from gacha-rules.json. An empty slot still
 /// comes back as "", the shape HandleGacha accepts.
 ///
@@ -69,13 +71,6 @@ public sealed partial class GameSession
     private const uint ProgressGachaReply = 17;
     private const uint PayPregachaReply = 24;
     private const uint TimesRecordReply = 26;
-
-    /// <summary>
-    /// The last perfect-ten preview per box. The client keeps the dummy cards itself; the server
-    /// only has to remember which ten the pay command is buying. It is session state on purpose:
-    /// a relogin abandons an unbought preview, exactly as the client's dummy page does.
-    /// </summary>
-    private readonly Dictionary<int, int[]> _gachaPreview = [];
 
     public IReadOnlyList<SyncChannels.Reply> HandleGachaRequest(RpcMessage rpc) =>
         HandleGachaRequest(rpc, DateTime.UtcNow);
@@ -115,6 +110,7 @@ public sealed partial class GameSession
         var methodType = (GachaTables.GachaMethodType)ArgAt(args, 1);
         var number = ArgAt(args, 2);
         var spTicket = ArgAt(args, 3);
+        var retryPregacha = ArgAt(args, 5) != 0;
 
         // The button's own first gate, ahead of the box, the method and the price
         // (UIGachaLotteryButton.cs:638): once the roster is past its 上限 no character can land, so the
@@ -133,11 +129,12 @@ public sealed partial class GameSession
             _progress.GachaPerfect.Contains(boxId))
             return [GachaRefuse(RollReply, GachaNotInTime)];
         // Perfect recruitment never commits on the draw: the client shows a dummy ten, may reroll
-        // it, and only cmd 23 buys it. Keep the preview in the session and grant nothing here.
+        // it, and only cmd 23 buys it. Show the saved preview again on this page entry; draw a new
+        // one only for the client's 重新招募 flag.
         if (box.pregacha_version != 0)
         {
             if (spTicket != 0) return [GachaRefuse(RollReply, GachaWrongMethod)];
-            return RollPregacha(box, rng);
+            return RollPregacha(box, retryPregacha, rng);
         }
         if (spTicket != 0)
             return [GachaRefuse(RollReply, GachaWrongMethod)];
@@ -258,21 +255,30 @@ public sealed partial class GameSession
     /// <summary>
     /// The free preview of a perfect recruitment: ten roles, no charge, no ledger, no 561. The
     /// client's UIRecruit page turns the ids into dummy cards and lets the player reroll; the last
-    /// preview is what <see cref="PayPregacha"/> buys.
+    /// preview is what <see cref="PayPregacha"/> buys. Entering the page again (retryPregacha false)
+    /// replays the saved ten, so the player can still pay it after a relogin or restart.
     /// </summary>
-    private IReadOnlyList<SyncChannels.Reply> RollPregacha(GachaTables.Box box, Random rng)
+    private IReadOnlyList<SyncChannels.Reply> RollPregacha(
+        GachaTables.Box box, bool retryPregacha, Random rng)
     {
+        if (!retryPregacha && _progress.GachaPreview.TryGetValue(box.id, out var saved) &&
+            saved.Count > 0)
+            return [PregachaReply(saved)];
         if (GachaRoll.DrawPulls(box, 10, new Dictionary<int, int>(), rng, IsQuestCompleted) is not { } drawn)
             return [GachaRefuse(RollReply, GachaRandomIdError)];
-        _gachaPreview[box.id] = drawn.Select(pull => pull.RoleId).ToArray();
-        return [GachaReply(RollReply, [0, 0, .. drawn.Select(pull => (uint)pull.RoleId)],
+        var roles = drawn.Select(pull => pull.RoleId).ToList();
+        _progress.GachaPreview[box.id] = roles;
+        return [PregachaReply(roles)];
+    }
+
+    private static SyncChannels.Reply PregachaReply(IReadOnlyList<int> roles) =>
+        GachaReply(RollReply, [0, 0, .. roles.Select(roleId => (uint)roleId)],
             json:
             [
-                JsonSerializer.Serialize(drawn.Select(pull => pull.RoleId.ToString()).ToArray()),
+                JsonSerializer.Serialize(roles.Select(roleId => roleId.ToString()).ToArray()),
                 "",
                 "",
-            ])];
-    }
+            ]);
 
     /// <summary>
     /// cmd 23: buy the last perfect-ten preview. The official CN route spends a 完美招募十连券
@@ -287,7 +293,7 @@ public sealed partial class GameSession
             return [PayPregachaRefuse(GachaNotInTime, boxId)];
         if (_progress.GachaPerfect.Contains(boxId))
             return [PayPregachaRefuse(GachaWrongMethod, boxId)];
-        if (!_gachaPreview.TryGetValue(boxId, out var roles) || roles.Length == 0)
+        if (!_progress.GachaPreview.TryGetValue(boxId, out var roles) || roles.Count == 0)
             return [PayPregachaRefuse(GachaWrongMethod, boxId)];
 
         var price = GachaRules.PerfectPriceFor(boxId);
@@ -308,7 +314,7 @@ public sealed partial class GameSession
             GrantRole(roleId, 1, replies);
         }
         _progress.GachaPerfect.Add(boxId);
-        _gachaPreview.Remove(boxId);
+        _progress.GachaPreview.Remove(boxId);
         replies.Add(BackpackReply());
         if (currency == -1) replies.Add(CurrencyReply(1));
         replies.Add(GachaReply(PayPregachaReply, [0, (uint)box.mall_id]));

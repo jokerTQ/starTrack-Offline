@@ -107,7 +107,8 @@ public sealed record PlayerProgressSnapshot(
     int TeamSelect = 1,
     string Arena = "",
     string ApBuy = "",
-    string Dungeon = "")
+    string Dungeon = "",
+    IReadOnlyList<PlayerProgressSnapshot.GachaPreviewRow>? GachaPreview = null)
 {
     public sealed record QuestRow(int Id, int Status, int CompletedStep, int PendingStep);
 
@@ -224,6 +225,9 @@ public sealed record PlayerProgressSnapshot(
 
     /// <summary>How many copies one box has handed out of one role: the bag's taken ledger.</summary>
     public sealed record GachaRoleRow(int BoxId, int RoleId, int Amount);
+
+    /// <summary>One slot of an unbought perfect-recruitment preview: ten rows per previewed box.</summary>
+    public sealed record GachaPreviewRow(int BoxId, int Pos, int RoleId);
 
     public sealed record CountRow(int Id, int Amount);
 
@@ -420,7 +424,10 @@ public sealed record PlayerProgressSnapshot(
         progress.TeamSelect,
         JsonSerializer.Serialize(progress.Arena ?? new ArenaProgress()),
         JsonSerializer.Serialize(progress.ApBuy ?? new ApBuyProgress()),
-        JsonSerializer.Serialize(progress.Dungeon ?? new DungeonProgress()));
+        JsonSerializer.Serialize(progress.Dungeon ?? new DungeonProgress()),
+        progress.GachaPreview.OrderBy(pair => pair.Key)
+            .SelectMany(pair => pair.Value.Select((roleId, pos) =>
+                new GachaPreviewRow(pair.Key, pos, roleId))).ToList());
 
     /// <summary>
     /// Overwrites every persisted field, so the save stays the single source of truth: a row the
@@ -525,6 +532,10 @@ public sealed record PlayerProgressSnapshot(
         Fill(progress.GachaDaily, GachaDaily ?? []);
         progress.GachaPerfect.Clear();
         foreach (var id in GachaPerfect ?? []) progress.GachaPerfect.Add(id);
+        progress.GachaPreview.Clear();
+        foreach (var group in (GachaPreview ?? []).GroupBy(row => row.BoxId))
+            progress.GachaPreview[group.Key] = group.OrderBy(row => row.Pos)
+                .Select(row => row.RoleId).ToList();
         progress.BackpackBuys = BackpackBuys;
         progress.StorageBuys = StorageBuys;
         Fill(progress.ExtraCurrencies, ExtraCurrencies);
