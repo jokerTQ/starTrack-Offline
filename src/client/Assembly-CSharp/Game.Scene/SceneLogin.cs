@@ -332,6 +332,9 @@ namespace Game.Scene
 			{
 				HideStartButton();
 				Debug.LogError("SceneLogin:EstablishSession: " + e.ToString());
+				// 离线单机版：「登入游戏中」提示现在会挂到登录结束（最长 120 秒，见 LoginUtil.EstablishSession）。
+				// 失败时要先把它关掉——否则错误提示会排进 SysMsgHandler 的队列，要等它超时才弹出来。
+				SingletonBase<SceneManager>.Instance.CloseSysMsg();
 				switch (e.No)
 				{
 				case 18:

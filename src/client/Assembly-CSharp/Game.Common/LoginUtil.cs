@@ -476,7 +476,11 @@ namespace Game.Common
 			}
 			if (!SingletonBase<PlayerAcc>.Instance.Relogin)
 			{
-				BR.GSceneMgr.ShowAutoCloseMsg(1174, 10f, null);
+				// 离线单机版：原版只显示 10 秒——本地离线服第一次登录要建号 + 初始化数据 + 全量同步，
+				// 手机（32 位 ARM）上可能超过 10 秒；提示先消失会让人以为卡死没登录，这里放到 120 秒。
+				// 拿到结果后由 SceneLogin.OnEstablishFinished 关掉：成功 CloseSysMsg()；
+				// 失败也先 CloseSysMsg() 再弹错误提示（否则错误提示会排在这条消息的队列后面）。
+				BR.GSceneMgr.ShowAutoCloseMsg(1174, 120f, null);
 			}
 			_loginTimes++;
 			Debug.Log($"SceneLogin:EstablishSession: Game session establishing (host:{address.Host}, port:{address.Port}, username: {username})");

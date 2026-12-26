@@ -1,8 +1,8 @@
 # StarTrack-Offline
 
-《英雄传说：星之轨迹》国服 1.2.8 的 **单 APK 离线单机版**：一个包名 `/ 一个图标 / 一个名字（官方 `com.bilibili.xzgj`、`英雄传说：星之轨迹 离线版`），装完点桌面图标就直接进游戏——没有第二个包、没有二次安装、没有状态页。
+《英雄传说：星之轨迹》国服 1.2.8 的 **单 APK 离线单机版**：一个包名 `/ 一个图标 / 一个名字（包名 `com.bilibili.xzgj.offline`、应用名 `英雄传说：星之轨迹 离线版`），装完点桌面图标就直接进游戏——没有第二个包、没有二次安装、没有状态页。
 
-> **与联机版的区分**：应用名（桌标/应用列表）加后缀「离线版」（`merge_into_client_apk.py` 的 `OFFLINE_LABEL` 在 AXML 里把 `android:label` 改成字面量，不改 `resources.arsc` 原资源）；签名换成离线版专用 `src/client/keys/startrack-offline.keystore`（alias/storepass/keypass=`startrack-offline`，证书 SHA-256 `BA:03:31:9E:…:85:83:73`），不再和联机版/主仓库的 `startrack.keystore`（`EE:8C:3F:79:…:6A:0E:93`）共用。同包名不同签名互相装不上（`INSTALL_FAILED_UPDATE_INCOMPATIBLE`），不会覆盖；从旧签名包换装需先卸载旧包（清数据，`player` 账号由离线服自动重建）。
+> **与联机版的区分（可同时安装，互不冲突）**：包名改成 `com.bilibili.xzgj.offline`（`merge_into_client_apk.py` 的 `patch_manifest(..., new_package=)`：`<manifest package>`、自定义 permission / authorities 里的包名前缀、注入的 `MonoRuntimeProvider` authority 都跟着换；组件 `android:name` 原本就是 `com.bilibili.xzgj.*` 绝对类名不动），和联机版 `com.bilibili.xzgj` 是两个独立 App，两个图标并存、各自一份数据。应用名（桌标/应用列表）加后缀「离线版」（`OFFLINE_LABEL` 在 AXML 里把 `android:label` 改成字面量，不改 `resources.arsc` 原资源）；签名换成离线版专用 `src/client/keys/startrack-offline.keystore`（alias/storepass/keypass=`startrack-offline`，证书 SHA-256 `BA:03:31:9E:…:85:83:73`），不再和联机版/主仓库的 `startrack.keystore`（`EE:8C:3F:79:…:6A:0E:93`）共用。`build_merged_apk.ps1 -PackageName ''` 可保留原包名（仅调试用，一般不用）。
 
 ## 交付物（`dist/`，构建产物不入 git）
 
@@ -10,26 +10,29 @@
 | --- | --- | --- |
 | `StarTrack-Offline-1.2.8.apk` | 1454.9 MB | **唯一需要的文件**。官方重打包客户端 + 内嵌 .NET 离线服务运行时（同包 `:offline` 进程）+ 精简 patchroot（343 文件 / 356 MB）。 |
 
-sha256（2026-12-26，含自动登录 player/player、非阻塞拉起本地服务、返回键修复、应用名加「离线版」后缀 + 离线版专用新签名）：`DD23E81F45731860DAC6B9F509F507C376D2BAC984743D1530ABDA6D130239E1`
+sha256（2026-12-26，改包名 `com.bilibili.xzgj.offline` + 原生输入对话框/多账号 + 登录提示挂到登录结束）：`5E1344D2462DAC6D5AFFC7BBA6A57B96F0A40275A41CEB4B556AA142B9D3E4A6`
 
-**手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 自动用本地账号 `player` / `player` 登录即玩（不用手打账号密码；离线服务端首次登录自动建号）。
+**手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
+
+- **换账号 / 建新号**：点一下账号框或密码框，会弹 Android 系统原生输入对话框（系统 AlertDialog + 输入框），打完点「确定」写回；改个新账号名 + 密码点「登入」，离线服务端首次登录自动建号（日志 `account <名字> claimed at first sign-in`），每个号独立存档；密码输错弹「无效的ID或者密码。」留在登录页。
+- 「记住账号」勾着时会把最后一次点的账号密码记下来，下次启动登录页直接带出来，仍需手点「登入」（不再写死自动登录）。
 
 > 首次点图标如果弹「获取服务器列表失败」，是首启释放 patchroot + .NET 运行时初始化还没完成：点「确定」重试即可（新版已把等待从 10s 加到 90s，新装应不再出现，但该修复还没在全新安装上复测）。
 
 ## 架构
 
 ```
-com.bilibili.xzgj（唯一 APK，合并后）
+com.bilibili.xzgj.offline（唯一 APK，合并后）
 ├─ 官方客户端资产（Unity 4.7 / Mono，classes.dex 保留；重编译的 Assembly-CSharp.dll）
-│   包名/图标/版本沿用官方：versionCode 322 / versionName 1.2.8；应用名「英雄传说：星之轨迹 离线版」；离线版专用签名 startrack-offline.keystore
+│   包名 com.bilibili.xzgj.offline（可改）；versionCode 322 / versionName 1.2.8；应用名「英雄传说：星之轨迹 离线版」；离线版专用签名 startrack-offline.keystore
 ├─ lib/<abi>/*.so + assemblies/*          ← .NET 8 for Android 运行时（只保留客户端已有的 ABI：armeabi-v7a、x86）
 ├─ classes2.dex                           ← .NET 宿主（StarTrack.OfflineHost）的 dex
 ├─ assets/patchroot/**                    ← 精简 patchroot（343 文件 / 356 MB，stored 不压缩）
 └─ AndroidManifest.xml（与宿主合并）
      • <service android:name="com.startrack.offline.server.OfflineService"
                 android:exported="false" android:process=":offline"
-                android:foregroundServiceType="specialUse">   → 同包独立进程，进程名 com.bilibili.xzgj:offline
-     • <provider authorities="com.bilibili.xzgj.mono.MonoRuntimeProvider.__mono_init__">（.NET Mono 运行时）
+                android:foregroundServiceType="specialUse">   → 同包独立进程，进程名 com.bilibili.xzgj.offline:offline
+     • <provider authorities="com.bilibili.xzgj.offline.mono.MonoRuntimeProvider.__mono_init__">（.NET Mono 运行时）
      • android:extractNativeLibs="true"
 ```
 
@@ -38,7 +41,7 @@ com.bilibili.xzgj（唯一 APK，合并后）
    - `RequestStartLocalServer()` 以 `getPackageName()` + `com.startrack.offline.server.OfflineService` 显式 Intent `startForegroundService`，**只发起不等待**（不阻塞 Unity 主线程）；
    - `NetworkInitiator.OnExecute` 协程里逐帧 `GameStartInfo.PollLocalServer()`：探测 `127.0.0.1:8090`，没通就每 2 秒重发一次启动请求（锁屏/弹窗盖住应用时系统会拒绝启动前台 Service，回到前台那次重试就补上），最多等 90 秒；
    - 写默认参数 `--web http://127.0.0.1:8090 --server StarTrack`。
-2. 登录页：`PanelLogin.InitStatus()` 在没有记住的账号 / 预置账号时预填 `player` / `player` 并勾「记住账号」，`GameStartInfo.LoginAutoEnabled = true` 让 `SceneLogin.PreLoginProcess()` 自动点 START 登录（不依赖 Unity 旧式输入弹窗）。
+2. 登录页：`GameStartInfo.LoginAutoEnabled = false`（不再自动点 START 登录）。`PanelLogin.InitStatus()` 在没有任何记住的账号 / 预置账号时（全新安装）预填 `player` / `player` 并勾「记住账号」，之后由玩家自己点「登入」/ START。点账号或密码框 → `UIInput.Update()` Android 分支改走 `Game.Common/OfflineNativeInput.cs`（系统 `AlertDialog$Builder` + `EditText`，`runOnUiThread` 弹出、主线程轮询 `isShowing()` 关闭后 `getText().toString()` 写回 `UIInput.value` 再 `Submit()`），不再用 Unity 旧式 `TouchScreenKeyboard`（Android 14+/16 不弹输入法）。点登入后 `LoginUtil.EstablishSession` 弹「登入游戏中……请稍等。」（1174，原版 10 秒，现 120 秒）；拿到结果后 `SceneLogin.OnEstablishFinished` 先 `CloseSysMsg()`：成功切场景；失败（如 Errno 16→37 账号或密码不符）弹「无效的ID或者密码。」并恢复 START。
 3. `:offline` 进程启动 `OfflineServerRuntime`：
    - 资源树：`{externalFilesDir}/patchroot/assets` 已存在（有 `holder/holderVersion.txt`）→ 直接用；否则从 APK `assets/patchroot/**` 首启释放（解到 `patchroot.tmp` 再改名，带 `.complete` 标记；343 文件约 4 秒）；
    - `LocalHttpServer` 监听 `127.0.0.1:8090`（WebApi + `/patch/*` + `/pandora/*`），Gate 监听 `127.0.0.1:9400`；
@@ -56,7 +59,7 @@ com.bilibili.xzgj（唯一 APK，合并后）
 - `src/server/` — 主仓库 `starTrack` 的 `server/src` 快照（见 `src/server/SNAPSHOT.txt`）及离线期对服务端代码/数据的小改。
 - `src/offline/StarTrack.OfflineCore/` — `net8.0` 类库，编译服务端快照（排除 Kestrel 宿主）。
 - `src/offline/StarTrack.OfflineHost/` — `net8.0-android` 宿主（OfflineService / OfflineServerRuntime / LocalHttpServer…）。合并后它不再单独安装，只提供上面的运行时部件与 manifest 模板。
-- `src/client/Assembly-CSharp/` — 反编译客户端源码；改动见「已修的关键 bug」各条的「修复（`src/client/Assembly-CSharp`）」：`GameStartInfo.cs`、`NetworkInitiator.cs`、`PanelLogin.cs`、`SceneLogin.cs`、`LoginUtil.cs`、`GetVersionRequest.cs`、`PanelDelegation.cs`、`PanelAvg.cs`、`CGamePanelManager.cs`。
+- `src/client/Assembly-CSharp/` — 反编译客户端源码；改动见「已修的关键 bug」各条的「修复（`src/client/Assembly-CSharp`）」：`GameStartInfo.cs`、`NetworkInitiator.cs`、`PanelLogin.cs`、`SceneLogin.cs`、`LoginUtil.cs`、`GetVersionRequest.cs`、`PanelDelegation.cs`、`PanelAvg.cs`、`CGamePanelManager.cs`、`UIInput.cs`、`Game.Common/OfflineNativeInput.cs`（新增）。
 - `scripts/`：
   - `build_client_apk.ps1` — 重编译客户端 DLL 并重打包 → `work/client/client.apk`（1060.7 MB）
   - `build_server_apk.ps1` — dotnet publish 宿主（net8.0-android Release，单文件）→ `...\publish\com.startrack.offline.server-Signed.apk`（合并模板）
@@ -90,6 +93,13 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
 - 修复后登录奖励：回城自动弹「累计登入奖励」（group 2）→ 关闭 → 第 2 页「游击士的考核计划」（group 8，7 天）自动签到并寄奖励邮件（DB `save_login_bonus` 出现 `test_61|8|1|2026-12-25`，服务端日志 `PlayerLoginBonus cmd=17`）→ 关闭 → 明日礼包 → 新手活动海报；之后从探索返回城镇不再弹任何面板（`PlayerLoginBonus` 只有同步 `cmd=1`）。
 - 旧包（等待 10s 版）曾实测到登录→主界面→主线。
 - 2026-12-26 换离线版专用 keystore + 应用名「…离线版」后重打（sha256 `DD23E81F…0239E1`）：模拟器先卸旧签名包再全新安装 → patchroot 释放 343 文件 → gate 9400 / http 8090 `offline server ready` → `SwitchComplete: login` → `Auto Click` → `EstablishSession username: player` → `SwitchComplete: exploration` → 教学战斗（`work/emu_new2.jpg`）；`apksigner verify --print-certs` 确认签名指纹与联机版不同。
+- 2026-12-26 改包名 `com.bilibili.xzgj.offline` + 原生输入对话框 + 多账号（sha256 `5E1344D2…D3E4A6`，模拟器 `emulator-5554` Android 9 x86_64，`work/emu_*.jpg` 留档）：
+  - `aapt2 badging`：`package: name='com.bilibili.xzgj.offline' versionCode='322' versionName='1.2.8'`、label `英雄传说：星之轨迹 离线版`、`native-code: 'armeabi-v7a' 'x86'`；旧联机版 `com.bilibili.xzgj` 仍在机上 → `adb install -r` 直接 Success，两包并存（进程 `com.bilibili.xzgj.offline` + `com.bilibili.xzgj.offline:offline`），日志 `gate listening on 127.0.0.1:9400` / `http listening on 127.0.0.1:8090`。
+  - `pm clear` 模拟全新安装：5 个权限 → 开头动画 → 「下载更新资源 9%…」（本机 loopback 释放 patchroot，约 1 分钟）→ 用户协议 → 公告（无资料）→ 登录页（账号 `player` 预填、密码 6 个点），**不再自动登录**。
+  - 二次启动（force-stop 后重开）：直接停登录页，记住的账号 `test_a` 带出来，无 `Auto Click` / `EstablishSession`。
+  - 点账号框 → 系统原生对话框「输入」+ `EditText` 带出 `player`，键盘输入 `test_a` → 确定 → 账号框变 `test_a`；点密码框 → 「输入密码」+ 掩码 6 个字 → 改成 `abc123` → 点「登入」→ `EstablishSession … username: test_a` → 服务端日志 `account test_a claimed at first sign-in`、`login from user test_a` → `SwitchComplete: exploration` → 新号开场剧情（「七耀历204年某月…」）。
+  - 密码改错（`wrong1`）点登入：约 5.5 秒后 `SessionException: (0x0025) 登录验证失败` → 「登入游戏中」提示立即被关掉、弹「无效的ID或者密码。」→ 点确定回登录页；改回 `abc123` 点登入 → `OnSessionLoggedInEvent` → `SwitchComplete: exploration`，登录恢复正常。
+  - 服务端日志 `PlayerProgressStore`：`player`、`test_a` 两个账号各自 `claimed at first sign-in` / `saved progress`，互不干扰。
 
 ## 已修的关键 bug（合并版）
 
@@ -112,13 +122,23 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
    - 黑屏根因：手机锁屏 / 权限弹窗盖住应用时启动，`startForegroundService()` 被 Android 12+ 的后台启动限制拒绝抛异常，旧代码 catch 吞掉后还在 **Unity 主线程上 `Thread.Sleep` 轮询 90 秒**等 8090 端口 → 主线程卡死，UnityMain 约 30 秒后在 `libunity.so+0x3eb000` 空指针崩掉（dropbox `data_app_native_crash` 多次留痕）。修复：`GameStartInfo.RequestStartLocalServer()` 只发启动 Intent 不等待；`NetworkInitiator.OnExecute` 协程里 `yield` 逐帧 `PollLocalServer()`（每 2 秒重发一次，最长 90 秒）——锁屏/弹窗期间被拒的那次，等回到前台重试就补上。
    - 输入框根因：客户端是 Unity 4.7，登录页账号/密码走旧式 `TouchScreenKeyboard`（屏幕底部一条无边框白条 + 「确定」，在 Android 16 上不自动弹输入法，几乎没法打字）。修复（不打字）：`GameStartInfo.LoginAutoEnabled => true`；`PanelLogin.InitStatus()` 没记住账号/没预置账号时预填 `player` / `player` 并勾「记住账号」；走 `SceneLogin.PreLoginProcess()` 现成的自动点 START 路径登录。连带修 `LoginAutoEnabled` 短路后 `SingletonBase<PlayerAcc>.FInstanced` 为 null 的 `NullReferenceException`（`SceneLogin.PreLoginProcess` 先经 `Instance` 取一次；`LoginUtil.EstablishSession`、`GetVersionRequest` 的 `FInstanced` 改 `Instance`）。
    - 真机验证（`adb install -r` 覆盖安装，保留数据）：解锁状态下启动 → `SwitchComplete: login` → 日志 `Auto Click` → `Game session establishing (host:127.0.0.1, port:9400, username: player)` → 服务端自动建号 `player` 并同步 → 进入开场剧情（`work/phone19.jpg`）。
+6. **登录页写死自动登录 `player/player` + 输入框弹不出键盘（本次改，源码级）**：
+   - 现象：用户反馈「弹出登入游戏中 请稍后，但是没自动登录啊，或者账号密码就不该写死，允许人家玩多个号」；第 5 条里「自动点 START」只是绕过了打不了字的输入框。
+   - 修复：
+     - 新增 `src/client/Assembly-CSharp/Game.Common/OfflineNativeInput.cs`：Android 上用 `android.app.AlertDialog$Builder` + `android.widget.EditText` 弹原生单行输入对话框（`runOnUiThread` 弹出、`setSoftInputMode(5)` 自动弹输入法、`setCancelable(false)` 只有「确定」）；Unity 主线程每帧 `Poll()` `isShowing()`，关闭后 `getText().toString()` 取回文本。不挂 `DialogInterface.OnClickListener`（避开 `AndroidJavaProxy` 签名问题）。
+     - `UIInput.cs`：`Update()` 开头轮询 `OfflineNativeInput.Poll(this, …)`，拿到结果 `value = text; Submit(); isSelected = false;`；平台分支里 Android 改调 `OfflineNativeInput.Open(this, 标题, mValue, 密码)` 并 return（iPhone 等原 `TouchScreenKeyboard` 路径不动）。所有 UIInput（含 9009 取名输入框）都走原生对话框。
+     - `GameStartInfo.cs`：`LoginAutoEnabled => false`（不再自动点 START）；`OFFLINE_DEFAULT_ACCOUNT/PASSWORD` 仍为 `player/player`，只当「首次安装没有任何记录」时的默认预填（`PanelLogin.InitStatus`，注释已改）。
+     - `LoginUtil.cs`：`ShowAutoCloseMsg(1174, 10f → 120f)`——本地离线服首次登录建号+全量同步要 20~40 秒，10 秒提示先消失会让人以为卡死。
+     - `SceneLogin.cs` `OnEstablishFinished`：`e != null` 时先 `CloseSysMsg()` 再走原错误分支（否则错误提示会排进 `SysMsgHandler` 的 `_msgQueue`，要等 120 秒提示超时才弹出来）。
+   - 验证见上「已验证」2026-12-26 第二条。
 
 ## 已知限制 / 待验证
 
-- **全新安装首启未复测**：90s 等待的包还没在清数据/全新安装下走过（模拟器里有玩家存档与已释放 patchroot，`adb install -r` 因 /data 空间不足失败；验证需卸载重装，会清进度）。当前正在用的设备上是旧 10s 等待版 + 手工替换修好的 design 包。
+- **真机 Android 16 未复测**（用户要求只在模拟器操作、不动手机）：原生输入对话框、120 秒登录提示、改包名后的安装共存，目前只在模拟器（Android 9 x86_64）验证过；真机上原生 AlertDialog 弹输入法属系统标准控件，风险低但未实测。
+- 全新安装首启已在模拟器 `pm clear` 下复测通过（90s 等待、patchroot 释放、资源更新、协议、公告、登录页全流程）。
 - 仅 x86/x86_64 模拟器验证过；ARM 真机未测（APK 只带 armeabi-v7a、x86，理论上 32 位 ARM 真机可装可跑）。
 - `adb install -r` 升级需要 ~1.5 GB 额外峰值空间（模拟器 /data 不够会 `INSTALL_FAILED_INSUFFICIENT_STORAGE`），先 `uninstall` 再装。
-- 首次资源更新 110 MB（138 包，1~2 分钟）与开头一次性弹窗仍是官服客户端自身流程。
+- 首次资源更新 110 MB（138 包，1~2 分钟）与开头一次性弹窗仍是官服客户端自身流程——「下载更新资源 xx%」不是联网更新，是客户端向本机 `127.0.0.1:8090/patch/` 拉补丁清单、把 APK 里内嵌的 patchroot 释放到 App 数据目录；只在新装/清数据后第一次启动出现，之后不再出现。
 - 新手活动海报的 X 按钮在当前客户端上点了没反应（`UIPlayTween` 的 `_btnClickable` 依赖 tween 回调，未修）；按右上角红色「返回」可以关掉它。
 - 旧的分体双包/隐形壳脚本与描述已废弃，仅 `scripts/build_server_apk.ps1`、`patch_manifest_sdk.py` 仍在构建链里被引用。
 - `scripts/prune_patchroot.py` 默认 `--client-apk` 指向已删除的旧分体 Client APK，需显式传 `--client-apk work\client\client.apk`。

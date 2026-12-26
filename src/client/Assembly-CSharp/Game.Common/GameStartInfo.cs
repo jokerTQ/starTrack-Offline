@@ -60,13 +60,16 @@ namespace Game.Common
 
 		public static string LoginToken => _options.LoginToken;
 
-		// 离线单机版：登录页不再手打账号密码（Unity 旧式 TouchScreenKeyboard 输入弹窗在 Android 16 上
-		// 不自动弹输入法），改为预填固定本地账号 + 自动点 START 登录。离线服务端首次登录自动建号。
+		// 离线单机版：登录页恢复官方手动流程——点 START / 登入 用当前账号密码登录；账号 / 密码框点一下
+		// 弹 Android 系统原生输入对话框（OfflineNativeInput，Unity 旧式 TouchScreenKeyboard 在 Android 14+/16
+		// 不弹输入法），可以随时改账号密码玩多个号（离线服务端首次登录自动建号，密码即该号凭据）。
+		// 下面两个常量只是「首次安装、没有任何记录时」的默认预填（player / player），不是写死账号。
 		public const string OFFLINE_DEFAULT_ACCOUNT = "player";
 
 		public const string OFFLINE_DEFAULT_PASSWORD = "player";
 
-		public static bool LoginAutoEnabled => true;
+		// false：不再自动点 START 登录（以前写死 player/player 自动登录，玩家没机会换账号）。
+		public static bool LoginAutoEnabled => false;
 
 		public static bool LoginSelectionEnabled => true;
 

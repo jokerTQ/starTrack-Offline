@@ -542,6 +542,21 @@ public class UIInput : MonoBehaviour
 
 	protected virtual void Update()
 	{
+		// 离线单机版：Android 原生输入对话框（OfflineNativeInput）的结果轮询——对话框关闭后写回文本并失焦。
+		if (object.ReferenceEquals(OfflineNativeInput.Owner, this))
+		{
+			string nativeText;
+			bool nativeConfirmed;
+			if (OfflineNativeInput.Poll(this, out nativeText, out nativeConfirmed))
+			{
+				if (nativeConfirmed)
+				{
+					value = nativeText;
+					Submit();
+				}
+				isSelected = false;
+			}
+		}
 		if (!isSelected || mSelectTime == Time.frameCount)
 		{
 			return;
@@ -568,6 +583,12 @@ public class UIInput : MonoBehaviour
 			RuntimePlatform platform = Application.platform;
 			if (platform == RuntimePlatform.IPhonePlayer || platform == RuntimePlatform.Android || platform == RuntimePlatform.WP8Player || platform == RuntimePlatform.BB10Player || platform == RuntimePlatform.MetroPlayerARM || platform == RuntimePlatform.MetroPlayerX64 || platform == RuntimePlatform.MetroPlayerX86)
 			{
+				// 离线单机版：Android 上 Unity 旧式 TouchScreenKeyboard 在 Android 14+/16 上不弹输入法
+				// （键盘出不来、点输入框打不了字），改为弹系统原生输入对话框，结果由 Update 开头轮询写回。
+				if (platform == RuntimePlatform.Android && OfflineNativeInput.Open(this, (inputType == InputType.Password) ? "输入密码" : (string.IsNullOrEmpty(mDefaultText) ? "输入" : mDefaultText), mValue, inputType == InputType.Password))
+				{
+					return;
+				}
 				TouchScreenKeyboardType touchScreenKeyboardType;
 				string text;
 				if (inputShouldBeHidden)
