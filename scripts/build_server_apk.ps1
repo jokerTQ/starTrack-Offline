@@ -1,25 +1,21 @@
-﻿# 构建「离线单机版」APK（Android 宿主 net8.0-android + 内嵌 patchroot 资源树）
+﻿# 构建「离线单机版」的 .NET for Android 宿主（net8.0-android）——**仅作合并模板，不是交付物**。
 #
-# 推荐直接用单文件整合包（只有一个 APK，桌面图标=官方游戏图标/名字，点开自动进游戏）：
-#     dist\StarTrack-Offline-1.2.8.apk   约 1.46 GB = 宿主 ~41MB + 精简 patchroot 356MB + 内嵌 client.apk 1.06GB
-#     （精简 patchroot 由 scripts\prune_patchroot.py 生成：剔除了与客户端 APK 内置 assets 逐字节相同的 3431 个文件/999.5MB）
-#   仍可输出分体双包（-SplitPackages）：
-#     dist\StarTrack-Offline-Server-1.2.8.apk   服务端宿主 + 内嵌 patchroot
-#     dist\StarTrack-Offline-Client-1.2.8.apk   重打过的客户端（1.06GB，默认连 127.0.0.1:8090，启动时自动拉起服务端 Service）
+# 正式交付物只由 scripts\build_merged_apk.ps1 产出：把本脚本 publish 出来的宿主 APK 合并进客户端
+#   → 单 App 包名 com.bilibili.xzgj.offline，离线专用 keystore 签名（可覆盖旧版、旧存档续用）。
+# 本脚本输出：src\offline\StarTrack.OfflineHost\bin\Release\net8.0-android\publish\com.startrack.offline.server-Signed.apk
+#   里面只有 lib/ assemblies/ classes2.dex / AndroidManifest.xml 模板 / assets/data overlay 会被合并脚本取用。
+#   千万不要把这里的宿主 APK 当成品发：它是隐藏外壳（包名 com.startrack.offline.server、.NET Android
+#   debug keystore 签名、首次运行再装内嵌 client.apk），与旧版包名/签名都不同，装不上覆盖、存档隔离。
+#   -TemplateOnly 时不会往 dist\ 复制（默认只有显式 -ToDist 才复制）。
 #
-# 前置：work\patchroot-lite\assets（由 scripts\prune_patchroot.py 生成，约 356MB / 343 文件），
-#       或 work\patchroot\assets（完整 1.3GB / 3774 文件，本脚本会从 starTrack 项目复制）
-#       work\client\client.apk（不存在时自动调用 scripts\build_client_apk.ps1）
-#
-# 用法： powershell -ExecutionPolicy Bypass -File scripts\build_server_apk.ps1 [-SingleFile | -SplitPackages] [-SkipPatchrootCopy] [-SkipClientBuild] [-PatchRootDir DIR]
+# 用法： pwsh -ExecutionPolicy Bypass -File scripts\build_server_apk.ps1 [-TemplateOnly] [-SkipPatchrootCopy]
 #   -PatchRootDir 可指定替代的 patchroot 资源目录。
 param(
     [string]$StarTrackRoot = "E:\workbuddyWorkspace_master\starTrack",
     [string]$AndroidSdk = "E:\android-sdk",
     [string]$JavaHome = "D:\devTools\jdk-21",
     [string]$Dotnet = "D:\dotnet\dotnet.exe",
-    [switch]$SingleFile,
-    [switch]$SplitPackages,
+    [switch]$TemplateOnly,
     [switch]$SkipPatchrootCopy,
     [switch]$SkipClientBuild,
     [string]$PatchRootDir = ""
@@ -81,39 +77,25 @@ if (-not (Test-Path $clientApk)) {
     Write-Host ("[2/4] 客户端 APK 已存在：{0:N1} MB" -f ((Get-Item $clientApk).Length / 1MB))
 }
 
-# 3. 发布服务端宿主 APK（默认单文件整合包；-SplitPackages 出分体双包）
-$single = -not $SplitPackages
-$embed = if ($single) { "true" } else { "false" }
-Write-Host "[3/4] dotnet publish StarTrack.OfflineHost (net8.0-android, Release, EmbedClientApk=$embed)"
+# 3. 发布服务端宿主 APK（合并模板；不内嵌 client.apk，不带整棵 patchroot——合并脚本会从 work\patchroot-lite 取）
+Write-Host "[3/4] dotnet publish StarTrack.OfflineHost (net8.0-android, Release, template only)"
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
-& $Dotnet publish $proj -c Release -f net8.0-android --nologo -v:q "-p:AndroidSdkDirectory=$AndroidSdk" "-p:EmbedClientApk=$embed" "-p:EmbeddedPatchRoot=$patchrootDst"
+& $Dotnet publish $proj -c Release -f net8.0-android --nologo -v:q "-p:AndroidSdkDirectory=$AndroidSdk" "-p:EmbedClientApk=false" "-p:EmbeddedPatchRoot=$repo\work\no-patchroot-for-template"
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败（exit $LASTEXITCODE）" }
 $sw.Stop()
 Write-Host ("      publish 用时 {0:N0}s" -f $sw.Elapsed.TotalSeconds)
 if (-not (Test-Path $builtApk)) { throw "发布产物不存在：$builtApk" }
+$fi = Get-Item $builtApk
+Write-Host ("[4/4] [template] {0}  ({1:N0} MB)  sha256={2}" -f $fi.FullName, ($fi.Length / 1MB), (Get-FileHash $builtApk -Algorithm SHA256).Hash)
+Write-Host "下一步：pwsh -File scripts\build_merged_apk.ps1  # 合并进客户端 → dist\StarTrack-Offline-1.2.8.apk"
 
-# 4. 复制到 dist/ 并核对内嵌条目
-if ($single) {
-    $distApk = Join-Path $distDir "StarTrack-Offline-1.2.8.apk"
-    Copy-Item $builtApk $distApk -Force
-} else {
-    $distApk = Join-Path $distDir "StarTrack-Offline-Server-1.2.8.apk"
-    Copy-Item $builtApk $distApk -Force
-    $distClient = Join-Path $distDir "StarTrack-Offline-Client-1.2.8.apk"
-    Copy-Item $clientApk $distClient -Force
-    Write-Host ("[out]  {0}  ({1:N0} MB)" -f $distClient, ((Get-Item $distClient).Length / 1MB))
-}
-$fi = Get-Item $distApk
-Write-Host ("[4/4] [done] {0}  ({1:N0} MB)  sha256={2}" -f $fi.FullName, ($fi.Length / 1MB), (Get-FileHash $distApk -Algorithm SHA256).Hash)
-
-Write-Host "核对内嵌条目："
+Write-Host "核对模板条目："
 & python -c @"
 import zipfile
-z = zipfile.ZipFile(r'$distApk')
+z = zipfile.ZipFile(r'$builtApk')
 names = z.namelist()
-pr = [n for n in names if n.startswith('assets/patchroot/')]
+d = [n for n in names if n.startswith('assets/data/') and not n.endswith('/')]
 print('  total entries:', len(names))
-print('  assets/patchroot entries:', len(pr), ' (sampled):', pr[:2])
-print('  has assets/client.apk:', 'assets/client.apk' in names, [i.file_size for i in z.infolist() if i.filename == 'assets/client.apk'])
+print('  assets/data overlay:', d)
 print('  has AndroidManifest.xml / classes.dex:', 'AndroidManifest.xml' in names, any(n.endswith('.dex') for n in names))
 "@

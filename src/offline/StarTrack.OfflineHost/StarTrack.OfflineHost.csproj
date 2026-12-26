@@ -19,15 +19,13 @@
     <AndroidLinkMode>None</AndroidLinkMode>
     <RunAOTCompilation>false</RunAOTCompilation>
     <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
-    <!-- Single-file offline package inputs, staged by scripts/build_server_apk.ps1 into work/:
-           work/patchroot-lite/assets -> assets/patchroot/**  (精简 patch tree, 343 files / 356 MB; 由 scripts/prune_patchroot.py 生成)
-           work/client/client.apk     -> assets/client.apk    (rebuilt client defaulting to 127.0.0.1:8090)
-         构建脚本会用 -p:EmbeddedPatchRoot=... 显式传目录；未传时默认取完整树 work/patchroot/assets。 -->
+    <!-- 合并模板输入（scripts/build_server_apk.ps1 会给这两项传空/无效路径——合并脚本 build_merged_apk.ps1
+         自己从 work\client\client.apk 和 work\patchroot-lite\assets 取，不依赖宿主 APK 内嵌）。
+         注意：本宿主 APK 只是合并模板，不是交付物；直接把它装到手机上会是包名/签名都不同的外壳。 -->
     <EmbeddedPatchRoot Condition="'$(EmbeddedPatchRoot)' == ''">$(MSBuildProjectDirectory)\..\..\..\work\patchroot\assets</EmbeddedPatchRoot>
     <EmbeddedClientApk Condition="'$(EmbeddedClientApk)' == ''">$(MSBuildProjectDirectory)\..\..\..\work\client\client.apk</EmbeddedClientApk>
-    <!-- 是否把 client.apk 内嵌进服务端 APK。默认 true（单文件整合包，约 1.46 GB，桌面只有一个官方游戏图标）。
-         -p:EmbedClientApk=false 出分体包（服务端 APK + 客户端 APK，旧形态，构建脚本用 -SplitPackages 切换）。 -->
-    <EmbedClientApk Condition="'$(EmbedClientApk)' == ''">true</EmbedClientApk>
+    <!-- 是否把 client.apk 内嵌进宿主 APK（只在旧的“宿主外壳+内嵌客户端”形态用；正式交付走 build_merged_apk.ps1，不需要内嵌）。 -->
+    <EmbedClientApk Condition="'$(EmbedClientApk)' == ''">false</EmbedClientApk>
   </PropertyGroup>
 
   <ItemGroup>

@@ -300,6 +300,12 @@ def build(client_apk, host_apk, patchroot, out_path, new_package=None):
             add.append((n, ("zip", hz, n), True))
         elif n == "classes.dex":
             add.append(("classes2.dex", ("zip", hz, n), True))
+        elif n.startswith("assets/data/") and not n.endswith("/"):
+            # 服务端只读 overlay（battle-rosters.json / social.json）：由 OfflineServerRuntime
+            # 在首启从本 APK 的 assets/data 释放到 FilesDir/data。目录项跳过，assets/client.apk 不要。
+            if n in client_names:
+                raise RuntimeError("assets/data conflict: " + n)
+            add.append((n, ("zip", hz, n), True))
     # patchroot
     proot_count = 0
     proot_bytes = 0

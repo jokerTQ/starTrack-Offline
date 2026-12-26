@@ -240,11 +240,23 @@ public sealed class OfflineServerRuntime : IDisposable
                 var child = "data/" + name;
                 var dest = Path.Combine(dataDir, name);
                 if (File.Exists(dest)) continue;
-                using var input = _context.Assets!.Open(child);
-                using var output = new FileStream(dest, FileMode.Create, FileAccess.Write,
-                    FileShare.None, 65536);
-                input.CopyTo(output, 65536);
-                released++;
+                try
+                {
+                    // The merged single-app package also ships the Unity client's own
+                    // assets/data/<dirs> (battle_asset/ etc.). Only release plain overlay files;
+                    // a directory would make Assets.Open throw and block the remaining overlays.
+                    var children = _context.Assets!.List(child);
+                    if (children != null && children.Length > 0) continue;
+                    using var input = _context.Assets!.Open(child);
+                    using var output = new FileStream(dest, FileMode.Create, FileAccess.Write,
+                        FileShare.None, 65536);
+                    input.CopyTo(output, 65536);
+                    released++;
+                }
+                catch (Exception ex)
+                {
+                    AppendLog($"data overlay {name} release failed: " + ex.Message);
+                }
             }
             if (released > 0) AppendLog($"released {released} data overlay(s) -> {dataDir}");
         }
