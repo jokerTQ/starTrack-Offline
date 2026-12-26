@@ -12,3 +12,6 @@ obj/
 work/
 *.log
 *.log.err
+
+# 与联机版共用的旧签名密钥不随离线版仓库分发
+src/client/keys/startrack.keystore

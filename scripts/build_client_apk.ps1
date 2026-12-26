@@ -5,7 +5,7 @@
 #   2. dotnet build 本仓库 src/client/Assembly-CSharp（已改：默认连 127.0.0.1:8090 + 启动时拉起离线服务端 Service）
 #   3. 7z 把新 Assembly-CSharp.dll 塞回官方 APK
 #   4. patch_manifest_sdk.py 升 targetSdk 28 + usesCleartextTraffic=true，7z 塞回 AndroidManifest.xml
-#   5. zipalign + apksigner（离线版专用 keystore startrack-offline.keystore，storepass/keypass=startrack-offline，alias=startrack-offline；与联机版 startrack.keystore 不同签名）
+#   5. zipalign + apksigner（离线版专用 keystore startrack-offline.keystore，storepass/keypass=startrack-offline，alias=startrack-offline）
 # 产物：work/client/client.apk（随后由 build_server_apk.ps1 作为 assets/client.apk 内嵌进服务端 APK）
 #
 # 用法： powershell -ExecutionPolicy Bypass -File scripts\build_client_apk.ps1

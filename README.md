@@ -2,7 +2,7 @@
 
 《英雄传说：星之轨迹》国服 1.2.8 的 **单 APK 离线单机版**：一个包名 `/ 一个图标 / 一个名字（包名 `com.bilibili.xzgj.offline`、应用名 `英雄传说：星之轨迹 离线版`），装完点桌面图标就直接进游戏——没有第二个包、没有二次安装、没有状态页。
 
-> **与联机版的区分（可同时安装，互不冲突）**：包名改成 `com.bilibili.xzgj.offline`（`merge_into_client_apk.py` 的 `patch_manifest(..., new_package=)`：`<manifest package>`、自定义 permission / authorities 里的包名前缀、注入的 `MonoRuntimeProvider` authority 都跟着换；组件 `android:name` 原本就是 `com.bilibili.xzgj.*` 绝对类名不动），和联机版 `com.bilibili.xzgj` 是两个独立 App，两个图标并存、各自一份数据。应用名（桌标/应用列表）加后缀「离线版」（`OFFLINE_LABEL` 在 AXML 里把 `android:label` 改成字面量，不改 `resources.arsc` 原资源）；签名换成离线版专用 `src/client/keys/startrack-offline.keystore`（alias/storepass/keypass=`startrack-offline`，证书 SHA-256 `BA:03:31:9E:…:85:83:73`），不再和联机版/主仓库的 `startrack.keystore`（`EE:8C:3F:79:…:6A:0E:93`）共用。`build_merged_apk.ps1 -PackageName ''` 可保留原包名（仅调试用，一般不用）。
+> **与联机版的区分（可同时安装，互不冲突）**：包名改成 `com.bilibili.xzgj.offline`（`merge_into_client_apk.py` 的 `patch_manifest(..., new_package=)`：`<manifest package>`、自定义 permission / authorities 里的包名前缀、注入的 `MonoRuntimeProvider` authority 都跟着换；组件 `android:name` 原本就是 `com.bilibili.xzgj.*` 绝对类名不动），和联机版 `com.bilibili.xzgj` 是两个独立 App，两个图标并存、各自一份数据。应用名（桌标/应用列表）加后缀「离线版」（`OFFLINE_LABEL` 在 AXML 里把 `android:label` 改成字面量，不改 `resources.arsc` 原资源）；签名换成离线版专用 `src/client/keys/startrack-offline.keystore`（alias/storepass/keypass=`startrack-offline`，证书 SHA-256 `BA:03:31:9E:…:85:83:73`），不再与联机版共用签名（联机版签名密钥不随本仓库分发）。`build_merged_apk.ps1 -PackageName ''` 可保留原包名（仅调试用，一般不用）。
 
 ## 交付物（`dist/`，构建产物不入 git）
 
