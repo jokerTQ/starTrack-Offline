@@ -4,8 +4,8 @@
 #   work\client\client.apk                重打包的客户端（默认连 127.0.0.1:8090 并在启动时拉起同包 :offline 服务）
 #   src\offline\...\publish\...-Signed.apk  .NET 宿主 APK（只取 lib/ assemblies/ classes.dex + AndroidManifest.xml 模板）
 #   work\patchroot-lite\assets            精简 patchroot（343 文件 / 356 MB）
-# 输出：dist\StarTrack-Offline-1.2.8.apk（包名仍是官方 com.bilibili.xzgj，应用名「英雄传说：星之轨迹 离线版」；
-#       用离线版专用 keystore startrack-offline.keystore 签名，与联机版 startrack.keystore 不同签名、互不覆盖）
+# 输出：dist\StarTrack-Offline-1.2.8.apk（包名改成 com.bilibili.xzgj.offline（-PackageName 可改），可与联机版 com.bilibili.xzgj 同时安装；
+#       应用名「英雄传说：星之轨迹 离线版」；离线版专用 keystore startrack-offline.keystore 签名，与联机版不同签名）
 #
 # 用法： pwsh -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1
 param(
@@ -17,7 +17,8 @@ param(
     [string]$PatchRootDir = "",
     [string]$OutApk = "",
     [string]$Version = "1.2.8",
-    [string]$Keystore = ""
+    [string]$Keystore = "",
+    [string]$PackageName = "com.bilibili.xzgj.offline"
 )
 
 $ErrorActionPreference = "Stop"
@@ -42,7 +43,7 @@ if (-not (Test-Path $PatchRootDir)) { throw "missing patchroot: $PatchRootDir" }
 New-Item -ItemType Directory -Force -Path $mergeDir, (Split-Path $OutApk) | Out-Null
 
 Write-Host "[1/4] merge client + host runtime + patchroot"
-& $Python (Join-Path $repo "scripts\merge_into_client_apk.py") --client-apk $ClientApk --host-apk $HostApk --patchroot $PatchRootDir --out $unsigned
+& $Python (Join-Path $repo "scripts\merge_into_client_apk.py") --client-apk $ClientApk --host-apk $HostApk --patchroot $PatchRootDir --out $unsigned --package $PackageName
 if ($LASTEXITCODE -ne 0) { throw "merge_into_client_apk.py failed: $LASTEXITCODE" }
 
 Write-Host "[2/4] zipalign"

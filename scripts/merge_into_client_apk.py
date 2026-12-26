@@ -32,8 +32,14 @@ import axml  # noqa: E402
 
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
 RES_LABEL = 0x01010001
+RES_NAME = 0x01010003
 RES_PROCESS = 0x01010011
+RES_AUTHORITIES = 0x01010018
 RES_EXTRACT_NATIVE_LIBS = 0x010104ea
+# 组件类名（相对名按“原包名”展开成绝对类名；改包名后 Java 类仍在原命名空间里）
+COMPONENT_TAGS = ("application", "activity", "activity-alias", "service", "receiver", "provider")
+# 默认改成的离线版包名：联机版仍占 com.bilibili.xzgj，离线版用 .offline 后缀可与之同时安装
+OFFLINE_PACKAGE = "com.bilibili.xzgj.offline"
 # 桌标/应用列表显示名（与联机版区分）。原 manifest 的 android:label 指向资源 @0x7f060092（英雄传说：星之轨迹），
 # 这里在 AXML 里把它改成字面量字符串，不动 resources.arsc 里的原资源（游戏内仍按原名显示）。
 OFFLINE_LABEL = "英雄传说：星之轨迹 离线版"
@@ -59,7 +65,7 @@ def attr_template(host_ax, elem_name, attr_name):
     return None
 
 
-def patch_manifest(client_bytes, host_bytes):
+def patch_manifest(client_bytes, host_bytes, new_package=None):
     ax = axml.parse(client_bytes)
     host_ax = axml.parse(host_bytes)
 
@@ -158,6 +164,48 @@ def patch_manifest(client_bytes, host_bytes):
                     pkg_name = ax.s(a.data)
     if not pkg_name:
         raise RuntimeError("no package attr in client manifest")
+
+    # optional package rename (offline build uses com.bilibili.xzgj.offline so it can be installed
+    # side by side with the online build that owns com.bilibili.xzgj):
+    #   * <manifest package> -> new package
+    #   * component android:name: java classes stay in the ORIGINAL namespace, so relative names
+    #     (".Foo" / "Foo") must be expanded against old_pkg before the package attr changes
+    #   * provider authorities / custom permission names that embed old_pkg -> re-prefix
+    old_pkg = pkg_name
+    if new_package and new_package != old_pkg:
+        def set_str_attr(a, s):
+            si = ax.str_index(s)
+            a.raw = si
+            a.data_type = axml.TYPE_STRING
+            a.data = si
+
+        for nd in ax.nodes:
+            if nd.kind != "start":
+                continue
+            tag = ax.s(nd.name)
+            for a in nd.attrs:
+                rid = ax.res_id_of_attr(a.name)
+                if a.data_type != axml.TYPE_STRING:
+                    continue
+                if tag == "manifest" and ax.s(a.name) == "package":
+                    set_str_attr(a, new_package)
+                elif rid == RES_NAME and tag in COMPONENT_TAGS:
+                    v = ax.s(a.data)
+                    if v.startswith("."):
+                        set_str_attr(a, old_pkg + v)
+                    elif "." not in v:
+                        set_str_attr(a, old_pkg + "." + v)
+                elif rid == RES_AUTHORITIES:
+                    v = ax.s(a.data)
+                    if v == old_pkg or v.startswith(old_pkg + "."):
+                        set_str_attr(a, new_package + v[len(old_pkg):])
+                elif tag in ("permission", "uses-permission", "uses-permission-sdk-23") and rid == RES_NAME:
+                    v = ax.s(a.data)
+                    if v.startswith(old_pkg + "."):
+                        set_str_attr(a, new_package + v[len(old_pkg):])
+        print("package renamed: %s -> %s" % (old_pkg, new_package))
+        pkg_name = new_package
+
     prov_attrs = [
         make_attr(attr_by_example("provider", "name"), host_ax, value="mono.MonoRuntimeProvider"),
         make_attr(attr_by_example("provider", "exported"), host_ax, int_value=0),
@@ -221,7 +269,7 @@ def abis_of(zf):
     return abis
 
 
-def build(client_apk, host_apk, patchroot, out_path):
+def build(client_apk, host_apk, patchroot, out_path, new_package=None):
     cz = zipfile.ZipFile(client_apk)
     hz = zipfile.ZipFile(host_apk)
     client_abis = sorted(abis_of(cz))
@@ -264,7 +312,7 @@ def build(client_apk, host_apk, patchroot, out_path):
             proot_count += 1
             proot_bytes += os.path.getsize(p)
 
-    new_manifest = patch_manifest(cz.read("AndroidManifest.xml"), hz.read("AndroidManifest.xml"))
+    new_manifest = patch_manifest(cz.read("AndroidManifest.xml"), hz.read("AndroidManifest.xml"), new_package)
     print("new manifest bytes:", len(new_manifest))
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -329,6 +377,8 @@ def main():
                                                        "net8.0-android", "publish", "com.startrack.offline.server-Signed.apk"))
     ap.add_argument("--patchroot", default=os.path.join(root, "work", "patchroot-lite", "assets"))
     ap.add_argument("--out", default=os.path.join(root, "work", "merged", "merged-unsigned.apk"))
+    ap.add_argument("--package", default=OFFLINE_PACKAGE,
+                    help="离线版包名（默认 %s；设为空串则保留客户端原包名 com.bilibili.xzgj）" % OFFLINE_PACKAGE)
     args = ap.parse_args()
     for p in (args.client_apk, args.host_apk):
         if not os.path.isfile(p):
@@ -337,7 +387,7 @@ def main():
     if not os.path.isdir(args.patchroot):
         print("missing patchroot:", args.patchroot)
         return 1
-    build(args.client_apk, args.host_apk, args.patchroot, args.out)
+    build(args.client_apk, args.host_apk, args.patchroot, args.out, args.package or None)
     return 0
 
 
