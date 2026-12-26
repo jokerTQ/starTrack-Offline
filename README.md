@@ -89,6 +89,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
 - 走过一遍官服客户端固有流程（5 个权限 → 开头动画 → 110 MB 更新 → 同意书 → 公告 → 登录 `test_61` → 开场剧情 → 主界面 → 探索 → 主线对话）。
 - 修复后登录奖励：回城自动弹「累计登入奖励」（group 2）→ 关闭 → 第 2 页「游击士的考核计划」（group 8，7 天）自动签到并寄奖励邮件（DB `save_login_bonus` 出现 `test_61|8|1|2026-12-25`，服务端日志 `PlayerLoginBonus cmd=17`）→ 关闭 → 明日礼包 → 新手活动海报；之后从探索返回城镇不再弹任何面板（`PlayerLoginBonus` 只有同步 `cmd=1`）。
 - 旧包（等待 10s 版）曾实测到登录→主界面→主线。
+- 2026-12-26 换离线版专用 keystore + 应用名「…离线版」后重打（sha256 `DD23E81F…0239E1`）：模拟器先卸旧签名包再全新安装 → patchroot 释放 343 文件 → gate 9400 / http 8090 `offline server ready` → `SwitchComplete: login` → `Auto Click` → `EstablishSession username: player` → `SwitchComplete: exploration` → 教学战斗（`work/emu_new2.jpg`）；`apksigner verify --print-certs` 确认签名指纹与联机版不同。
 
 ## 已修的关键 bug（合并版）
 
