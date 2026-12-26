@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace StarTrack.Server.Game;
 
@@ -986,25 +985,81 @@ internal static class EarlyMainlineData
     /// The story slice and its support content are two artifacts with different update schedules.
     /// Merge their top-level sections here; the section names are disjoint by contract, so a
     /// collision is a build error rather than a silent overwrite.
+    ///
+    /// The merge splices the two UTF-8 files and parses the result once. The 26 MB slice used to go
+    /// through a JsonNode tree (parse, re-serialize, parse again) only to add content's three
+    /// top-level sections; on the phone's Mono runtime that round-trip was ten-odd seconds of the
+    /// first login, while the merged document is only ever read as a JsonDocument.
     /// </summary>
     private static JsonDocument LoadStory()
     {
-        var story = ReadObject("story-mainline.json");
-        var content = ReadObject("story-content.json");
-        foreach (var (name, value) in content)
-            if (!story.TryAdd(name, value?.DeepClone()))
-                throw new InvalidOperationException(
-                    $"story section {name} appears in both story-mainline.json and story-content.json");
-        return JsonDocument.Parse(story.ToJsonString());
+        var mainline = ReadBytes("story-mainline.json");
+        var content = ReadBytes("story-content.json");
+        RejectSharedSections(mainline, content);
+        return JsonDocument.Parse(Splice(mainline, content));
     }
 
-    private static JsonObject ReadObject(string file)
+    private static byte[] ReadBytes(string file)
     {
         var assembly = typeof(EarlyMainlineData).Assembly;
         using var stream = assembly.GetManifestResourceStream($"StarTrack.Server.Game.Data.{file}")
             ?? throw new InvalidOperationException($"design data {file} is missing.");
-        return JsonNode.Parse(stream)?.AsObject()
-            ?? throw new InvalidOperationException($"design data {file} is malformed.");
+        using var buffer = new MemoryStream(capacity: (int)stream.Length);
+        stream.CopyTo(buffer);
+        return buffer.ToArray();
+    }
+
+    /// <summary>
+    /// Joins two top-level JSON objects as text: mainline's closing brace becomes a comma in front
+    /// of content's body, and content's own outer braces are dropped. Both files are UTF-8, no BOM.
+    /// </summary>
+    private static byte[] Splice(byte[] mainline, byte[] content)
+    {
+        var mainEnd = LastIndexOfByte(mainline, (byte)'}');
+        var contentOpen = Array.IndexOf(content, (byte)'{');
+        var contentClose = LastIndexOfByte(content, (byte)'}');
+        if (mainEnd < 0 || contentOpen < 0 || contentClose <= contentOpen)
+            throw new InvalidOperationException("story design data is malformed.");
+
+        var body = content.AsSpan(contentOpen + 1, contentClose - contentOpen - 1);
+        var merged = new byte[mainEnd + 1 + body.Length + 1];
+        mainline.AsSpan(0, mainEnd).CopyTo(merged);
+        merged[mainEnd] = (byte)',';
+        body.CopyTo(merged.AsSpan(mainEnd + 1));
+        merged[^1] = (byte)'}';
+        return merged;
+    }
+
+    private static int LastIndexOfByte(byte[] bytes, byte value)
+    {
+        for (var index = bytes.Length - 1; index >= 0; index--)
+            if (bytes[index] == value) return index;
+        return -1;
+    }
+
+    /// <summary>
+    /// The disjoint-section contract, checked without building a DOM: a streaming reader walks
+    /// mainline's top-level property names (Skip steps over each value) and compares them with
+    /// content's.
+    /// </summary>
+    private static void RejectSharedSections(byte[] mainline, byte[] content)
+    {
+        using var contentDocument = JsonDocument.Parse(content);
+        var contentNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var property in contentDocument.RootElement.EnumerateObject()) contentNames.Add(property.Name);
+        if (contentNames.Count == 0) return;
+
+        var reader = new Utf8JsonReader(mainline);
+        if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject) return; // Parse reports the malformed JSON
+        while (reader.Read() && reader.TokenType == JsonTokenType.PropertyName)
+        {
+            var name = reader.GetString();
+            if (name is not null && contentNames.Contains(name))
+                throw new InvalidOperationException(
+                    $"story section {name} appears in both story-mainline.json and story-content.json");
+            reader.Read();
+            reader.Skip();
+        }
     }
 
     private static JsonDocument Load(string file)

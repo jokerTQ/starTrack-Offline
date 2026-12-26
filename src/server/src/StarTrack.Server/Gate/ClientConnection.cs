@@ -27,6 +27,13 @@ public sealed class ClientConnection(
     /// <summary>Invoked once a login has attached an account, for the test-only live-session registry.</summary>
     public Action<ClientConnection>? SignedIn { get; set; }
 
+    /// <summary>
+    /// Optional warm-up the host installs ahead of the first login: awaited before sign-in starts so
+    /// a login that arrives early joins the warm-up instead of racing it. Only the offline host sets
+    /// it; the desktop server leaves it null.
+    /// </summary>
+    internal static Func<CancellationToken, Task>? LoginPrewarm { get; set; }
+
     public async Task RunAsync(CancellationToken ct)
     {
         while (true)
@@ -79,6 +86,9 @@ public sealed class ClientConnection(
     {
         var username = login?.Username ?? "(none)";
         var password = login is null ? "" : System.Text.Encoding.UTF8.GetString(login.Password);
+        // Offline builds warm the design tables in the background from the moment the gate opens;
+        // a login that arrives meanwhile waits for that instead of loading the same tables again.
+        if (LoginPrewarm is { } prewarm) await prewarm(ct);
 
         var progress = await progressStore.SignInAsync(username, password, ct);
         if (progress is null)

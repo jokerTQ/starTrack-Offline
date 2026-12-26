@@ -121,6 +121,12 @@ public sealed class OfflineServerRuntime : IDisposable
         Status = "运行中";
         logger.LogInformation("offline server ready: http {Http}, gate {Gate}, patch {Patch}",
             _http.Port, _gate.BoundPort, _patchRoot.Length == 0 ? "(none)" : _patchRoot);
+
+        // A cold app start spawns a fresh :offline process, so the design tables would otherwise be
+        // parsed only when the player taps 登入. Warm them on this thread's background task while the
+        // client is still on its loading/login screens; HandleLogin joins the warm-up if it is not
+        // done yet.
+        OfflineWarmup.Start(_provider.GetRequiredService<PlayerProgressStore>(), logger);
     }
 
     // ---- patch tree: staged dirs first, then the tree embedded in the APK ---------------------

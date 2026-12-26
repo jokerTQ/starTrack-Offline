@@ -101,6 +101,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
   - 密码改错（`wrong1`）点登入：约 5.5 秒后 `SessionException: (0x0025) 登录验证失败` → 「登入游戏中」提示立即被关掉、弹「无效的ID或者密码。」→ 点确定回登录页；改回 `abc123` 点登入 → `OnSessionLoggedInEvent` → `SwitchComplete: exploration`，登录恢复正常。
   - 服务端日志 `PlayerProgressStore`：`player`、`test_a` 两个账号各自 `claimed at first sign-in` / `saved progress`，互不干扰。
 - 2026-12-26 移除 `RECEIVE_SMS` 权限后重打（sha256 `70FFF728…5B618D`，1,525,591,926 字节）：`aapt2 dump permissions` 已无 `RECEIVE_SMS`（其余权限不变）；`aapt2 dump badging` 为 `package com.bilibili.xzgj.offline` / `versionCode 322` / `versionName 1.2.8` / `targetSdkVersion 28` / label `英雄传说：星之轨迹 离线版` / `native-code armeabi-v7a x86`；`apksigner verify --print-certs` 证书 SHA-256 `ba03319e…058373`；zip 4422 条目（含 343 个 `assets/patchroot/*`、`classes2.dex`、`Assembly-CSharp.dll`）。**未上模拟器/真机复测**（仅清单级验证）。
+- 2026-12-26 冷启动登录提速后重打（sha256 `A4437500…92AF9`，1,525,591,926 字节，`emulator-5554` Android 9 x86_64，`test_a` 账号，force-stop 后点图标冷启动）：优化前点「登入」→ 进入探索场景 **49.5 s**（服务端 `HandleLogin` 33.0 s + 同步 11.4 s + 切场景）；优化后 **18.3 s**（服务端登录 5.0 s `00:43:16.903`→`00:43:21.906`，同步 RPC 4.9 s `00:43:22.507`→`00:43:27.364`，其余 7.5 s 是客户端切场景）。服务端日志 `warmup: login path loaded in 38.4s` → `warmup: done in 44.8s`，预热在点「登入」前 4 秒完成；`save_player` / `save_credential` 仍只有 `player`、`test_a`，预热账号不写库；进游戏到开场剧情正常。注：复测时旧包 `com.bilibili.xzgj` 的 `:offline` 进程开机自启占着 8090/9400，新包服务端起不来（`Address already in use`）却仍能登录到旧服务端——测离线版前先 `am force-stop com.bilibili.xzgj`。
 
 ## 已修的关键 bug（合并版）
 
@@ -137,9 +138,18 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
    - 根因：官方客户端清单声明了 `android.permission.RECEIVE_SMS`。Android 16 对手机安装器安装的应用不授予该受限短信权限，Unity 4.7 启动时的权限 Fragment 永远等不到回调，引擎不 resume → 纯黑屏（adb 安装时权限是授予状态，所以不出现）。
    - 修复：`scripts/patch_manifest_sdk.py`（与主仓库 `work/patch_manifest_sdk.py` 同步）在二进制清单补丁里删除 `<uses-permission android:name="android.permission.RECEIVE_SMS"/>` 的 START/END 元素；游戏本身不读短信，不需要该权限。
 
+8. **冷启动后第一次登录要等近 50 秒（本次优化）**：
+   - 现象：用户反馈「单机版登录要好久」。模拟器实测冷启动点「登入」→ 探索场景 49.5 s，其中本地服务端 `HandleLogin` 就占 33.0 s。
+   - 为什么 PC 单跑服务端感觉很快：冷进程首次登录桌面也要 2.4~3.8 s（`EarlyMainlineData` 把 26 MB 的 `story-mainline.json` 走 `JsonNode` 解析→`ToJsonString()`→再 `JsonDocument.Parse()`，单这一步 1.0~1.7 s；`EquipmentTables` `JsonSerializer.Deserialize` 0.6~0.8 s；之后每次登录毫秒级）。PC 服务端是常驻进程，只付一次；手机版每次冷启动都是全新的 `:offline` 进程，同一套代码跑在 Mono 32 位 ARM JIT 上放大十倍以上，而且表是等玩家点「登入」才惰性加载。
+   - 改动：
+     - `src/server/src/StarTrack.Server/Game/EarlyMainlineData.cs`：`LoadStory()` 改为 UTF-8 字节拼接（mainline 去掉结尾 `}`、content 去掉外层大括号、逗号相连）+ 单次 `JsonDocument.Parse`；顶层 section 重名契约检查改用 `Utf8JsonReader` 流式扫 mainline 顶层属性名（不建 DOM）。桌面 1.0~1.24 s → 0.36~0.45 s，产物与原 JsonNode 合并逐键等价。
+     - 新增 `src/offline/StarTrack.OfflineCore/Compat/OfflineWarmup.cs`：`OfflineServerRuntime.StartAsync` 在 `offline server ready` 后立即后台跑一遍登录路径（只存在于 `_players` 的 `__offline_warmup__` 内存账号：`GetOrCreate`→`AttachProgress`→`SettleExpiredBattleOnLogin`→`EnsureDailyQuestsOnLogin`→`OpenStoryFrontier`，不写凭证、不落库），然后把 `StarTrack.Server.Game` 里其余静态表强制跑一遍静态构造（跳过和登录/同步无关的 `AvgGraph`、`BattleTiming`）。
+     - `src/server/src/StarTrack.Server/Gate/ClientConnection.cs`：新增 `internal static Func<CancellationToken, Task>? LoginPrewarm`，`HandleLogin` 开头 await（只有离线宿主通过 `OfflineWarmup.Start` 装上；桌面服务端为 null 不生效）——玩家点得早时登录直接等预热收尾，不会和预热重复加载。
+   - 实测效果见上「已验证」最后一条：49.5 s → 18.3 s（服务端 33.0 s → 5.0 s，同步 11.4 s → 4.9 s，剩下 7.5 s 是客户端 Unity 切场景，模拟器上占大头）。
+
 ## 已知限制 / 待验证
 
-- **真机 Android 16 未复测**（用户要求只在模拟器操作、不动手机）：原生输入对话框、120 秒登录提示、改包名后的安装共存，目前只在模拟器（Android 9 x86_64）验证过；真机上原生 AlertDialog 弹输入法属系统标准控件，风险低但未实测。
+- **真机 Android 16 未复测**（用户要求只在模拟器操作、不动手机）：原生输入对话框、120 秒登录提示、改包名后的安装共存，目前只在模拟器（Android 9 x86_64）验证过；真机上原生 AlertDialog 弹输入法属系统标准控件，风险低但未实测。2026-12-26 的冷启动登录预热同样只在模拟器验证，真机耗时应更短（模拟器是虚拟化 CPU，且真机多核时后台预热不和 Unity 启动抢核）。
 - 全新安装首启已在模拟器 `pm clear` 下复测通过（90s 等待、patchroot 释放、资源更新、协议、公告、登录页全流程）。
 - 仅 x86/x86_64 模拟器验证过；ARM 真机未测（APK 只带 armeabi-v7a、x86，理论上 32 位 ARM 真机可装可跑）。
 - `adb install -r` 升级需要 ~1.5 GB 额外峰值空间（模拟器 /data 不够会 `INSTALL_FAILED_INSUFFICIENT_STORAGE`），先 `uninstall` 再装。
