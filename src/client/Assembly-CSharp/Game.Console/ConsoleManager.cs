@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CodeStage.AdvancedFPSCounter;
 using CodeStage.AdvancedFPSCounter.Labels;
 using Game.Conf;
+using Game.Console.Save;
 using Game.Core.Common;
 using Game.Core.Conf;
 using Game.Core.Extension;
@@ -70,6 +71,76 @@ namespace Game.Console
 				consoleTabBtn.transform.SetParent(_grid.transform, worldPositionStays: false);
 				_grid.AddChild(consoleTabBtn.transform);
 			}
+			InstallSaveConsole();
+		}
+
+		/// <summary>
+		/// 运行时拼出「存档 / 读档」页（Game.Console.Save.UISaveConsole），当最后一个页签挂进来。
+		/// 官方 Prefab 里没有这一页，所以控件全部从现有页签里拷：背景拷 7 ServerConsole 的
+		/// Sprite_bg，按钮/文字拷 1 TitanConsole 的 enter_btn。找不到模板就跳过，不影响其它页签。
+		/// </summary>
+		private void InstallSaveConsole()
+		{
+			if (_consoles == null || _consoles.Count == 0 || _prefabBtn == null)
+			{
+				return;
+			}
+			if (transform.Find("8 SaveConsole") != null)
+			{
+				return;
+			}
+			GameObject serverConsole = null;
+			GameObject titanConsole = null;
+			for (int i = 0; i < _consoles.Count; i++)
+			{
+				if (_consoles[i] == null)
+				{
+					continue;
+				}
+				if (_consoles[i].name == "7 ServerConsole")
+				{
+					serverConsole = _consoles[i];
+				}
+				else if (_consoles[i].name == "1 TitanConsole")
+				{
+					titanConsole = _consoles[i];
+				}
+			}
+			if (serverConsole == null || titanConsole == null)
+			{
+				Debug.LogWarning("save console: templates not found");
+				return;
+			}
+			Transform bgTemplate = serverConsole.transform.Find("Sprite_bg");
+			Transform buttonTemplate = titanConsole.transform.Find("Console/enter_btn");
+			if (bgTemplate == null || buttonTemplate == null)
+			{
+				Debug.LogWarning("save console: templates not found");
+				return;
+			}
+			UISaveConsole saveConsole = UISaveConsole.Create(transform, bgTemplate.gameObject, buttonTemplate.gameObject);
+			AddRuntimeConsole(saveConsole.gameObject, "存档");
+		}
+
+		/// <summary>
+		/// 把一个运行时做出来的页挂到页签栏最后：和 Prefab 里那几页一样进 _consoles、在 _grid 里
+		/// 建一个 ConsoleTabBtn，页签文字用传进来的名字（switchConsole 只按序号染红/白，不改文字）。
+		/// </summary>
+		public int AddRuntimeConsole(GameObject console, string tabText)
+		{
+			_consoles.Add(console);
+			int id = _consoles.Count - 1;
+			ConsoleTabBtn tab = (ConsoleTabBtn)Object.Instantiate(_prefabBtn);
+			tab.Id = id;
+			tab.OnClickCb = switchConsole;
+			tab.transform.SetParent(_grid.transform, worldPositionStays: false);
+			_grid.AddChild(tab.transform);
+			UILabel label = tab.GetComponentInChildren<UILabel>();
+			if (label != null)
+			{
+				label.text = tabText;
+			}
+			return id;
 		}
 
 		private void Update()

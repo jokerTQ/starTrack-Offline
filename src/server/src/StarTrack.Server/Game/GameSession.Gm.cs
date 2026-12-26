@@ -1,6 +1,7 @@
 using System.Text.Json;
 using StarTrack.Proto;
 using StarTrack.Server.Channels;
+using StarTrack.Server.Persistence;
 
 namespace StarTrack.Server.Game;
 
@@ -391,4 +392,126 @@ public sealed partial class GameSession
         outputs.Add($"identify: opened {stacks} stack(s)");
         return true;
     }
+
+    // ---- GM 控制台「存档」页：save list / put / load / del -----------------------------------
+    // 和上面那些同步 GM 命令不同，这几个要读写 save_snapshot 表，所以是 async，由 GmChannel.Handle
+    // 在消息批处理的 account gate 里直接 await。它们不能走 PlayerProgressStore 里带 gate 的公开
+    // 方法（CaptureSnapshotAsync / RestoreSnapshotAsync），那会在同一条连接自己刚拿到的 gate 上
+    // 自锁；store 另外给了 *UnderGateAsync 版本，前提就是调用方已经拿着 gate。
+
+    private const int GmSaveLabelMax = 32;
+
+    /// <summary>`save ...` 的入口：返回一条 S2C_PlayerGm（命令字、成功码、入参、输出）。</summary>
+    public async Task<IReadOnlyList<SyncChannels.Reply>> HandleGmSaveRequestAsync(
+        string cmd, List<string> args, CancellationToken ct)
+    {
+        var outputs = new List<string>();
+        var ok = false;
+        try
+        {
+            ok = await GmSaveAsync(args, outputs, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            outputs.Add("save failed: " + ex.Message);
+        }
+        return
+        [
+            new(RpcChannels.S2C_PlayerGm, ok ? 1u : 0u,
+                StringBuckets: [[cmd], args.ToArray(), outputs.ToArray()]),
+        ];
+    }
+
+    private async Task<bool> GmSaveAsync(List<string> args, List<string> outputs, CancellationToken ct)
+    {
+        if (_progressStore is null)
+        {
+            outputs.Add("save: this session has no progress store");
+            return false;
+        }
+        var sub = args.Count > 0 ? args[0] : "";
+        switch (sub)
+        {
+            case "list":
+            {
+                var marks = await _progressStore.ListMarksAsync(Account, ct).ConfigureAwait(false);
+                outputs.Add("count=" + marks.Count);
+                foreach (var mark in marks) outputs.Add(GmSaveWire(mark));
+                return true;
+            }
+            case "put":
+            {
+                var label = args.Count > 1 ? args[1].Trim() : "";
+                if (label.Length == 0)
+                {
+                    outputs.Add("usage: save put <label>");
+                    return false;
+                }
+                if (label.Length > GmSaveLabelMax) label = label.Substring(0, GmSaveLabelMax);
+                var row = await _progressStore.PutMarkUnderGateAsync(Account, label, ct).ConfigureAwait(false);
+                outputs.Add(GmSaveWire(row));
+                return true;
+            }
+            case "load":
+            {
+                if (args.Count < 2)
+                {
+                    outputs.Add("usage: save load <label|id>");
+                    return false;
+                }
+                var mark = await FindGmSaveAsync(args[1], ct).ConfigureAwait(false);
+                if (mark is null)
+                {
+                    outputs.Add($"save '{args[1]}' not found");
+                    return false;
+                }
+                var error = await _progressStore.LoadMarkUnderGateAsync(Account, mark.Id, ct).ConfigureAwait(false);
+                if (error is not null)
+                {
+                    outputs.Add(error);
+                    return false;
+                }
+                outputs.Add($"loaded {GmSaveWire(mark)}");
+                return true;
+            }
+            case "del":
+            {
+                if (args.Count < 2)
+                {
+                    outputs.Add("usage: save del <label|id>");
+                    return false;
+                }
+                var mark = await FindGmSaveAsync(args[1], ct).ConfigureAwait(false);
+                if (mark is null)
+                {
+                    outputs.Add($"save '{args[1]}' not found");
+                    return false;
+                }
+                var removed = await _progressStore.DeleteMarkAsync(Account, mark.Id, ct).ConfigureAwait(false);
+                outputs.Add(removed ? $"deleted {GmSaveWire(mark)}" : "delete failed");
+                return removed;
+            }
+            default:
+                outputs.Add("usage: save list | save put <label> | save load <label|id> | save del <label|id>");
+                return false;
+        }
+    }
+
+    /// <summary>`#id` 按 id 找；否则按 label 找最新的一条（列表本身是最新在前）。</summary>
+    private async Task<SaveSnapshotRow?> FindGmSaveAsync(string key, CancellationToken ct)
+    {
+        var marks = await _progressStore!.ListMarksAsync(Account, ct).ConfigureAwait(false);
+        if (key.StartsWith('#'))
+        {
+            if (!long.TryParse(key.AsSpan(1), out var id)) return null;
+            foreach (var m in marks) if (m.Id == id) return m;
+            return null;
+        }
+        foreach (var m in marks) if (string.Equals(m.Label, key, StringComparison.Ordinal)) return m;
+        return null;
+    }
+
+    /// <summary>一条 mark 的线上格式：`#id|label|createdAt|level|quests|roles|readable`。</summary>
+    private static string GmSaveWire(SaveSnapshotRow mark) =>
+        $"#{mark.Id}|{mark.Label}|{mark.CreatedAt}|{mark.PlayerLevel}|{mark.QuestCount}|{mark.RoleCount}|{(mark.Readable ? 1 : 0)}";
 }

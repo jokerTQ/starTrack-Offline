@@ -1,0 +1,415 @@
+using System;
+using System.Collections.Generic;
+using Game.Common;
+using Game.Core.Common;
+using Game.Player.Gm;
+using TitanStack;
+using UnityEngine;
+
+namespace Game.Console.Save
+{
+	/// <summary>
+	/// GM 控制台的一页「存档 / 读档」：三个固定槽位，把当前账号在服务端的整份存档（save 库里的
+	/// aggregate）拍成 save_snapshot 里的 mark，之后可以一键读回那个时刻。
+	///
+	/// 官方 Prefab（ngui_ConsoleManager）里没有这一页，所以整页是运行时拼的：背景拷
+	/// 7 ServerConsole/Sprite_bg，按钮拷 1 TitanConsole/Console/enter_btn，标题/说明/状态文字也用
+	/// 同一个按钮克隆，把 UIButton、UISprite、BoxCollider 关掉，只留它下面那个 UILabel。
+	///
+	/// 服务端协议是 GM 通道的 `save list / save put &lt;槽位&gt; / save load &lt;槽位&gt;`（见
+	/// StarTrack.Server 的 GmChannel.cs 与 GameSession.Gm.cs），回复走 S2C_PlayerGm，客户端由
+	/// PlayerGm.OnRecvServerGmCmd 派发 GmEvent(type=2)，这一页监听它刷新文字。
+	/// 读档成功后服务端已经是回滚后的状态，客户端数据是旧的，所以这里等一小会儿再
+	/// CommonUtil.RestartGame() 回登录页重新进入。
+	/// </summary>
+	public class UISaveConsole : MonoBehaviour
+	{
+		public const int SlotCount = 3;
+
+		private const string GmCommand = "save";
+		private const string SlotPrefix = "槽位";
+		private const float RequestTimeout = 8f;
+		private const float RestartDelay = 1.5f;
+		private const float NoticeSeconds = 6f;
+
+		private UILabel _title;
+		private UILabel _hint;
+		private UILabel _status;
+		private readonly UILabel[] _slotInfo = new UILabel[SlotCount];
+
+		private readonly Dictionary<string, MarkRow> _marks = new Dictionary<string, MarkRow>();
+		private bool _subscribed;
+		private bool _listRequested;
+		private bool _busy;
+		private float _busyDeadline;
+		private bool _restartPending;
+		private float _restartAt;
+		private float _noticeUntil;
+
+		/// <summary>一条 mark 的客户端样子，字段顺序对应服务端 GmSaveWire 的 #id|label|... 行。</summary>
+		private sealed class MarkRow
+		{
+			public long Id;
+			public string Label = string.Empty;
+			public long CreatedAt;
+			public int Level;
+			public int Quests;
+			public bool Readable;
+		}
+
+		/// <summary>由 ConsoleManager 调用：建面板、拼控件，先关着，等用户点页签。</summary>
+		public static UISaveConsole Create(Transform parent, GameObject bgTemplate, GameObject buttonTemplate)
+		{
+			GameObject go = new GameObject("8 SaveConsole");
+			go.transform.SetParent(parent, worldPositionStays: false);
+			go.transform.localPosition = Vector3.zero;
+			go.transform.localRotation = Quaternion.identity;
+			go.transform.localScale = Vector3.one;
+			UISaveConsole ui = go.AddComponent<UISaveConsole>();
+			ui.Build(bgTemplate, buttonTemplate);
+			go.SetActive(false);
+			return ui;
+		}
+
+		private void Build(GameObject bgTemplate, GameObject buttonTemplate)
+		{
+			GameObject bg = Instantiate(bgTemplate) as GameObject;
+			bg.name = "Sprite_bg";
+			bg.transform.SetParent(transform, worldPositionStays: false);
+			bg.transform.localPosition = bgTemplate.transform.localPosition;
+			// 模板是从别的页签拷来的，深度值不一定还保序；本页显式分层：底图 0 < 按钮 5/6 < 文字 10。
+			UISprite bgSprite = bg.GetComponent<UISprite>();
+			if (bgSprite != null)
+			{
+				bgSprite.depth = 0;
+			}
+
+			_title = MakeText(buttonTemplate, "Title", new Vector3(0f, 262f, 0f), 720, 34, 24,
+				NGUIText.Alignment.Center, "存档 / 读档", Color.white);
+			_hint = MakeText(buttonTemplate, "Hint", new Vector3(0f, 228f, 0f), 720, 30, 15,
+				NGUIText.Alignment.Center,
+				"点「存档」把当前账号进度存进槽位（再存会覆盖）；点「读档」回到那个时刻，之后自动回登录页重新进入",
+				new Color(0.85f, 0.9f, 1f));
+
+			for (int i = 0; i < SlotCount; i++)
+			{
+				float y = 166f - i * 78f;
+				_slotInfo[i] = MakeText(buttonTemplate, "Slot" + (i + 1), new Vector3(-175f, y, 0f), 430, 44, 18,
+					NGUIText.Alignment.Left, string.Empty, Color.white);
+
+				int slot = i;
+				_slotInfo[i].text = SlotPrefix + (slot + 1) + "：…";
+
+				GameObject saveGo = MakeButton(buttonTemplate, "Save" + (i + 1), new Vector3(120f, y, 0f), "存档" + (i + 1));
+				UIButton saveBtn = saveGo.GetComponent<UIButton>();
+				if (saveBtn != null)
+				{
+					EventDelegate.Add(saveBtn.onClick, delegate
+					{
+						OnClickSave(slot);
+					});
+				}
+
+				GameObject loadGo = MakeButton(buttonTemplate, "Load" + (i + 1), new Vector3(235f, y, 0f), "读档" + (i + 1));
+				UIButton loadBtn = loadGo.GetComponent<UIButton>();
+				if (loadBtn != null)
+				{
+					EventDelegate.Add(loadBtn.onClick, delegate
+					{
+						OnClickLoad(slot);
+					});
+				}
+			}
+
+			_status = MakeText(buttonTemplate, "Status", new Vector3(0f, -110f, 0f), 720, 70, 16,
+				NGUIText.Alignment.Center, string.Empty, new Color(1f, 0.95f, 0.6f));
+		}
+
+		private GameObject MakeButton(GameObject buttonTemplate, string name, Vector3 pos, string text)
+		{
+			GameObject go = Instantiate(buttonTemplate) as GameObject;
+			go.name = name;
+			go.transform.SetParent(transform, worldPositionStays: false);
+			go.transform.localPosition = pos;
+			UISprite sprite = go.GetComponent<UISprite>();
+			if (sprite != null)
+			{
+				sprite.depth = 5;
+			}
+			UILabel label = go.GetComponentInChildren<UILabel>();
+			if (label != null)
+			{
+				label.depth = 6;
+				label.text = text;
+			}
+			return go;
+		}
+
+		private UILabel MakeText(GameObject buttonTemplate, string name, Vector3 pos, int width, int height,
+			int fontSize, NGUIText.Alignment alignment, string text, Color color)
+		{
+			GameObject go = Instantiate(buttonTemplate) as GameObject;
+			go.name = name;
+			go.transform.SetParent(transform, worldPositionStays: false);
+			go.transform.localPosition = pos;
+
+			// 只借它下面的 UILabel：按钮、贴图、点击碰撞都关掉，免得挡住别的控件或响应点击。
+			UIButton button = go.GetComponent<UIButton>();
+			if (button != null)
+			{
+				button.enabled = false;
+			}
+			UISprite sprite = go.GetComponent<UISprite>();
+			if (sprite != null)
+			{
+				sprite.enabled = false;
+			}
+			Collider collider = go.GetComponent<Collider>();
+			if (collider != null)
+			{
+				collider.enabled = false;
+			}
+
+			UILabel label = go.GetComponentInChildren<UILabel>();
+			label.alignment = alignment;
+			label.width = width;
+			label.height = height;
+			label.fontSize = fontSize;
+			label.color = color;
+			label.depth = 10;
+			label.text = text;
+			return label;
+		}
+
+		private void OnEnable()
+		{
+			// 每次亮出来都向服务端要一次最新的槽位列表。
+			_listRequested = false;
+			_busy = false;
+			_restartPending = false;
+		}
+
+		private void Update()
+		{
+			if (!_subscribed)
+			{
+				PlayerGm gm = SingletonBase<PlayerGm>.FInstanced;
+				if (gm != null && gm.Event != null)
+				{
+					gm.Event.AddNotExistListener(2, OnGmEvent);
+					_subscribed = true;
+				}
+			}
+
+			if (!_listRequested && _subscribed)
+			{
+				_listRequested = true;
+				Send("list");
+			}
+
+			if (_busy && Time.unscaledTime >= _busyDeadline)
+			{
+				_busy = false;
+				Notice("服务器没有回应，请再试一次");
+			}
+
+			if (_restartPending && Time.unscaledTime >= _restartAt)
+			{
+				_restartPending = false;
+				CommonUtil.RestartGame();
+			}
+
+			if (_noticeUntil > 0f && Time.unscaledTime >= _noticeUntil)
+			{
+				_noticeUntil = 0f;
+				if (_status != null)
+				{
+					_status.text = string.Empty;
+				}
+			}
+		}
+
+		private void Send(string sub, string arg = null)
+		{
+			List<string> args = new List<string>();
+			args.Add(sub);
+			if (arg != null)
+			{
+				args.Add(arg);
+			}
+			ServerRpc.PlayerGmServerCmd(GmCommand, args);
+		}
+
+		private void OnClickSave(int slot)
+		{
+			if (_busy)
+			{
+				Notice("上一个操作还在处理，请稍等");
+				return;
+			}
+			string label = SlotPrefix + (slot + 1);
+			_busy = true;
+			_busyDeadline = Time.unscaledTime + RequestTimeout;
+			Notice("正在把当前进度存到 " + label + " …");
+			Send("put", label);
+		}
+
+		private void OnClickLoad(int slot)
+		{
+			if (_busy)
+			{
+				Notice("上一个操作还在处理，请稍等");
+				return;
+			}
+			string label = SlotPrefix + (slot + 1);
+			MarkRow row;
+			if (!_marks.TryGetValue(label, out row) || row == null)
+			{
+				Notice(label + " 还没有存档，先点「存档" + (slot + 1) + "」");
+				return;
+			}
+			_busy = true;
+			_busyDeadline = Time.unscaledTime + RequestTimeout;
+			Notice("正在读档 " + label + " …");
+			Send("load", label);
+		}
+
+		private void OnGmEvent(GmEvent evt)
+		{
+			ServerGmCmdRecvEventArgs recv = evt != null ? evt.EventArgs as ServerGmCmdRecvEventArgs : null;
+			if (recv == null || recv.Cmd != GmCommand)
+			{
+				return;
+			}
+			List<string> outputs = recv.Outputs ?? new List<string>();
+			string sub = recv.Inputs != null && recv.Inputs.Count > 0 ? recv.Inputs[0] : string.Empty;
+			string arg = recv.Inputs != null && recv.Inputs.Count > 1 ? recv.Inputs[1] : string.Empty;
+
+			if (sub == "list")
+			{
+				_marks.Clear();
+				for (int i = 0; i < outputs.Count; i++)
+				{
+					MarkRow row = ParseMark(outputs[i]);
+					if (row != null)
+					{
+						_marks[row.Label] = row;
+					}
+				}
+				RefreshSlots();
+			}
+			else if (sub == "put")
+			{
+				_busy = false;
+				MarkRow row = outputs.Count > 0 ? ParseMark(outputs[0]) : null;
+				if (recv.Success && row != null)
+				{
+					_marks[row.Label] = row;
+					RefreshSlots();
+					Notice("已存档到 " + arg + "（" + FormatTime(row.CreatedAt) + "）");
+				}
+				else
+				{
+					Notice("存档失败：" + Join(outputs));
+				}
+			}
+			else if (sub == "load")
+			{
+				_busy = false;
+				if (recv.Success)
+				{
+					Notice("读档成功（" + arg + "），即将回到登录页…");
+					_restartPending = true;
+					_restartAt = Time.unscaledTime + RestartDelay;
+				}
+				else
+				{
+					Notice("读档失败：" + Join(outputs));
+				}
+			}
+			else if (sub == "del")
+			{
+				_busy = false;
+				if (!recv.Success)
+				{
+					Notice("删除失败：" + Join(outputs));
+				}
+				else if (recv.Inputs != null && recv.Inputs.Count > 1)
+				{
+					_marks.Remove(recv.Inputs[1]);
+					RefreshSlots();
+				}
+			}
+		}
+
+		private void RefreshSlots()
+		{
+			for (int i = 0; i < SlotCount; i++)
+			{
+				if (_slotInfo[i] == null)
+				{
+					continue;
+				}
+				string label = SlotPrefix + (i + 1);
+				MarkRow row;
+				if (_marks.TryGetValue(label, out row) && row != null && row.Readable)
+				{
+					_slotInfo[i].text = label + "：" + FormatTime(row.CreatedAt) + "   Lv." + row.Level +
+						"   任务" + row.Quests;
+				}
+				else
+				{
+					_slotInfo[i].text = label + "：空（点右侧「存档" + (i + 1) + "」保存当前进度）";
+				}
+			}
+		}
+
+		private void Notice(string message)
+		{
+			if (_status != null)
+			{
+				_status.text = message;
+			}
+			_noticeUntil = Time.unscaledTime + NoticeSeconds;
+		}
+
+		private static MarkRow ParseMark(string text)
+		{
+			if (string.IsNullOrEmpty(text) || text[0] != '#')
+			{
+				return null;
+			}
+			string[] parts = text.Substring(1).Split('|');
+			if (parts.Length < 7)
+			{
+				return null;
+			}
+			MarkRow row = new MarkRow();
+			if (!long.TryParse(parts[0], out row.Id))
+			{
+				return null;
+			}
+			row.Label = parts[1];
+			long.TryParse(parts[2], out row.CreatedAt);
+			int.TryParse(parts[3], out row.Level);
+			int.TryParse(parts[4], out row.Quests);
+			row.Readable = parts[6] == "1";
+			return row;
+		}
+
+		private static string Join(List<string> outputs)
+		{
+			return outputs != null && outputs.Count > 0 ? string.Join(" | ", outputs.ToArray()) : "无返回";
+		}
+
+		private static string FormatTime(long unixSeconds)
+		{
+			if (unixSeconds <= 0)
+			{
+				return "-";
+			}
+			DateTime epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+			return epoch.AddSeconds(unixSeconds).ToLocalTime().ToString("MM-dd HH:mm");
+		}
+	}
+}

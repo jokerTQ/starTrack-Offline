@@ -28,6 +28,35 @@ public static class GmChannel
             }
             return;
         }
+        // `save put/load/list/del` — the GM console's 「存档」tab. These read/write save_snapshot, so
+        // they are async and run straight from here: this batch already holds the account gate, and
+        // the store's gate-taking variants would deadlock against it.
+        if (text == "save" || text.StartsWith("save ", StringComparison.Ordinal))
+        {
+            var saveCmd = rpc.JsonArgs(0).FirstOrDefault() ?? "";
+            var saveArgs = rpc.JsonArgs(1).ToList();
+            try
+            {
+                foreach (var frame in await conn.Session.HandleGmSaveRequestAsync(saveCmd, saveArgs, ct))
+                {
+                    await conn.Send(MessageType.Rpc,
+                        new ClientMessage { RpcPack = { SyncChannels.Build(frame, id: 0) } }, ct);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogError(ex, "gm save command {Command} failed", text);
+                await conn.Send(MessageType.Rpc, new ClientMessage
+                {
+                    RpcPack =
+                    {
+                        SyncChannels.Build(new SyncChannels.Reply(RpcChannels.S2C_PlayerGm, 0u,
+                            StringBuckets: [[saveCmd], saveArgs.ToArray(), [ex.Message]]), id: 0),
+                    },
+                }, ct);
+            }
+            return;
+        }
         // `dgn enter/list/next/interact` are acknowledged so DungeonGlobalComponent runs the client-side
         // entry; the actual dungeon request still goes through C2S_PlayerDungeon and its gates.
         IReadOnlyList<SyncChannels.Reply> replies;

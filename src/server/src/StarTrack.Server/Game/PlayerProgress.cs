@@ -1588,6 +1588,62 @@ public sealed class PlayerProgressStore(ProgressRepository repository, ILogger<P
     }
 
     /// <summary>
+    /// GM 控制台「存档」页的写 mark（<c>save put</c>）：把当前账号的整份存档拍成一条
+    /// save_snapshot 记录。跟 <see cref="CaptureSnapshotAsync"/> 的区别只在 gate：GM 通道本身就在
+    /// 连接批处理的 account gate 里跑，这里再等一次会自己卡死自己，所以要求调用方已经拿着 gate。
+    /// 同名 label 的旧 mark 先删掉，这样一个槽位永远只对应一条记录。
+    /// </summary>
+    public async Task<SaveSnapshotRow> PutMarkUnderGateAsync(
+        string account, string label, CancellationToken ct)
+    {
+        var key = Key(account);
+        var entry = EntryFor(key);
+        GetOrCreate(key);
+        foreach (var old in await repository.ListSnapshotsAsync(key, ct).ConfigureAwait(false))
+        {
+            if (string.Equals(old.Label, label, StringComparison.Ordinal))
+                await repository.DeleteSnapshotAsync(old.Id, key, ct).ConfigureAwait(false);
+        }
+        var snapshot = PlayerProgressSnapshot.From(entry.Progress);
+        var row = await repository.CreateSnapshotAsync(key, label, snapshot, ct).ConfigureAwait(false);
+        logger.LogInformation("GM mark {Mark} ({Label}) saved for {Account}", row.Id, label, key);
+        return row;
+    }
+
+    /// <summary>
+    /// GM 控制台「读档」页的 rollback（<c>save load</c>）：语义与 <see cref="RestoreSnapshotAsync"/>
+    /// 完全一致（含指纹重置），同样要求调用方已持有 account gate。返回 null 表示成功，
+    /// 否则是一条可以直接显示在控制台里的原因。
+    /// </summary>
+    public async Task<string?> LoadMarkUnderGateAsync(string account, long markId, CancellationToken ct)
+    {
+        var key = Key(account);
+        var entry = EntryFor(key);
+        var detail = await repository.LoadSnapshotAsync(markId, key, ct).ConfigureAwait(false);
+        if (!detail.Found) return $"mark {markId} not found";
+        if (!detail.Readable || detail.Snapshot is null) return $"mark {markId} is in an unreadable format";
+        detail.Snapshot.ApplyTo(entry.Progress);
+        SeedDerived(entry.Progress);
+        var restored = PlayerProgressSnapshot.From(entry.Progress);
+        await repository.SaveAsync(key, restored, ct).ConfigureAwait(false);
+        entry.Loaded = true;
+        // Same reason as RestoreSnapshotAsync: without moving the fingerprint the next poll would
+        // treat the old in-memory state as newer than disk and write the rollback away.
+        entry.Written = restored.Fingerprint();
+        entry.Warned = false;
+        logger.LogInformation("GM console rolled {Account} back to mark {Mark}", key, markId);
+        return null;
+    }
+
+    /// <summary>GM 控制台「存档」页列槽位用；不碰内存里的 aggregate，不需要 gate。</summary>
+    public Task<IReadOnlyList<SaveSnapshotRow>> ListMarksAsync(string account, CancellationToken ct) =>
+        repository.ListSnapshotsAsync(Key(account), ct);
+
+    /// <summary>GM 控制台「存档」页删 mark 用。</summary>
+    public Task<bool> DeleteMarkAsync(string account, long markId, CancellationToken ct) =>
+        repository.DeleteSnapshotAsync(markId, Key(account), ct);
+
+    /// <summary>
     /// Writes only when the aggregate differs from what is on disk. The client polls read-only
     /// channels every few seconds -- tens of thousands of those per session -- and none of them
     /// may turn into a save.
