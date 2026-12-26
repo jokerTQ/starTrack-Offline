@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `StarTrack-Offline-1.2.8.apk` | 1454.9 MB | **唯一需要的文件**。官方重打包客户端 + 内嵌 .NET 离线服务运行时（同包 `:offline` 进程）+ 精简 patchroot（343 文件 / 356 MB）。 |
 
-sha256（2026-12-26，改包名 `com.bilibili.xzgj.offline` + 原生输入对话框/多账号 + 登录提示挂到登录结束）：`5E1344D2462DAC6D5AFFC7BBA6A57B96F0A40275A41CEB4B556AA142B9D3E4A6`
+sha256（2026-12-26，v0.0.1：移除 `RECEIVE_SMS` 权限，其余同改包名 `com.bilibili.xzgj.offline` + 原生输入对话框/多账号 + 登录提示挂到登录结束）：`70FFF7282ACA30E6D6F10271D5DDA60F127327F6FBD9C32CBC3656892E5B618D`
 
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
@@ -100,6 +100,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
   - 点账号框 → 系统原生对话框「输入」+ `EditText` 带出 `player`，键盘输入 `test_a` → 确定 → 账号框变 `test_a`；点密码框 → 「输入密码」+ 掩码 6 个字 → 改成 `abc123` → 点「登入」→ `EstablishSession … username: test_a` → 服务端日志 `account test_a claimed at first sign-in`、`login from user test_a` → `SwitchComplete: exploration` → 新号开场剧情（「七耀历204年某月…」）。
   - 密码改错（`wrong1`）点登入：约 5.5 秒后 `SessionException: (0x0025) 登录验证失败` → 「登入游戏中」提示立即被关掉、弹「无效的ID或者密码。」→ 点确定回登录页；改回 `abc123` 点登入 → `OnSessionLoggedInEvent` → `SwitchComplete: exploration`，登录恢复正常。
   - 服务端日志 `PlayerProgressStore`：`player`、`test_a` 两个账号各自 `claimed at first sign-in` / `saved progress`，互不干扰。
+- 2026-12-26 移除 `RECEIVE_SMS` 权限后重打（sha256 `70FFF728…5B618D`，1,525,591,926 字节）：`aapt2 dump permissions` 已无 `RECEIVE_SMS`（其余权限不变）；`aapt2 dump badging` 为 `package com.bilibili.xzgj.offline` / `versionCode 322` / `versionName 1.2.8` / `targetSdkVersion 28` / label `英雄传说：星之轨迹 离线版` / `native-code armeabi-v7a x86`；`apksigner verify --print-certs` 证书 SHA-256 `ba03319e…058373`；zip 4422 条目（含 343 个 `assets/patchroot/*`、`classes2.dex`、`Assembly-CSharp.dll`）。**未上模拟器/真机复测**（仅清单级验证）。
 
 ## 已修的关键 bug（合并版）
 
@@ -131,6 +132,10 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
      - `LoginUtil.cs`：`ShowAutoCloseMsg(1174, 10f → 120f)`——本地离线服首次登录建号+全量同步要 20~40 秒，10 秒提示先消失会让人以为卡死。
      - `SceneLogin.cs` `OnEstablishFinished`：`e != null` 时先 `CloseSysMsg()` 再走原错误分支（否则错误提示会排进 `SysMsgHandler` 的 `_msgQueue`，要等 120 秒提示超时才弹出来）。
    - 验证见上「已验证」2026-12-26 第二条。
+
+7. **Android 16 手机安装器装完打开纯黑屏（本次修，v0.0.1）**：
+   - 根因：官方客户端清单声明了 `android.permission.RECEIVE_SMS`。Android 16 对手机安装器安装的应用不授予该受限短信权限，Unity 4.7 启动时的权限 Fragment 永远等不到回调，引擎不 resume → 纯黑屏（adb 安装时权限是授予状态，所以不出现）。
+   - 修复：`scripts/patch_manifest_sdk.py`（与主仓库 `work/patch_manifest_sdk.py` 同步）在二进制清单补丁里删除 `<uses-permission android:name="android.permission.RECEIVE_SMS"/>` 的 START/END 元素；游戏本身不读短信，不需要该权限。
 
 ## 已知限制 / 待验证
 

@@ -6,7 +6,13 @@ targetSdkVersion 24..27; 28 (Android 9) clears it while staying on the legacy st
 2020 Unity client uses. Android 9 also blocks cleartext HTTP by default once targetSdk >= 28, so
 `<application android:usesCleartextTraffic="true">` is added in the same binary XML edit.
 
-Usage: python work/patch_manifest_sdk.py <apk> <out-manifest-path>
+The shipped manifest also asks for `android.permission.RECEIVE_SMS`. Android 16 leaves that
+restricted permission ungranted for apps installed through the phone's package installer, and
+Unity 4.7's startup permission fragment waits forever for its callback -- the game stays on a
+pure black screen with no scene initialisation. The client never reads SMS, so the
+`<uses-permission>` element is removed from the rebuilt manifest.
+
+Usage: python scripts/patch_manifest_sdk.py <apk> <out-manifest-path>
 The caller replaces AndroidManifest.xml in the APK (e.g. with 7z) before zipalign/signing.
 """
 from __future__ import annotations
@@ -25,6 +31,7 @@ CHUNK_XML = 0x0003
 CHUNK_STRING_POOL = 0x0001
 CHUNK_RESOURCE_MAP = 0x0180
 CHUNK_START_ELEMENT = 0x0102
+CHUNK_END_ELEMENT = 0x0103
 CHUNK_START_NAMESPACE = 0x0100
 
 
@@ -171,6 +178,30 @@ def patch_manifest(data: bytes) -> tuple[bytes, bool]:
         chunks[app_idx] = (t, bytes(buf))
         changed = True
 
+    # 3) drop <uses-permission android:name="android.permission.RECEIVE_SMS"/>; Android 16
+    #    silently denies SMS to phone-installer apps and Unity 4.7 stalls on that permission.
+    remove = set()
+    for idx, (t, chunk) in enumerate(chunks):
+        if t != CHUNK_START_ELEMENT:
+            continue
+        _, name_idx = struct.unpack_from("<II", chunk, 16)
+        if strings[name_idx] != "uses-permission":
+            continue
+        base, asize, acount = attrs_of(chunk)
+        for j in range(acount):
+            p = base + j * asize
+            _, aname, _, _, _, dtype, value = struct.unpack_from("<IIIHBBI", chunk, p)
+            res_id = res_ids[aname] if aname < len(res_ids) else 0
+            if ((res_id == 0x01010003 or (aname < len(strings) and strings[aname] == "name"))
+                    and dtype == 0x03 and value < len(strings)
+                    and strings[value] == "android.permission.RECEIVE_SMS"):
+                remove.add(idx)
+                if idx + 1 < len(chunks) and chunks[idx + 1][0] == CHUNK_END_ELEMENT:
+                    remove.add(idx + 1)
+                changed = True
+    if remove:
+        chunks = [item for idx, item in enumerate(chunks) if idx not in remove]
+
     body = b"".join(chunk for _, chunk in chunks)
     out = struct.pack("<HHI", CHUNK_XML, 8, 8 + len(body)) + body
     return out, changed
@@ -186,7 +217,7 @@ def main() -> int:
     with open(out_path, "wb") as f:
         f.write(patched)
     print(f"manifest: {len(manifest)} -> {len(patched)} bytes; changed={changed} "
-          f"(targetSdk={TARGET_SDK}, usesCleartextTraffic=true)")
+          f"(targetSdk={TARGET_SDK}, usesCleartextTraffic=true, no RECEIVE_SMS)")
     return 0
 
 
