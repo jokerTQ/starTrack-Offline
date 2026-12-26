@@ -264,12 +264,18 @@ namespace Game.Player.Battle
 
 		public bool IsEntrustAI => _aiMode == BattleAiMode.Simple || _aiMode == BattleAiMode.Complex;
 
-		// Offline build: the mode is stored under its own key, never the original "BattleAiMode".
-		// The pref is keyed by uid, and the offline server hands every account the same uid "1";
-		// PlayerPrefs also survive an overwrite install, so a 自动/半自动 saved under the old key
-		// by an earlier install or another account would make a new account's opening fight play
-		// itself. A fresh install has no OfflineBattleAiMode -> GetIntPrefData falls back to 0 (None).
-		public const string OfflineAiModePrefKey = "OfflineBattleAiMode";
+		// Offline build: the battle mode pref is scoped to the account, not just the uid. The
+		// offline server hands every account the same uid ("1", SyncChannels.GeneralUid) and
+		// PlayerPrefs survive an overwrite install, so a uid-only key would carry one account's
+		// 自动/半自动 into every other account on the device -- a brand-new account's opening fight
+		// would play itself, with the mode button not even unlocked at that point. The key also
+		// differs from the original "BattleAiMode" so an old install's saved mode is never read.
+		// No entry for this account -> GetIntPrefData falls back to 0 (BattleAiMode.None, manual).
+		private static string AiModePrefKey()
+		{
+			PlayerGeneral general = SingletonBase<PlayerGeneral>.Instance;
+			return general.Acc + "_OfflineBattleAiMode";
+		}
 
 		public BattleAiMode AiMode
 		{
@@ -283,7 +289,7 @@ namespace Game.Player.Battle
 				if (_aiMode != value)
 				{
 					_aiMode = value;
-					SetIntPrefData(uid, OfflineAiModePrefKey, (int)_aiMode);
+					SetIntPrefData(uid, AiModePrefKey(), (int)_aiMode);
 				}
 			}
 		}
@@ -1618,7 +1624,7 @@ namespace Game.Player.Battle
 			HasNext = battleInput.hasNext;
 			ShowRemainedBattle = row.ShowRemainedBattle;
 			_nonPlayerTeam = battleInput.NonPlayerTeam;
-			_aiMode = (BattleAiMode)GetIntPrefData(SingletonBase<PlayerGeneral>.Instance.Uid, OfflineAiModePrefKey, 0);
+			_aiMode = (BattleAiMode)GetIntPrefData(SingletonBase<PlayerGeneral>.Instance.Uid, AiModePrefKey(), 0);
 			_speedMod = (SpeedModType)GetIntPrefData(SingletonBase<PlayerGeneral>.Instance.Uid, "BattleSpeedMode", 0);
 			PreLoadMobIDs = new List<int>(battleInput.totalMobIds);
 			if (battleInput.enemyRoles != null)

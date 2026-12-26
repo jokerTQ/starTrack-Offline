@@ -12,7 +12,7 @@
 
 sha256（2026-12-26，v0.0.1：移除 `RECEIVE_SMS` 权限，其余同改包名 `com.bilibili.xzgj.offline` + 原生输入对话框/多账号 + 登录提示挂到登录结束）：`70FFF7282ACA30E6D6F10271D5DDA60F127327F6FBD9C32CBC3656892E5B618D`
 
-sha256（2026-12-26，自动战斗偏好换离线专属 key `OfflineBattleAiMode`，新装/覆盖装默认手动；客户端重打、宿主未变）：`30FF7D2D7C17D4D5637FB9FCD7D255E32F6BAF7A35C2E3C713DA9F38B4FDF666`
+sha256（2026-12-26，自动战斗偏好改为按账号隔离的离线专属 key `{uid}_{acc}_OfflineBattleAiMode`，每个新账号默认手动、互不沿用；客户端重打、宿主未变）：`FDDB1C30BEC1FE4EB33C536E9FD4DA10B286C36B33E56A7807080F4AFF0028A5`
 
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
@@ -152,7 +152,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
 9. **新装 / 换号后开场战斗自动开打（本次修，源码级）**：
    - 现象：用户反馈刚装的离线版里「新账号的开场战斗全自动了」，怀疑是之前版本开过自动战斗、覆盖安装带过来的。
    - 根因：自动 / 半自动 / 手动是客户端 `PlayerBattle.AiMode` 存在 Unity PlayerPrefs 的 `{uid}_BattleAiMode` 里；离线服务端所有账号下发的 `uid` 都是 `"1"`（`SyncChannels.GeneralUid`），且覆盖安装（同包名同签名）不清 `shared_prefs` —— 之前安装/别的账号开过自动战斗，同一台设备上的新账号也会沿用；开场战斗的怪组 129 `close_ai_mode=false` 允许托管，于是进战斗就自动打。与第 8 条登录提速无关（那次没动客户端和战斗代码）。
-   - 修复（`src/client/Assembly-CSharp/Game.Player.Battle/PlayerBattle.cs`）：离线版把战斗模式偏好换用专属 key `OfflineBattleAiMode`（`OfflineAiModePrefKey`，读写共用），不再读旧的 `BattleAiMode` 键；新安装 / 覆盖安装都没有这个键 → `GetIntPrefData(..., 0)` → `BattleAiMode.None`（手动），战斗中手动切自动/半自动仍按新键记住。
+   - 修复（`src/client/Assembly-CSharp/Game.Player.Battle/PlayerBattle.cs`）：战斗模式偏好换成**按账号隔离**的离线专属 key `{uid}_{acc}_OfflineBattleAiMode`（`AiModePrefKey()` 取 `SingletonBase<PlayerGeneral>.Instance.Acc`，即登录同步里服务端下发的账号名；读写共用），不再读旧的 `BattleAiMode` 键。每个账号各记各的：新账号没有该键 → `GetIntPrefData(..., 0)` → `BattleAiMode.None`（手动），所以无论新装、覆盖安装还是同机换新号（此时还没解锁模式按钮）都不会一进开场战斗就自动打；在一个号里手动切过自动/半自动只影响那个号。
    - 验证：`scripts/build_client_apk.ps1` + `scripts/build_merged_apk.ps1` 重打通过（`apksigner verify`；`Assembly-CSharp.dll` 已含新 key 字符串）；**未上模拟器/真机复测**。
 
 ## 已知限制 / 待验证
