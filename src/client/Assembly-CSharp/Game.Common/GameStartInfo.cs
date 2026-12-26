@@ -60,7 +60,13 @@ namespace Game.Common
 
 		public static string LoginToken => _options.LoginToken;
 
-		public static bool LoginAutoEnabled => false;
+		// 离线单机版：登录页不再手打账号密码（Unity 旧式 TouchScreenKeyboard 输入弹窗在 Android 16 上
+		// 不自动弹输入法），改为预填固定本地账号 + 自动点 START 登录。离线服务端首次登录自动建号。
+		public const string OFFLINE_DEFAULT_ACCOUNT = "player";
+
+		public const string OFFLINE_DEFAULT_PASSWORD = "player";
+
+		public static bool LoginAutoEnabled => true;
 
 		public static bool LoginSelectionEnabled => true;
 
@@ -82,7 +88,7 @@ namespace Game.Common
 
 		public static void ParseServerParameter()
 		{
-			TryStartLocalServer();
+			RequestStartLocalServer();
 			string path = Application.persistentDataPath + "/UrlParameter";
 			if (!File.Exists(path))
 			{
@@ -112,11 +118,20 @@ namespace Game.Common
 			}
 		}
 
+		public const int OFFLINE_SERVER_PORT = 8090;
+
+		// 本地离线服务端口是否已就绪（NetworkInitiator 协程里轮询用）。
+		public static bool LocalServerReady { get; private set; }
+
+		private static float _nextLocalServerRetryAt;
+
 		/// <summary>
-		/// 离线单机版：用 Android 显式 Intent 拉起离线服务端 App 的前台 Service（com.startrack.offline.server）。
-		/// 没装服务端或系统拒绝时静默忽略——只是连不上 127.0.0.1 时照旧走原有报错流程。
+		/// 离线单机版：用 Android 显式 Intent 拉起同包内离线服务端的前台 Service（:offline 进程）。
+		/// 只负责「发起启动」，不等端口——绝不能阻塞 Unity 主线程（以前在这里 Sleep 轮询最多 90 秒，
+		/// 手机锁屏 / 权限弹窗盖住应用时 Android 12+ 拒绝后台 startForegroundService，异常被吞后
+		/// 主线程死等，Unity 约 30 秒后在 libunity.so 空指针崩掉，就是真机「点开黑屏」）。
 		/// </summary>
-		private static void TryStartLocalServer()
+		private static void RequestStartLocalServer()
 		{
 			try
 			{
@@ -158,21 +173,35 @@ namespace Game.Common
 				{
 					context.Call<AndroidJavaObject>("startService", new object[1] { intent });
 				}
-				// 冷启动时服务端 .NET 运行时初始化 + 首次从 APK 释放 patchroot 要 10~15 秒：
-				// 等本地 HTTP 端口（127.0.0.1:8090）就绪再继续，否则客户端首个「获取服务器列表」
-				// 请求会落空（弹窗「获取服务器列表失败」）。最多等 90 秒；服务已常驻时第 1 次就返回。
-				for (int i = 0; i < 900; i++)
-				{
-					if (IsLocalPortOpen(8090))
-					{
-						return;
-					}
-					System.Threading.Thread.Sleep(100);
-				}
 			}
 			catch (System.Exception)
 			{
 			}
+		}
+
+		/// <summary>
+		/// 离线单机版：非阻塞地询问本地服务是否就绪；没就绪时每 2 秒重发一次启动请求
+		/// （回到前台后系统才允许启动前台 Service，所以锁屏/弹窗期间被拒的那次靠这里补上）。
+		/// 调用方在协程里 yield 等待，别在 Unity 主线程上死循环。
+		/// </summary>
+		public static bool PollLocalServer()
+		{
+			if (LocalServerReady)
+			{
+				return true;
+			}
+			if (IsLocalPortOpen(OFFLINE_SERVER_PORT))
+			{
+				LocalServerReady = true;
+				return true;
+			}
+			float now = Time.realtimeSinceStartup;
+			if (now >= _nextLocalServerRetryAt)
+			{
+				_nextLocalServerRetryAt = now + 2f;
+				RequestStartLocalServer();
+			}
+			return false;
 		}
 
 		private static bool IsLocalPortOpen(int port)

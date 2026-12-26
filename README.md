@@ -8,9 +8,9 @@
 | --- | --- | --- |
 | `StarTrack-Offline-1.2.8.apk` | 1454.9 MB | **唯一需要的文件**。官方重打包客户端 + 内嵌 .NET 离线服务运行时（同包 `:offline` 进程）+ 精简 patchroot（343 文件 / 356 MB）。 |
 
-sha256（2026-12-25，含 90s 等待与登录奖励显示表修复）：`5AD1D374A4D13981843B1E9B4CC1D824D86FEA190E7B3ADF6775EF2FEE32D9FD`
+sha256（2026-12-26，含自动登录 player/player、非阻塞拉起本地服务、返回键修复）：`4D4DDA175571E11DEF9739513ABD8E2F827856702FB33C2276E08ED187610613`
 
-**手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录即玩。
+**手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 自动用本地账号 `player` / `player` 登录即玩（不用手打账号密码；离线服务端首次登录自动建号）。
 
 > 首次点图标如果弹「获取服务器列表失败」，是首启释放 patchroot + .NET 运行时初始化还没完成：点「确定」重试即可（新版已把等待从 10s 加到 90s，新装应不再出现，但该修复还没在全新安装上复测）。
 
@@ -33,10 +33,11 @@ com.bilibili.xzgj（唯一 APK，合并后）
 
 运行时流程：
 1. 点桌面图标 → 客户端 `MainActivity` → `GameStartInfo.ParseServerParameter()`：
-   - `TryStartLocalServer()` 以 `getPackageName()` + `com.startrack.offline.server.OfflineService` 显式 Intent `startForegroundService`；
-   - 轮询 `127.0.0.1:8090` 直到端口通（最多 900×100ms = 90s；服务已常驻时第 1 次就返回）；
+   - `RequestStartLocalServer()` 以 `getPackageName()` + `com.startrack.offline.server.OfflineService` 显式 Intent `startForegroundService`，**只发起不等待**（不阻塞 Unity 主线程）；
+   - `NetworkInitiator.OnExecute` 协程里逐帧 `GameStartInfo.PollLocalServer()`：探测 `127.0.0.1:8090`，没通就每 2 秒重发一次启动请求（锁屏/弹窗盖住应用时系统会拒绝启动前台 Service，回到前台那次重试就补上），最多等 90 秒；
    - 写默认参数 `--web http://127.0.0.1:8090 --server StarTrack`。
-2. `:offline` 进程启动 `OfflineServerRuntime`：
+2. 登录页：`PanelLogin.InitStatus()` 在没有记住的账号 / 预置账号时预填 `player` / `player` 并勾「记住账号」，`GameStartInfo.LoginAutoEnabled = true` 让 `SceneLogin.PreLoginProcess()` 自动点 START 登录（不依赖 Unity 旧式输入弹窗）。
+3. `:offline` 进程启动 `OfflineServerRuntime`：
    - 资源树：`{externalFilesDir}/patchroot/assets` 已存在（有 `holder/holderVersion.txt`）→ 直接用；否则从 APK `assets/patchroot/**` 首启释放（解到 `patchroot.tmp` 再改名，带 `.complete` 标记；343 文件约 4 秒）；
    - `LocalHttpServer` 监听 `127.0.0.1:8090`（WebApi + `/patch/*` + `/pandora/*`），Gate 监听 `127.0.0.1:9400`；
    - SQLite 存档 `{FilesDir}/startrack.db`，日志 `{FilesDir}/logs/server.log`。
@@ -53,7 +54,7 @@ com.bilibili.xzgj（唯一 APK，合并后）
 - `src/server/` — 主仓库 `starTrack` 的 `server/src` 快照（见 `src/server/SNAPSHOT.txt`）及离线期对服务端代码/数据的小改。
 - `src/offline/StarTrack.OfflineCore/` — `net8.0` 类库，编译服务端快照（排除 Kestrel 宿主）。
 - `src/offline/StarTrack.OfflineHost/` — `net8.0-android` 宿主（OfflineService / OfflineServerRuntime / LocalHttpServer…）。合并后它不再单独安装，只提供上面的运行时部件与 manifest 模板。
-- `src/client/Assembly-CSharp/` — 反编译客户端源码；只改 `Game.Common/GameStartInfo.cs`：同包拉起 `:offline` 服务、默认本地地址、等待 90s。
+- `src/client/Assembly-CSharp/` — 反编译客户端源码；改动见「已修的关键 bug」各条的「修复（`src/client/Assembly-CSharp`）」：`GameStartInfo.cs`、`NetworkInitiator.cs`、`PanelLogin.cs`、`SceneLogin.cs`、`LoginUtil.cs`、`GetVersionRequest.cs`、`PanelDelegation.cs`、`PanelAvg.cs`、`CGamePanelManager.cs`。
 - `scripts/`：
   - `build_client_apk.ps1` — 重编译客户端 DLL 并重打包 → `work/client/client.apk`（1060.7 MB）
   - `build_server_apk.ps1` — dotnet publish 宿主（net8.0-android Release，单文件）→ `...\publish\com.startrack.offline.server-Signed.apk`（合并模板）
@@ -104,6 +105,10 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
      - `Game.Gui.Panel/PanelAvg.cs`：`OnPanelDisable` 开头若 `BR.GCorePanelMgr.GetPanel("panel_delegation") as PanelDelegation` 非空则调 `DropReturnEvent()`。
      - `CGamePanelManager.cs` `fixReturnBtnDepth`：`HasPanel("panel_district_map")` 为真时返回键 depth `+100`。只摘事件的话返回键 depth 会回落到地图 depth+1、落到引导遮罩下面，第一次点击被遮罩吞掉；AVG 激活期间 `doSwitchReturnBtn → IsAvgPanelShowing()` 会隐藏返回键，不会压住 AVG 的「略过」。
    - 实机验证（模拟器，`test_61` 存档置于「102 第 7 步 / 协会报道前」，并删掉 9003、9018 让服务端在报道时像新号一样重新开出 9018 引导）：报道 AVG 10004 播完后停在地区地图 + 9018 引导在场（`work/v9.png`）→ 点**一次**「返回」直接回城（`work/v10.png`）；之后正常「探索 → 地区地图（无 AVG）→ 返回」也是一次回城，无回归。
+5. **真机（vivo V2217A，Android 16）「打不开黑屏」+「登录框输入不了账号密码」（源码级修复，本次修）**：
+   - 黑屏根因：手机锁屏 / 权限弹窗盖住应用时启动，`startForegroundService()` 被 Android 12+ 的后台启动限制拒绝抛异常，旧代码 catch 吞掉后还在 **Unity 主线程上 `Thread.Sleep` 轮询 90 秒**等 8090 端口 → 主线程卡死，UnityMain 约 30 秒后在 `libunity.so+0x3eb000` 空指针崩掉（dropbox `data_app_native_crash` 多次留痕）。修复：`GameStartInfo.RequestStartLocalServer()` 只发启动 Intent 不等待；`NetworkInitiator.OnExecute` 协程里 `yield` 逐帧 `PollLocalServer()`（每 2 秒重发一次，最长 90 秒）——锁屏/弹窗期间被拒的那次，等回到前台重试就补上。
+   - 输入框根因：客户端是 Unity 4.7，登录页账号/密码走旧式 `TouchScreenKeyboard`（屏幕底部一条无边框白条 + 「确定」，在 Android 16 上不自动弹输入法，几乎没法打字）。修复（不打字）：`GameStartInfo.LoginAutoEnabled => true`；`PanelLogin.InitStatus()` 没记住账号/没预置账号时预填 `player` / `player` 并勾「记住账号」；走 `SceneLogin.PreLoginProcess()` 现成的自动点 START 路径登录。连带修 `LoginAutoEnabled` 短路后 `SingletonBase<PlayerAcc>.FInstanced` 为 null 的 `NullReferenceException`（`SceneLogin.PreLoginProcess` 先经 `Instance` 取一次；`LoginUtil.EstablishSession`、`GetVersionRequest` 的 `FInstanced` 改 `Instance`）。
+   - 真机验证（`adb install -r` 覆盖安装，保留数据）：解锁状态下启动 → `SwitchComplete: login` → 日志 `Auto Click` → `Game session establishing (host:127.0.0.1, port:9400, username: player)` → 服务端自动建号 `player` 并同步 → 进入开场剧情（`work/phone19.jpg`）。
 
 ## 已知限制 / 待验证
 

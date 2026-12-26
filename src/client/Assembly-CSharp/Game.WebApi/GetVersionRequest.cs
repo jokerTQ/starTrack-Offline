@@ -35,7 +35,7 @@ namespace Game.WebApi
 			ConfigWebApis config = SingletonBase<ConfigManager>.Instance.GetConfig<ConfigWebApis>();
 			string[] apiUri = config.GetApiUri(ConfigWebApis.WebModule.Game);
 			string apiChecksumKey = config.GetApiChecksumKey(ConfigWebApis.WebModule.Game, ConfigWebApis.WebApiID.GameGetVersionReq);
-			jObject["relogin"] = (SingletonBase<PlayerAcc>.FInstanced.Relogin ? 1 : 0);
+			jObject["relogin"] = (SingletonBase<PlayerAcc>.Instance.Relogin ? 1 : 0);
 			Send(WebApiMethod.GET, apiUri, 101, apiChecksumKey, jObject);
 		}
 

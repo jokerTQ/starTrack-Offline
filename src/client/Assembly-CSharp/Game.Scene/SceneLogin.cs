@@ -180,7 +180,11 @@ namespace Game.Scene
 			else if (!CommonUtil.MarsSDKEnabled())
 			{
 			}
-			if (GameStartInfo.LoginAutoEnabled || SingletonBase<PlayerAcc>.Instance.SwitchUser || SingletonBase<PlayerAcc>.Instance.Relogin)
+			// 注意顺序：必须先经 Instance 取一次 PlayerAcc（顺便把单例建出来）再进条件——
+			// 原来 LoginAutoEnabled 短路在前，后面的 SingletonBase<PlayerAcc>.FInstanced 就是 null，
+			// UserNamePassword 登录时 EstablishSession 里 FInstanced.Relogin 直接 NullReference。
+			bool switchUser = SingletonBase<PlayerAcc>.Instance.SwitchUser;
+			if (GameStartInfo.LoginAutoEnabled || switchUser || SingletonBase<PlayerAcc>.Instance.Relogin)
 			{
 				Debug.Log("Auto Click");
 				PanelLogin.ButtonClickStart.DoLeftClick();

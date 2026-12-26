@@ -429,7 +429,7 @@ namespace Game.Common
 
 		private static IEnumerator<float> EstablishSession(ServerAddress address, string username, string password, Action<SessionException> cb = null)
 		{
-			if (_loginTimes < 1 && !SingletonBase<PlayerAcc>.FInstanced.Relogin)
+			if (_loginTimes < 1 && !SingletonBase<PlayerAcc>.Instance.Relogin)
 			{
 				GetVersionRequest versionReq2 = BR.GAsyncOpMgr.CreateManagedAsyncOp<GetVersionRequest>(0f, new object[0]);
 				if (versionReq2.Error == null)
@@ -474,7 +474,7 @@ namespace Game.Common
 					yield break;
 				}
 			}
-			if (!SingletonBase<PlayerAcc>.FInstanced.Relogin)
+			if (!SingletonBase<PlayerAcc>.Instance.Relogin)
 			{
 				BR.GSceneMgr.ShowAutoCloseMsg(1174, 10f, null);
 			}

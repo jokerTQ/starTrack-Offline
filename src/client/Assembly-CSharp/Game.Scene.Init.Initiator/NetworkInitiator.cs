@@ -135,6 +135,18 @@ namespace Game.Scene.Init.Initiator
 			_mstrRunState = "Pure check internet once complete";
 			_mstrRunState = "GameStartInfo ParseAndroidServerParameter";
 			GameStartInfo.ParseServerParameter();
+			// 离线单机版：本地离线服务（:offline 进程）冷启动要释放 patchroot + 初始化 .NET 运行时，
+			// 首次约 10~15 秒；锁屏 / 权限弹窗盖住应用时系统会拒绝启动前台 Service，得等回到前台再重试。
+			// 这里在协程里逐帧 yield 着等（最长 90 秒），绝不能在主线程上 Sleep——那样 Unity 30 秒就崩。
+			if (Application.platform == RuntimePlatform.Android)
+			{
+				_mstrRunState = "GameStartInfo WaitLocalServer";
+				float localServerWaitStart = Time.realtimeSinceStartup;
+				while (!GameStartInfo.PollLocalServer() && Time.realtimeSinceStartup - localServerWaitStart < 90f)
+				{
+					yield return Timing.WaitForOneFrame;
+				}
+			}
 			_mstrRunState = "GameStartInfo ParseAndroidServerParameter complete";
 			if (!string.IsNullOrEmpty(GameStartInfo.WebServer))
 			{

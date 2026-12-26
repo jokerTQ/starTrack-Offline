@@ -414,6 +414,15 @@ namespace Game.Gui.Panel
 				_password.value = config.EditorLoginPassword;
 				_server.text = ((!string.IsNullOrEmpty(GameStartInfo.LoginServer)) ? GameStartInfo.LoginServer : config.GameServerDefault);
 			}
+			// 离线单机版：记住的账号和预置账号都没有时，预填固定的本地账号 player / player
+			// （离线服务端首次登录自动建号），配合 GameStartInfo.LoginAutoEnabled 自动点 START 登录，
+			// 不用玩家在 Unity 旧式输入弹窗里手打账号密码。
+			if (string.IsNullOrEmpty(_account.value) && !CommonUtil.BiliSDKEnabled() && !CommonUtil.MarsSDKEnabled())
+			{
+				_account.value = GameStartInfo.OFFLINE_DEFAULT_ACCOUNT;
+				_password.value = GameStartInfo.OFFLINE_DEFAULT_PASSWORD;
+				_recordStatus.value = true;
+			}
 			BRLabel component = _server.GetComponent<BRLabel>();
 			if (component != null)
 			{
