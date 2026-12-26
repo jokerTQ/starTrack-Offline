@@ -31,8 +31,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import axml  # noqa: E402
 
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
+RES_LABEL = 0x01010001
 RES_PROCESS = 0x01010011
 RES_EXTRACT_NATIVE_LIBS = 0x010104ea
+# 桌标/应用列表显示名（与联机版区分）。原 manifest 的 android:label 指向资源 @0x7f060092（英雄传说：星之轨迹），
+# 这里在 AXML 里把它改成字面量字符串，不动 resources.arsc 里的原资源（游戏内仍按原名显示）。
+OFFLINE_LABEL = "英雄传说：星之轨迹 离线版"
 FGS_SPECIAL_USE = 0x40000000
 SERVICE_NAME = "com.startrack.offline.server.OfflineService"
 PROVIDER_AUTHORITY_SUFFIX = ".mono.MonoRuntimeProvider.__mono_init__"
@@ -185,6 +189,16 @@ def patch_manifest(client_bytes, host_bytes):
         app_node.attrs.append(axml.Attr(ns_idx, ax.str_index("extractNativeLibs", res_id=RES_EXTRACT_NATIVE_LIBS),
                                         axml.NO_INDEX, axml.TYPE_INT_BOOLEAN, true_s))
     app_node.attrs = sort_attrs(app_node.attrs)
+
+    # offline branding: every android:label (application / activity / activity-alias) -> literal string
+    label_s = ax.str_index(OFFLINE_LABEL)
+    for nd in ax.nodes:
+        if nd.kind == "start" and ax.s(nd.name) in ("application", "activity", "activity-alias"):
+            for a in nd.attrs:
+                if ax.res_id_of_attr(a.name) == RES_LABEL:
+                    a.raw = label_s
+                    a.data_type = axml.TYPE_STRING
+                    a.data = label_s
 
     # sanity: every start element's attributes must be sorted ascending by resource id
     for nd in ax.nodes:

@@ -1,6 +1,8 @@
 # StarTrack-Offline
 
-《英雄传说：星之轨迹》国服 1.2.8 的 **单 APK 离线单机版**：一个包名 `/ 一个图标 / 一个名字（官方 `com.bilibili.xzgj`、英雄传说：星之轨迹），装完点桌面图标就直接进游戏——没有第二个包、没有二次安装、没有状态页。
+《英雄传说：星之轨迹》国服 1.2.8 的 **单 APK 离线单机版**：一个包名 `/ 一个图标 / 一个名字（官方 `com.bilibili.xzgj`、`英雄传说：星之轨迹 离线版`），装完点桌面图标就直接进游戏——没有第二个包、没有二次安装、没有状态页。
+
+> **与联机版的区分**：应用名（桌标/应用列表）加后缀「离线版」（`merge_into_client_apk.py` 的 `OFFLINE_LABEL` 在 AXML 里把 `android:label` 改成字面量，不改 `resources.arsc` 原资源）；签名换成离线版专用 `src/client/keys/startrack-offline.keystore`（alias/storepass/keypass=`startrack-offline`，证书 SHA-256 `BA:03:31:9E:…:85:83:73`），不再和联机版/主仓库的 `startrack.keystore`（`EE:8C:3F:79:…:6A:0E:93`）共用。同包名不同签名互相装不上（`INSTALL_FAILED_UPDATE_INCOMPATIBLE`），不会覆盖；从旧签名包换装需先卸载旧包（清数据，`player` 账号由离线服自动重建）。
 
 ## 交付物（`dist/`，构建产物不入 git）
 
@@ -8,9 +10,9 @@
 | --- | --- | --- |
 | `StarTrack-Offline-1.2.8.apk` | 1454.9 MB | **唯一需要的文件**。官方重打包客户端 + 内嵌 .NET 离线服务运行时（同包 `:offline` 进程）+ 精简 patchroot（343 文件 / 356 MB）。 |
 
-sha256（2026-12-26，含自动登录 player/player、非阻塞拉起本地服务、返回键修复）：`4D4DDA175571E11DEF9739513ABD8E2F827856702FB33C2276E08ED187610613`
+sha256（2026-12-26，含自动登录 player/player、非阻塞拉起本地服务、返回键修复、应用名加「离线版」后缀 + 离线版专用新签名）：`DD23E81F45731860DAC6B9F509F507C376D2BAC984743D1530ABDA6D130239E1`
 
-**手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 自动用本地账号 `player` / `player` 登录即玩（不用手打账号密码；离线服务端首次登录自动建号）。
+**手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 自动用本地账号 `player` / `player` 登录即玩（不用手打账号密码；离线服务端首次登录自动建号）。
 
 > 首次点图标如果弹「获取服务器列表失败」，是首启释放 patchroot + .NET 运行时初始化还没完成：点「确定」重试即可（新版已把等待从 10s 加到 90s，新装应不再出现，但该修复还没在全新安装上复测）。
 
@@ -19,7 +21,7 @@ sha256（2026-12-26，含自动登录 player/player、非阻塞拉起本地服�
 ```
 com.bilibili.xzgj（唯一 APK，合并后）
 ├─ 官方客户端资产（Unity 4.7 / Mono，classes.dex 保留；重编译的 Assembly-CSharp.dll）
-│   包名/图标/名字/版本全部沿用官方：versionCode 322 / versionName 1.2.8 / 英雄传说：星之轨迹
+│   包名/图标/版本沿用官方：versionCode 322 / versionName 1.2.8；应用名「英雄传说：星之轨迹 离线版」；离线版专用签名 startrack-offline.keystore
 ├─ lib/<abi>/*.so + assemblies/*          ← .NET 8 for Android 运行时（只保留客户端已有的 ABI：armeabi-v7a、x86）
 ├─ classes2.dex                           ← .NET 宿主（StarTrack.OfflineHost）的 dex
 ├─ assets/patchroot/**                    ← 精简 patchroot（343 文件 / 356 MB，stored 不压缩）
@@ -82,7 +84,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
 
 ## 已验证（2026-12-25，Android 9 x86_64 模拟器 `startrack64`）
 
-- `aapt2 dump badging`：`package com.bilibili.xzgj versionCode 322 versionName 1.2.8`、label 英雄传说：星之轨迹、native-code `armeabi-v7a x86`。
+- `aapt2 dump badging`：`package com.bilibili.xzgj versionCode 322 versionName 1.2.8`、label `英雄传说：星之轨迹 离线版`、native-code `armeabi-v7a x86`；`apksigner verify --print-certs` 证书 SHA-256 = 离线版新 keystore `ba03319e…058373`（与联机版不同）。
 - 合并版安装后点图标：自动拉起 `:offline` 服务，日志 `patchroot released: 343 files in 3.6s` → `gate listening on 127.0.0.1:9400` → `http listening on 127.0.0.1:8090` → `offline server ready`；`ps` 看到 `com.bilibili.xzgj` 与 `com.bilibili.xzgj:offline` 两个进程。
 - 走过一遍官服客户端固有流程（5 个权限 → 开头动画 → 110 MB 更新 → 同意书 → 公告 → 登录 `test_61` → 开场剧情 → 主界面 → 探索 → 主线对话）。
 - 修复后登录奖励：回城自动弹「累计登入奖励」（group 2）→ 关闭 → 第 2 页「游击士的考核计划」（group 8，7 天）自动签到并寄奖励邮件（DB `save_login_bonus` 出现 `test_61|8|1|2026-12-25`，服务端日志 `PlayerLoginBonus cmd=17`）→ 关闭 → 明日礼包 → 新手活动海报；之后从探索返回城镇不再弹任何面板（`PlayerLoginBonus` 只有同步 `cmd=1`）。

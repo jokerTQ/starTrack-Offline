@@ -4,7 +4,8 @@
 #   work\client\client.apk                重打包的客户端（默认连 127.0.0.1:8090 并在启动时拉起同包 :offline 服务）
 #   src\offline\...\publish\...-Signed.apk  .NET 宿主 APK（只取 lib/ assemblies/ classes.dex + AndroidManifest.xml 模板）
 #   work\patchroot-lite\assets            精简 patchroot（343 文件 / 356 MB）
-# 输出：dist\StarTrack-Offline-1.2.8.apk（包名仍是官方 com.bilibili.xzgj；不产出第二个 APK/第二个图标）
+# 输出：dist\StarTrack-Offline-1.2.8.apk（包名仍是官方 com.bilibili.xzgj，应用名「英雄传说：星之轨迹 离线版」；
+#       用离线版专用 keystore startrack-offline.keystore 签名，与联机版 startrack.keystore 不同签名、互不覆盖）
 #
 # 用法： pwsh -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1
 param(
@@ -25,7 +26,7 @@ if (-not $ClientApk)    { $ClientApk = Join-Path $repo "work\client\client.apk" 
 if (-not $HostApk)      { $HostApk = Join-Path $repo "src\offline\StarTrack.OfflineHost\bin\Release\net8.0-android\publish\com.startrack.offline.server-Signed.apk" }
 if (-not $PatchRootDir) { $PatchRootDir = Join-Path $repo "work\patchroot-lite\assets" }
 if (-not $OutApk)       { $OutApk = Join-Path $repo "dist\StarTrack-Offline-$Version.apk" }
-if (-not $Keystore)     { $Keystore = Join-Path $repo "src\client\keys\startrack.keystore" }
+if (-not $Keystore)     { $Keystore = Join-Path $repo "src\client\keys\startrack-offline.keystore" }
 
 $buildTools = Join-Path $AndroidSdk "build-tools\34.0.0"
 $zipalign = Join-Path $buildTools "zipalign.exe"
@@ -51,7 +52,7 @@ if ($LASTEXITCODE -ne 0) { throw "zipalign failed: $LASTEXITCODE" }
 
 Write-Host "[3/4] apksigner"
 if (Test-Path $OutApk) { Remove-Item $OutApk -Force }
-& $apksigner sign --ks $Keystore --ks-pass pass:startrack --key-pass pass:startrack --ks-key-alias startrack --out $OutApk $aligned
+& $apksigner sign --ks $Keystore --ks-pass pass:startrack-offline --key-pass pass:startrack-offline --ks-key-alias startrack-offline --out $OutApk $aligned
 if ($LASTEXITCODE -ne 0) { throw "apksigner failed: $LASTEXITCODE" }
 Remove-Item $unsigned, $aligned -Force -ErrorAction SilentlyContinue
 

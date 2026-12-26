@@ -5,7 +5,7 @@
 #   2. dotnet build 本仓库 src/client/Assembly-CSharp（已改：默认连 127.0.0.1:8090 + 启动时拉起离线服务端 Service）
 #   3. 7z 把新 Assembly-CSharp.dll 塞回官方 APK
 #   4. patch_manifest_sdk.py 升 targetSdk 28 + usesCleartextTraffic=true，7z 塞回 AndroidManifest.xml
-#   5. zipalign + apksigner（沿用 starTrack 的自签 keystore，storepass/keypass=startrack，alias=startrack）
+#   5. zipalign + apksigner（离线版专用 keystore startrack-offline.keystore，storepass/keypass=startrack-offline，alias=startrack-offline；与联机版 startrack.keystore 不同签名）
 # 产物：work/client/client.apk（随后由 build_server_apk.ps1 作为 assets/client.apk 内嵌进服务端 APK）
 #
 # 用法： powershell -ExecutionPolicy Bypass -File scripts\build_client_apk.ps1
@@ -25,7 +25,7 @@ $refsDir = Join-Path $repo "extract\official"
 $clientProj = Join-Path $repo "src\client\Assembly-CSharp\Assembly-CSharp.csproj"
 $workDir = Join-Path $repo "work\client"
 $stageDir = Join-Path $workDir "stage"
-$keystore = Join-Path $repo "src\client\keys\startrack.keystore"
+$keystore = Join-Path $repo "src\client\keys\startrack-offline.keystore"
 $manifestPatch = Join-Path $repo "scripts\patch_manifest_sdk.py"
 
 $buildTools = Join-Path $AndroidSdk "build-tools\34.0.0"
@@ -96,9 +96,9 @@ Invoke-Native -Exe $zipalign -Arguments @("-p", "-f", "4", $baseApk, $alignedApk
 Write-Host "[5/5] apksigner 签名"
 if (Test-Path $clientApk) { Remove-Item $clientApk -Force }
 if ($apksigner -like "*.bat") {
-    Invoke-Native -Exe $apksigner -Arguments @("sign", "--ks", $keystore, "--ks-pass", "pass:startrack", "--key-pass", "pass:startrack", "--ks-key-alias", "startrack", "--out", $clientApk, $alignedApk) -What "apksigner"
+    Invoke-Native -Exe $apksigner -Arguments @("sign", "--ks", $keystore, "--ks-pass", "pass:startrack-offline", "--key-pass", "pass:startrack-offline", "--ks-key-alias", "startrack-offline", "--out", $clientApk, $alignedApk) -What "apksigner"
 } else {
-    Invoke-Native -Exe (Join-Path $JavaHome "bin\java.exe") -Arguments @("-jar", $apksigner, "sign", "--ks", $keystore, "--ks-pass", "pass:startrack", "--key-pass", "pass:startrack", "--ks-key-alias", "startrack", "--out", $clientApk, $alignedApk) -What "apksigner"
+    Invoke-Native -Exe (Join-Path $JavaHome "bin\java.exe") -Arguments @("-jar", $apksigner, "sign", "--ks", $keystore, "--ks-pass", "pass:startrack-offline", "--key-pass", "pass:startrack-offline", "--ks-key-alias", "startrack-offline", "--out", $clientApk, $alignedApk) -What "apksigner"
 }
 
 # 清理中间大文件（base/aligned 各 1GB，只留最终 client.apk）
