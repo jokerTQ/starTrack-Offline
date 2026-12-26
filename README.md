@@ -12,6 +12,8 @@
 
 sha256（2026-12-26，v0.0.1：移除 `RECEIVE_SMS` 权限，其余同改包名 `com.bilibili.xzgj.offline` + 原生输入对话框/多账号 + 登录提示挂到登录结束）：`70FFF7282ACA30E6D6F10271D5DDA60F127327F6FBD9C32CBC3656892E5B618D`
 
+sha256（2026-12-26，自动战斗偏好换离线专属 key `OfflineBattleAiMode`，新装/覆盖装默认手动；客户端重打、宿主未变）：`30FF7D2D7C17D4D5637FB9FCD7D255E32F6BAF7A35C2E3C713DA9F38B4FDF666`
+
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
 - **换账号 / 建新号**：点一下账号框或密码框，会弹 Android 系统原生输入对话框（系统 AlertDialog + 输入框），打完点「确定」写回；改个新账号名 + 密码点「登入」，离线服务端首次登录自动建号（日志 `account <名字> claimed at first sign-in`），每个号独立存档；密码输错弹「无效的ID或者密码。」留在登录页。
@@ -146,6 +148,12 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
      - 新增 `src/offline/StarTrack.OfflineCore/Compat/OfflineWarmup.cs`：`OfflineServerRuntime.StartAsync` 在 `offline server ready` 后立即后台跑一遍登录路径（只存在于 `_players` 的 `__offline_warmup__` 内存账号：`GetOrCreate`→`AttachProgress`→`SettleExpiredBattleOnLogin`→`EnsureDailyQuestsOnLogin`→`OpenStoryFrontier`，不写凭证、不落库），然后把 `StarTrack.Server.Game` 里其余静态表强制跑一遍静态构造（跳过和登录/同步无关的 `AvgGraph`、`BattleTiming`）。
      - `src/server/src/StarTrack.Server/Gate/ClientConnection.cs`：新增 `internal static Func<CancellationToken, Task>? LoginPrewarm`，`HandleLogin` 开头 await（只有离线宿主通过 `OfflineWarmup.Start` 装上；桌面服务端为 null 不生效）——玩家点得早时登录直接等预热收尾，不会和预热重复加载。
    - 实测效果见上「已验证」最后一条：49.5 s → 18.3 s（服务端 33.0 s → 5.0 s，同步 11.4 s → 4.9 s，剩下 7.5 s 是客户端 Unity 切场景，模拟器上占大头）。
+
+9. **新装 / 换号后开场战斗自动开打（本次修，源码级）**：
+   - 现象：用户反馈刚装的离线版里「新账号的开场战斗全自动了」，怀疑是之前版本开过自动战斗、覆盖安装带过来的。
+   - 根因：自动 / 半自动 / 手动是客户端 `PlayerBattle.AiMode` 存在 Unity PlayerPrefs 的 `{uid}_BattleAiMode` 里；离线服务端所有账号下发的 `uid` 都是 `"1"`（`SyncChannels.GeneralUid`），且覆盖安装（同包名同签名）不清 `shared_prefs` —— 之前安装/别的账号开过自动战斗，同一台设备上的新账号也会沿用；开场战斗的怪组 129 `close_ai_mode=false` 允许托管，于是进战斗就自动打。与第 8 条登录提速无关（那次没动客户端和战斗代码）。
+   - 修复（`src/client/Assembly-CSharp/Game.Player.Battle/PlayerBattle.cs`）：离线版把战斗模式偏好换用专属 key `OfflineBattleAiMode`（`OfflineAiModePrefKey`，读写共用），不再读旧的 `BattleAiMode` 键；新安装 / 覆盖安装都没有这个键 → `GetIntPrefData(..., 0)` → `BattleAiMode.None`（手动），战斗中手动切自动/半自动仍按新键记住。
+   - 验证：`scripts/build_client_apk.ps1` + `scripts/build_merged_apk.ps1` 重打通过（`apksigner verify`；`Assembly-CSharp.dll` 已含新 key 字符串）；**未上模拟器/真机复测**。
 
 ## 已知限制 / 待验证
 
