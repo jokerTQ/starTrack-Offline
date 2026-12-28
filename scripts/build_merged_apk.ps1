@@ -18,11 +18,17 @@ param(
     [string]$OutApk = "",
     [string]$Version = "1.2.8",
     [string]$Keystore = "",
-    [string]$PackageName = "com.bilibili.xzgj.offline"
+    [string]$PackageName = "com.bilibili.xzgj.offline",
+    [int]$VersionCode = 0
 )
 
 $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+# 第二层增量更新要求 versionCode 每次发版递增（基线官方 322）；版本号记在 scripts\offline-version.txt
+if ($VersionCode -le 0) {
+    $vf = Join-Path $repo "scripts\offline-version.txt"
+    if (Test-Path $vf) { $VersionCode = [int](Get-Content $vf -Raw).Trim() }
+}
 if (-not $ClientApk)    { $ClientApk = Join-Path $repo "work\client\client.apk" }
 if (-not $HostApk)      { $HostApk = Join-Path $repo "src\offline\StarTrack.OfflineHost\bin\Release\net8.0-android\publish\com.startrack.offline.server-Signed.apk" }
 if (-not $PatchRootDir) { $PatchRootDir = Join-Path $repo "work\patchroot-lite\assets" }
@@ -42,8 +48,10 @@ foreach ($p in @($ClientApk, $HostApk)) { if (-not (Test-Path $p)) { throw "miss
 if (-not (Test-Path $PatchRootDir)) { throw "missing patchroot: $PatchRootDir" }
 New-Item -ItemType Directory -Force -Path $mergeDir, (Split-Path $OutApk) | Out-Null
 
-Write-Host "[1/4] merge client + host runtime + patchroot"
-& $Python (Join-Path $repo "scripts\merge_into_client_apk.py") --client-apk $ClientApk --host-apk $HostApk --patchroot $PatchRootDir --out $unsigned --package $PackageName
+Write-Host "[1/4] merge client + host runtime + patchroot (versionCode=$VersionCode)"
+$mergeArgs = @((Join-Path $repo "scripts\merge_into_client_apk.py"), "--client-apk", $ClientApk, "--host-apk", $HostApk, "--patchroot", $PatchRootDir, "--out", $unsigned, "--package", $PackageName)
+if ($VersionCode -gt 0) { $mergeArgs += @("--version-code", "$VersionCode") }
+& $Python @mergeArgs
 if ($LASTEXITCODE -ne 0) { throw "merge_into_client_apk.py failed: $LASTEXITCODE" }
 
 Write-Host "[2/4] zipalign"

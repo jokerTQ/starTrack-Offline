@@ -36,6 +36,7 @@ RES_NAME = 0x01010003
 RES_PROCESS = 0x01010011
 RES_AUTHORITIES = 0x01010018
 RES_EXTRACT_NATIVE_LIBS = 0x010104ea
+RES_VERSION_CODE = 0x0101021b
 # 组件类名（相对名按“原包名”展开成绝对类名；改包名后 Java 类仍在原命名空间里）
 COMPONENT_TAGS = ("application", "activity", "activity-alias", "service", "receiver", "provider")
 # 默认改成的离线版包名：联机版仍占 com.bilibili.xzgj，离线版用 .offline 后缀可与之同时安装
@@ -45,6 +46,9 @@ OFFLINE_PACKAGE = "com.bilibili.xzgj.offline"
 OFFLINE_LABEL = "英雄传说：星之轨迹 离线版"
 FGS_SPECIAL_USE = 0x40000000
 SERVICE_NAME = "com.startrack.offline.server.OfflineService"
+# 第二层 APK 增量更新的安装确认页：点「新版本已就绪」通知后由它把 PackageInstaller session 提交给系统；
+# 必须和 MonoRuntimeProvider 同在 :offline 进程，否则主进程（Unity）里没有 Mono 运行时。
+UPDATE_ACTIVITY_NAME = "com.startrack.offline.server.UpdateInstallActivity"
 PROVIDER_AUTHORITY_SUFFIX = ".mono.MonoRuntimeProvider.__mono_init__"
 
 EXTRA_PERMISSIONS = [
@@ -52,6 +56,8 @@ EXTRA_PERMISSIONS = [
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
     "android.permission.POST_NOTIFICATIONS",
+    # Android 8+ 自更新安装 APK 需要；安装时系统仍会弹一次确认（非系统签名应用无法静默安装）
+    "android.permission.REQUEST_INSTALL_PACKAGES",
 ]
 
 
@@ -65,7 +71,7 @@ def attr_template(host_ax, elem_name, attr_name):
     return None
 
 
-def patch_manifest(client_bytes, host_bytes, new_package=None):
+def patch_manifest(client_bytes, host_bytes, new_package=None, version_code=None):
     ax = axml.parse(client_bytes)
     host_ax = axml.parse(host_bytes)
 
@@ -155,6 +161,19 @@ def patch_manifest(client_bytes, host_bytes, new_package=None):
     new_nodes.append(end_el("meta-data"))
     new_nodes.append(end_el("service"))
 
+    # ---- <activity UpdateInstallActivity> (second-layer APK self-update installer) ----
+    proc_s = ax.str_index(":offline")
+    act_attrs = [
+        make_attr(attr_by_example("activity", "name"), host_ax, value=UPDATE_ACTIVITY_NAME),
+        make_attr(attr_by_example("activity", "exported"), host_ax, int_value=0),
+    ]
+    act_theme = attr_template(host_ax, "activity", "theme")
+    if act_theme is not None:
+        act_attrs.append(make_attr(act_theme, host_ax, int_value=act_theme.data))
+    act_attrs.append(axml.Attr(ns_idx, ax.str_index("process", res_id=RES_PROCESS), proc_s, axml.TYPE_STRING, proc_s))
+    new_nodes.append(start_el("activity", sort_attrs(act_attrs)))
+    new_nodes.append(end_el("activity"))
+
     # ---- <provider mono.MonoRuntimeProvider> ----
     pkg_name = None
     for nd in ax.nodes:
@@ -205,6 +224,24 @@ def patch_manifest(client_bytes, host_bytes, new_package=None):
                         set_str_attr(a, new_package + v[len(old_pkg):])
         print("package renamed: %s -> %s" % (old_pkg, new_package))
         pkg_name = new_package
+
+    # 第二层 APK 增量更新依赖 versionCode 递增（PackageInstaller 只接受更高版本覆盖同签名包）；
+    # 官方客户端的 versionCode=322 保留为基线，离线版每次发新 APK 由 build_merged_apk.ps1
+    # 从 scripts/offline-version.txt 取新值写进 manifest。
+    if version_code:
+        manifest_node = next(n for n in ax.nodes if n.kind == "start" and ax.s(n.name) == "manifest")
+        replaced = False
+        for a in manifest_node.attrs:
+            if ax.res_id_of_attr(a.name) == RES_VERSION_CODE:
+                a.raw = axml.NO_INDEX
+                a.data_type = axml.TYPE_INT_DEC
+                a.data = version_code & 0xFFFFFFFF
+                replaced = True
+        if not replaced:
+            vc_idx = ax.str_index("versionCode", res_id=RES_VERSION_CODE)
+            manifest_node.attrs.append(axml.Attr(ns_idx, vc_idx, axml.NO_INDEX, axml.TYPE_INT_DEC,
+                                                 version_code & 0xFFFFFFFF))
+        manifest_node.attrs = sort_attrs(manifest_node.attrs)
 
     prov_attrs = [
         make_attr(attr_by_example("provider", "name"), host_ax, value="mono.MonoRuntimeProvider"),
@@ -269,7 +306,7 @@ def abis_of(zf):
     return abis
 
 
-def build(client_apk, host_apk, patchroot, out_path, new_package=None):
+def build(client_apk, host_apk, patchroot, out_path, new_package=None, version_code=None):
     cz = zipfile.ZipFile(client_apk)
     hz = zipfile.ZipFile(host_apk)
     client_abis = sorted(abis_of(cz))
@@ -318,7 +355,7 @@ def build(client_apk, host_apk, patchroot, out_path, new_package=None):
             proot_count += 1
             proot_bytes += os.path.getsize(p)
 
-    new_manifest = patch_manifest(cz.read("AndroidManifest.xml"), hz.read("AndroidManifest.xml"), new_package)
+    new_manifest = patch_manifest(cz.read("AndroidManifest.xml"), hz.read("AndroidManifest.xml"), new_package, version_code)
     print("new manifest bytes:", len(new_manifest))
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -385,6 +422,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(root, "work", "merged", "merged-unsigned.apk"))
     ap.add_argument("--package", default=OFFLINE_PACKAGE,
                     help="离线版包名（默认 %s；设为空串则保留客户端原包名 com.bilibili.xzgj）" % OFFLINE_PACKAGE)
+    ap.add_argument("--version-code", type=int, default=None,
+                    help="覆盖 APK 的 android:versionCode（第二层增量更新要求每次发版递增；默认不改）")
     args = ap.parse_args()
     for p in (args.client_apk, args.host_apk):
         if not os.path.isfile(p):
@@ -393,7 +432,7 @@ def main():
     if not os.path.isdir(args.patchroot):
         print("missing patchroot:", args.patchroot)
         return 1
-    build(args.client_apk, args.host_apk, args.patchroot, args.out, args.package or None)
+    build(args.client_apk, args.host_apk, args.patchroot, args.out, args.package or None, args.version_code)
     return 0
 
 

@@ -18,6 +18,8 @@ public sealed class OfflineService : Service
 {
     public const string ChannelId = "startrack_offline";
     public const int NotificationId = 1001;
+    public const string ApkUpdateChannelId = "startrack_apk_update";
+    public const int ApkUpdateNotificationId = 1002;
 
     public static OfflineService? Instance { get; private set; }
 
@@ -36,8 +38,10 @@ public sealed class OfflineService : Service
         base.OnCreate();
         Instance = this;
         CreateChannel();
+        CreateApkUpdateChannel();
         var notification = BuildNotification("星之轨迹", "正在启动本地服务…");
         StartForeground(NotificationId, notification);
+        CancelApkUpdateNotification();
 
         try
         {
@@ -73,6 +77,7 @@ public sealed class OfflineService : Service
                     _notice = text;
                     UpdateNotification("星之轨迹", text);
                 };
+                runtime.OnApkUpdateReady = ShowApkUpdateReady;
                 Runtime = runtime;
                 await runtime.StartAsync().ConfigureAwait(false);
                 State = "运行中";
@@ -114,6 +119,59 @@ public sealed class OfflineService : Service
         };
         channel.SetShowBadge(false);
         manager.CreateNotificationChannel(channel);
+    }
+
+    private void CreateApkUpdateChannel()
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(26)) return;
+        var manager = (NotificationManager)GetSystemService(NotificationService)!;
+        var channel = new NotificationChannel(ApkUpdateChannelId, "版本更新", NotificationImportance.High)
+        {
+            Description = "第二层 APK 增量更新：新版本合成完成后提示点击安装",
+        };
+        channel.SetShowBadge(true);
+        manager.CreateNotificationChannel(channel);
+    }
+
+    /// <summary>Called by OfflineServerRuntime after a patched APK has been written into a PackageInstaller session.</summary>
+    public void ShowApkUpdateReady(ApkUpdateReady info)
+    {
+        try
+        {
+            var intent = new Intent(this, typeof(UpdateInstallActivity));
+            intent.PutExtra(UpdateInstallActivity.ExtraSessionId, info.SessionId);
+            var flags = PendingIntentFlags.UpdateCurrent;
+            if (OperatingSystem.IsAndroidVersionAtLeast(23)) flags |= PendingIntentFlags.Immutable;
+            var contentIntent = PendingIntent.GetActivity(this, 3001, intent, flags);
+
+            var builder = OperatingSystem.IsAndroidVersionAtLeast(26)
+                ? new Notification.Builder(this, ApkUpdateChannelId)
+                : new Notification.Builder(this);
+            builder.SetContentTitle("星之轨迹 新版本已就绪")
+                .SetContentText($"增量 {info.PatchBytes / 1048576.0:F1} MB，点击安装（覆盖安装，存档保留）")
+                .SetSmallIcon(Android.Resource.Drawable.StatSysDownload)
+                .SetContentIntent(contentIntent)
+                .SetAutoCancel(false)
+                .SetOnlyAlertOnce(true);
+            if (!OperatingSystem.IsAndroidVersionAtLeast(26))
+                builder.SetPriority((int)NotificationPriority.High);
+            var manager = (NotificationManager)GetSystemService(NotificationService)!;
+            manager.Notify(ApkUpdateNotificationId, builder.Build());
+        }
+        catch (Exception ex)
+        {
+            Log.Warn("StartTrackOffline", "show apk update notification: " + ex.Message);
+        }
+    }
+
+    public void CancelApkUpdateNotification()
+    {
+        try
+        {
+            var manager = (NotificationManager)GetSystemService(NotificationService)!;
+            manager.Cancel(ApkUpdateNotificationId);
+        }
+        catch { /* best effort */ }
     }
 
     private Notification BuildNotification(string title, string text)

@@ -44,6 +44,9 @@ public sealed class OfflineServerRuntime : IDisposable
     /// <summary>Optional UI hook (the foreground service's notification) for background update text.</summary>
     public Action<string>? Notify { get; set; }
 
+    /// <summary>Called when a layer-2 APK update has been prepared and is waiting for the user to install.</summary>
+    public Action<ApkUpdateReady>? OnApkUpdateReady { get; set; }
+
     public OfflineServerRuntime(Context context) => _context = context;
 
     public async Task StartAsync()
@@ -139,6 +142,54 @@ public sealed class OfflineServerRuntime : IDisposable
         // startup, never touches the network on the game's critical path). On success the new tree
         // is committed in place; the client picks up the new holder/bundles on its next launch.
         StartPatchUpdateChecker(dataDir, logger);
+        // Layer-2 APK incremental update: check the update branch manifest, download the STP1 delta
+        // for this versionCode, stream the reconstructed APK into a PackageInstaller session and
+        // post a tap-to-install notification. Independent of the resource patch check above.
+        StartApkUpdateChecker(logger);
+    }
+
+    private void StartApkUpdateChecker(ILogger logger)
+    {
+        var token = _cts.Token;
+        var filesDir = _context.FilesDir!.AbsolutePath;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var pm = _context.PackageManager!;
+                var pi = pm.GetPackageInfo(_context.PackageName!, 0);
+                int versionCode;
+                if (OperatingSystem.IsAndroidVersionAtLeast(28))
+                    versionCode = (int)pi.LongVersionCode;
+                else
+                    versionCode = pi.VersionCode;
+                var versionName = pi.VersionName ?? "";
+                logger.LogInformation("apk update check: installed vc={VersionCode} ({VersionName})",
+                    versionCode, versionName);
+
+                var manager = new ApkUpdateManager(_context, filesDir, _externalDir,
+                    msg => logger.LogInformation("apk-update: {Message}", msg));
+                var outcome = await manager.RunAsync(versionCode, versionName,
+                    msg => Notify?.Invoke(msg), token).ConfigureAwait(false);
+                if (outcome.Ready && outcome.ReadyInfo != null)
+                {
+                    logger.LogInformation("apk update ready: {Message}", outcome.Message);
+                    OnApkUpdateReady?.Invoke(outcome.ReadyInfo);
+                }
+                else if (outcome.Message.Length > 0)
+                {
+                    logger.LogInformation("apk update: {Message}", outcome.Message);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // process is going away mid-check/download
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning("apk update check failed: {Message}", ex.Message);
+            }
+        });
     }
 
     private void StartPatchUpdateChecker(string dataDir, ILogger logger)
