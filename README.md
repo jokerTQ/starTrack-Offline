@@ -8,7 +8,7 @@
 
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
-| `StarTrack-Offline-1.2.8.apk` | 1457.9 MB | **唯一需要的文件**。官方重打包客户端 + 内嵌 .NET 离线服务运行时（同包 `:offline` 进程）+ 精简 patchroot（344 文件 / 357 MB）+ `assets/data` overlay。 |
+| `StarTrack-Offline-1.2.8.apk` | 1473.7 MB | **唯一需要的文件**。官方重打包客户端 + 内嵌 .NET 离线服务运行时（同包 `:offline` 进程）+ 精简 patchroot（355 文件 / 373.3 MB）+ `assets/data` overlay。 |
 
 sha256（2026-12-26，v0.0.1：移除 `RECEIVE_SMS` 权限，其余同改包名 `com.bilibili.xzgj.offline` + 原生输入对话框/多账号 + 登录提示挂到登录结束）：`70FFF7282ACA30E6D6F10271D5DDA60F127327F6FBD9C32CBC3656892E5B618D`
 
@@ -19,6 +19,8 @@ sha256（2026-12-26，**v0.0.2**：同步联机版完美招募修复——未购
 sha256（2026-12-27，**v0.0.3 ⚠️ 已作废，勿用**：误用 `build_server_apk.ps1` 打成了隐藏宿主壳 `com.startrack.offline.server`（debug keystore 签名）+ 内嵌 `com.bilibili.xzgj` 客户端，包名/签名都变，不能覆盖旧版、存档沙盒隔离；请用下方 v0.0.4）：`0F829EED88055C5C503B812DD411F5B0D3371D24615492EB9EB95C3D779D3D53`（1,530,264,295 字节 / 1459.4 MB）
 
 sha256（2026-12-27，**v0.0.4**：回到单 App `com.bilibili.xzgj.offline` + 离线专用 keystore（与 v0.0.1/v0.0.2 同包同签名，可覆盖安装、旧存档续用）。功能同 v0.0.3：`assets/data` overlay（`battle-rosters.json`、`social.json`，`merge_into_client_apk.py` 现会合并进单包，`OfflineServerRuntime.ReleaseDataOverlays` 首启释放并跳过客户端自带的 `assets/data/battle_asset/` 目录）；支线 160 剧情战板修复；主线 103 点行不预播 AVG（design `design_bin_1_1700000191` + holderVersion 1586316135 + `PatchTreeIsCurrent` 过期重释放）；GM 通道 `save list|put|load|del`（控制台第 8 页签内容区仍空白，待修））：`0313C0E795DAF6ABFE72721A0DD359C446862291AE4B0B7933C03961D921BDE4`（1,528,672,365 字节 / 1457.9 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / 证书 SHA-256 `ba03319e…858373`；zip 4425 条目含 344 个 `assets/patchroot/*` 与 `assets/data/{battle-rosters,social}.json`）
+
+sha256（2026-12-28，**v0.0.5**：同步联机版活动卡池改动——1.2.3 官方 APK 原生 `ui_gacha_banner` 封面（`design_bin_1_1700000195` / `nguiatlases_gacha_3_1700000195`，`gacha_2` 保持 194）、holder 更新、`holderVersion=1586316136` 触发已装设备重新释放 patchroot；同时同步离线服务端 `gacha.json` / `gacha-schedule.json` / `role-shop.json`（剔除 8 名原皮假五星、修复重复玲池与排期，离线池表与联机版 `720505c` 一致）；精简 patchroot 355 文件 / 373.3 MB）：`A9008FDD18475E722041E5624092CDB9D8C0898B75425C1BFD772581BB64C709`（1,545,303,314 字节 / 1473.7 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / versionCode 322 versionName 1.2.8；zip 4436 条目含 355 个 `assets/patchroot/*`；内嵌 `StarTrack.OfflineCore.dll` 的 gacha/schedule/role-shop SHA-256 与主仓库一致）
 
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
@@ -42,7 +44,7 @@ com.bilibili.xzgj.offline（唯一 APK，合并后）
 │   包名 com.bilibili.xzgj.offline（可改）；versionCode 322 / versionName 1.2.8；应用名「英雄传说：星之轨迹 离线版」；离线版专用签名 startrack-offline.keystore
 ├─ lib/<abi>/*.so + assemblies/*          ← .NET 8 for Android 运行时（只保留客户端已有的 ABI：armeabi-v7a、x86）
 ├─ classes2.dex                           ← .NET 宿主（StarTrack.OfflineHost）的 dex
-├─ assets/patchroot/**                    ← 精简 patchroot（344 文件 / 357 MB，stored 不压缩）
+├─ assets/patchroot/**                    ← 精简 patchroot（355 文件 / 373.3 MB，stored 不压缩）
 ├─ assets/data/{battle-rosters,social}.json ← 服务端只读 overlay，首启释放到 FilesDir/data
 └─ AndroidManifest.xml（与宿主合并）
      • <service android:name="com.startrack.offline.server.OfflineService"
