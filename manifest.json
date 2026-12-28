@@ -1,0 +1,1797 @@
+{
+  "schema": 1,
+  "revision": 0,
+  "clientVersion": "1.2.8",
+  "holderVersion": 1586316136,
+  "generatedAt": "2026-12-28T14:04:30Z",
+  "downloadBase": "https://github.com/jokerTQ/starTrack-Offline/releases/download/",
+  "files": [
+    {
+      "path": "art/char/artchar_bm001_b03_1700000430.unity3d",
+      "size": 965753,
+      "sha256": "44f54884535862ad994794ded93446b7f7e2e53d329f44ef0a8c3a278c06ad67"
+    },
+    {
+      "path": "art/char/artchar_bm009_1700000200.unity3d",
+      "size": 1204976,
+      "sha256": "fde72f402d8e22999f147d20b7a14ac7a724ec017f2018b0e90035f45a59bffb"
+    },
+    {
+      "path": "art/char/artchar_ocb01_1570092403.unity3d",
+      "size": 1626531,
+      "sha256": "664b0c43d51b4ff3ead275f3338fed1fd829bdb508d214d5beac7a12bd5fd300"
+    },
+    {
+      "path": "art/char/artchar_ocb01_1700000277.unity3d",
+      "size": 1617558,
+      "sha256": "0b06b41cd56952d27ad3694f87b4308caf8eb23851f1faccc5ead6e6749e3a57"
+    },
+    {
+      "path": "art/char/artchar_sc099_1577252181.unity3d",
+      "size": 1203491,
+      "sha256": "af5abd1596de5ed1a218c295383af8e7c4504e66488144a9d033d9560ea0c83c"
+    },
+    {
+      "path": "art/char/artchar_sc099_1700000278.unity3d",
+      "size": 1196335,
+      "sha256": "8d7aaaa0ff0d7d3880cb5063d21756990e0aeef57187d138f29bd14427505817"
+    },
+    {
+      "path": "art/char/artchar_sc102_1560940114.unity3d",
+      "size": 970692,
+      "sha256": "9f668631472577a5994c3b620589ec7c5a43d3db8e8a1b0df6d9359ad3ebafbb"
+    },
+    {
+      "path": "art/char/artchar_sc102_1700000279.unity3d",
+      "size": 963718,
+      "sha256": "494d5eff61e000c5d7bd4845db33bf9f53ce2e9be69c0ebde4fbd367b35ffc2b"
+    },
+    {
+      "path": "art/char/artchar_sc103_1577252192.unity3d",
+      "size": 1801044,
+      "sha256": "46045e61978efeb63a35cba3e34577a6683d7e07181ecd03256ed8c2cf12e6f6"
+    },
+    {
+      "path": "art/char/artchar_sc103_1700000280.unity3d",
+      "size": 1793267,
+      "sha256": "4c89ef87bbf1e8e8f3dba1c6423656784026b72f3ee19c84b7e6282ac8f24ef0"
+    },
+    {
+      "path": "art/char/artchar_sc106_1577252196.unity3d",
+      "size": 1877673,
+      "sha256": "ce3ae7ebfbd23ec2857122e8d6edda9b9260091ff6e520b75ea58f43fc6d3e04"
+    },
+    {
+      "path": "art/char/artchar_sc106_1700000281.unity3d",
+      "size": 1868615,
+      "sha256": "a1ae005fba93e216bcebfba0c2fe40b61c910a9dbd2b142e04ebc945f58fba4c"
+    },
+    {
+      "path": "art/char/artchar_sc107_1577252200.unity3d",
+      "size": 1109429,
+      "sha256": "87a17289518214fc3b900cfb0886993d208d01e227adc25314277f0ada1f2114"
+    },
+    {
+      "path": "art/char/artchar_sc107_1700000282.unity3d",
+      "size": 1100716,
+      "sha256": "faf87ef6e1062974465cc67f9d249dc9751544a91fc6f755688d066a46619288"
+    },
+    {
+      "path": "art/char/artchar_sca27_1577252232.unity3d",
+      "size": 1158784,
+      "sha256": "d9ec5a2a34b1f1f27923dd29633ff411802ca202c9452e696873f06c748f8649"
+    },
+    {
+      "path": "art/char/artchar_sca27_1700000283.unity3d",
+      "size": 1150478,
+      "sha256": "62bb84d57669080f3b0b74af8b9d2f2f70a8d9068f6ff2bdeb13aaae6664913c"
+    },
+    {
+      "path": "art/char/artchar_sca85_1559804642.unity3d",
+      "size": 1296020,
+      "sha256": "9b7134130a2e7eb0dbfc0de2476bc91ad0e061ad6ebe5d082d6f456665d4f73e"
+    },
+    {
+      "path": "art/char/artchar_sca85_1700000284.unity3d",
+      "size": 1288819,
+      "sha256": "04f7f931f049c717fa53992bf340c41974533fec5e833e6b3013d41c008b3b36"
+    },
+    {
+      "path": "art/char/artchar_sca88_1556867913.unity3d",
+      "size": 2683504,
+      "sha256": "548f18dd72c8fbcf6d408ae6f3904ccd356aeb0cafddee0eeb6c25b278001df4"
+    },
+    {
+      "path": "art/char/artchar_sca88_1700000285.unity3d",
+      "size": 2675283,
+      "sha256": "c7cbcdc04cd94cf0c22ec8dd7b5b40b180584ee4d9b5d6cd588a82ac50df7233"
+    },
+    {
+      "path": "art/char/artchar_sca91_1564039389.unity3d",
+      "size": 1217415,
+      "sha256": "e53195ecdb20e0d6cddbcd9013c879ec19d2c2f1f4054cd66f36a30733570179"
+    },
+    {
+      "path": "art/char/artchar_sca91_1700000286.unity3d",
+      "size": 1210165,
+      "sha256": "ecbf9b94971432ad5fb392bee77731bf8777042e33d01ca6062303d176cdc684"
+    },
+    {
+      "path": "art/char/artchar_sca93_1577252303.unity3d",
+      "size": 1871383,
+      "sha256": "d48e2edfa9758329b57c92068458976dbc1ff2efd272aed17f4b3b37cb877a48"
+    },
+    {
+      "path": "art/char/artchar_sca93_1700000287.unity3d",
+      "size": 1863233,
+      "sha256": "e788d2f603d11290cf9f6e0e5617f8021fcb344be188b552e772af3ebbbd0469"
+    },
+    {
+      "path": "art/char/artchar_scb04_1557991036.unity3d",
+      "size": 1302476,
+      "sha256": "07a43b192c5a495f06ec37187c58898148fd32cb9a231e12159b5b5d1c7592e9"
+    },
+    {
+      "path": "art/char/artchar_scb04_1700000288.unity3d",
+      "size": 1295666,
+      "sha256": "99e6a646714d15f87a97b61f81ed4b977fe3739de8896a064ec2bb6a7d0dc875"
+    },
+    {
+      "path": "art/char/artchar_scb06_1577252320.unity3d",
+      "size": 996714,
+      "sha256": "ddd44bdade56cdc92b89d293bf429e3483b9a4f066fbf776204a052a86ce1cbf"
+    },
+    {
+      "path": "art/char/artchar_scb06_1700000289.unity3d",
+      "size": 989557,
+      "sha256": "fb11117e6e86ce0e74d4765266a00b2e7d6089fc77accd5938904931f43ebb8c"
+    },
+    {
+      "path": "art/char/artchar_scb23_1567501567.unity3d",
+      "size": 1560342,
+      "sha256": "4fc7d61530e74e2ca31c47293bde32489a6bc27edcb7f0802eb6c9bc7401d68a"
+    },
+    {
+      "path": "art/char/artchar_scb23_1700000290.unity3d",
+      "size": 1553978,
+      "sha256": "88d7b2b3d60cf9402f5ec27aef983bd3e0040f96654f97c21eedbc0e8b7c5fd6"
+    },
+    {
+      "path": "art/char/artchar_scb80_1551939209.unity3d",
+      "size": 1361341,
+      "sha256": "512ac33cb40b4a2b9899cb84c1cc6137cde583b44c956c75698fe5cee1e4bb20"
+    },
+    {
+      "path": "art/char/artchar_scb80_1700000291.unity3d",
+      "size": 1354518,
+      "sha256": "68f81674e46076fcaf8c230ddb738e4ea896514086c6ea986982e7270ce0133d"
+    },
+    {
+      "path": "art/char/artchar_scb82_1555928975.unity3d",
+      "size": 3825419,
+      "sha256": "1c8841a60594cdc1dbdcb1a7a950433e48ac39b9ef45aa2a01ee081073f0cb3e"
+    },
+    {
+      "path": "art/char/artchar_scb82_1700000292.unity3d",
+      "size": 3815700,
+      "sha256": "383bdb299bc7066ef9daa24127d9734fa4544cf3505e5236cd26bd9e4fb79026"
+    },
+    {
+      "path": "art/char/artchar_scb83_1577252369.unity3d",
+      "size": 1607702,
+      "sha256": "acf59205c9551f0487beeacd5451abc65299cb5d605e68fb4a98c60ecc5ac472"
+    },
+    {
+      "path": "art/char/artchar_scb83_1700000293.unity3d",
+      "size": 1602069,
+      "sha256": "be7c03f83d7d553e375fad4a86c45efeeba3064331c72370638f3994243359e2"
+    },
+    {
+      "path": "art/char/artchar_scc07_1561603609.unity3d",
+      "size": 1585597,
+      "sha256": "a39168ac57f1f9da3c188fb01d3ba21d219cd5b4f8b0ab3a2ecdedfaf6d0c660"
+    },
+    {
+      "path": "art/char/artchar_scc07_1700000294.unity3d",
+      "size": 1577953,
+      "sha256": "68bd77ff970efc7ecb2ae7d1e13e6c2cfa5e76be9ba37c97ba5fb558aed57b3a"
+    },
+    {
+      "path": "art/char/artchar_scc09_1577252383.unity3d",
+      "size": 974999,
+      "sha256": "7cc2a1372952eefc18694e3bf7f4d9d85b21b47ac0296688a7686b2bddd20f14"
+    },
+    {
+      "path": "art/char/artchar_scc09_1700000295.unity3d",
+      "size": 966841,
+      "sha256": "10cca33c99b97fc1c9ce60b4fe4622d835e44e4636f53bb0d33f438387f78c2a"
+    },
+    {
+      "path": "art/char/artchar_scc39_1577252389.unity3d",
+      "size": 1416691,
+      "sha256": "47dc3d7579d0eeb076d54dc150ad9ff7734941f729ef91d719f5b51e2c7cba67"
+    },
+    {
+      "path": "art/char/artchar_scc39_1700000296.unity3d",
+      "size": 1409724,
+      "sha256": "b624b033d41e62190940cdbc7d0863db2fee9f0035170b59562f16c7047628a2"
+    },
+    {
+      "path": "art/char/artchar_scc41_1577252392.unity3d",
+      "size": 1371278,
+      "sha256": "59601e74721ff3b45dccf158870930469bfe657deb0d04c5e770691f1de1dbdb"
+    },
+    {
+      "path": "art/char/artchar_scc41_1700000297.unity3d",
+      "size": 1362796,
+      "sha256": "49274b9e6c09d6149cd710d6b4b7800b13942ffb082c719edc93eb86b1847cff"
+    },
+    {
+      "path": "art/char/artchar_scc58_1577252396.unity3d",
+      "size": 1274511,
+      "sha256": "95fbfd2ebc44c3df4128a7365aa760d9a140b156ca0d95cb2a85b033cf36e6d8"
+    },
+    {
+      "path": "art/char/artchar_scc58_1700000298.unity3d",
+      "size": 1266340,
+      "sha256": "a71d0cc080646423872485a9f0a360eaa7b89bb4a40b694604be014ad567a73f"
+    },
+    {
+      "path": "art/char/artchar_scc65_1577252402.unity3d",
+      "size": 1499753,
+      "sha256": "081545ca670770a13ab6a62dc478772d08b27b333a4146dc1547d588e04f88b5"
+    },
+    {
+      "path": "art/char/artchar_scc65_1700000299.unity3d",
+      "size": 1491079,
+      "sha256": "06a29cb46d82c5b9e4801664ddb0350f11ae65c80f9f23ce3081f542756601bb"
+    },
+    {
+      "path": "art/char/artchar_scd02_1577252407.unity3d",
+      "size": 1222293,
+      "sha256": "ff7b8dcfb66af504d7c8f5560e4ff12431de5c80f2bb9d2cf5a23fc4a1b9a4aa"
+    },
+    {
+      "path": "art/char/artchar_scd02_1700000300.unity3d",
+      "size": 1213496,
+      "sha256": "a3fc56c9342875ef2b27f278a5d3703d0438632c01d90b8b4031c251af53327a"
+    },
+    {
+      "path": "art/char/artchar_scd40_1563501942.unity3d",
+      "size": 1031832,
+      "sha256": "e3d78133d73d597c7164eb27e707e022bc3e0d0cb6f46acc1c6091c65af2be51"
+    },
+    {
+      "path": "art/char/artchar_scd40_1700000301.unity3d",
+      "size": 1023458,
+      "sha256": "a9a673e8364c512b0286b125d73ec066d29e0f58d3fdb5096f3457e811a1a7ca"
+    },
+    {
+      "path": "art/char/artchar_scd45_1577252412.unity3d",
+      "size": 1032859,
+      "sha256": "96c3e3275843a7782f1482d6d24e192f4a8857a15d0f286ace67749f37c7c77f"
+    },
+    {
+      "path": "art/char/artchar_scd45_1700000302.unity3d",
+      "size": 1024122,
+      "sha256": "e93c2041aa0e54f0d1ab71099ac07a87d0387e36e838c1570e8448cd225f1558"
+    },
+    {
+      "path": "art/scene/artscene_scene_scene_b02_1542235031.unity3d",
+      "size": 1231978,
+      "sha256": "e3d12b0b128928a65416ec0b721b7edbe5369f4a5ca2fab42ee1ec8b5e73c3b3"
+    },
+    {
+      "path": "art/scene/artscene_scene_scene_b10_1542235054.unity3d",
+      "size": 579585,
+      "sha256": "4833f73b7d049e5a14510820036df95159cbae2fde1b4de368a174384899ef40"
+    },
+    {
+      "path": "art/scene/artscene_scene_scene_b23_1542235073.unity3d",
+      "size": 1056109,
+      "sha256": "6904075f3157c3fbc5279a5e2da86f099edb7bc809a633fafa9b5b79cef452d5"
+    },
+    {
+      "path": "art/scene/artscene_scene_scene_b26_1538526702.unity3d",
+      "size": 479956,
+      "sha256": "1355f30c8cd83cf559ab5cc2dfc81aef67cffe5e983408833bf0ba01da2b5248"
+    },
+    {
+      "path": "art/scene/artscene_scene_scene_b28_1538526714.unity3d",
+      "size": 264445,
+      "sha256": "926a96e8188c7637b152d40a4799a21d0125a468dc9693ea07a21b304a3cca82"
+    },
+    {
+      "path": "art/scene/artscene_scene_scene_b31_1538526716.unity3d",
+      "size": 383253,
+      "sha256": "fa21597d146b6a72459d8f3b839183e2a052d1d25662b8966635ae9301ab57ec"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6102_jp7_1700000380.unity3d",
+      "size": 2072718,
+      "sha256": "4b79f24bee9d62cb1751aab0e2b970262865a57697a93a10be02e3d6fb9a7d7b"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6102_jp7_1700000431.unity3d",
+      "size": 2072171,
+      "sha256": "2a7b78a9b9d7a694c7e41fea35ff17f15a36befd1ee17647ff4eb8ed4d165e6d"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6202_jp7_1700000201.unity3d",
+      "size": 1197596,
+      "sha256": "1b854bb52cabc43a61f62b03573f26c03472094fa5f844f15b96b7ace902a365"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6202_jp7_1700000236.unity3d",
+      "size": 1576885,
+      "sha256": "79d99e2133be1eb600d4f02688ee8f79df9865cb005c624087ea72312a3165d9"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6202_jp7_1700000242.unity3d",
+      "size": 1576879,
+      "sha256": "e1204f5cec2344040e666d7e754ad4118ce3c657a81f822905c79485c071cae5"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6303_jp7_1700000202.unity3d",
+      "size": 1921664,
+      "sha256": "10a29fe124614b621badfcb9ebc1981c384abfd2dd60050e93ce7024219bf767"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6303_jp7_1700000237.unity3d",
+      "size": 2533868,
+      "sha256": "fc63247f2a947dc977fb4f1749998b6f0a4e4e32ac4d2aace9a425c40394daca"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6303_jp7_1700000243.unity3d",
+      "size": 2533873,
+      "sha256": "dbd6c32221625e8078ae37677a15af472fcea084e60b44b61f3f890903ac0f1a"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6556_jp7_1700000203.unity3d",
+      "size": 3454692,
+      "sha256": "0d5a92d0594340b78d3db653709b89f18852ea9aa88df194c1109811f871baae"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6556_jp7_1700000238.unity3d",
+      "size": 4216346,
+      "sha256": "62fc9c68743ed95e47f2f36e88ff2e5fc73909ac68789e31bd871bd9702aee1f"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ED6556_jp7_1700000244.unity3d",
+      "size": 4216337,
+      "sha256": "d9983d538b94950e5b4d816d7e17d803d7dcc8e437d6be1d12730564802eb4a5"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ed7540_jp7_1700000230.unity3d",
+      "size": 2060016,
+      "sha256": "686e5edb05807ffe98c294fcc555c661c907e977e553bac175477e010c4df68a"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ed7540_jp7_1700000239.unity3d",
+      "size": 2304625,
+      "sha256": "35d73f1a4d6dc80e810fbcc979b357e63134e80df4cfc0d087e5d040b924595a"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ed7540_jp7_1700000245.unity3d",
+      "size": 2304596,
+      "sha256": "f06df2c10e772decbce039943f884dc4dc76bcbdd027c213d606cb33871aec9c"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ed7562_jp7_1700000204.unity3d",
+      "size": 646864,
+      "sha256": "c8b481866c4986f404ee17daceefaca9f3995ffa6fce1723e01fbb7da70832d8"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ed7562_jp7_1700000240.unity3d",
+      "size": 684027,
+      "sha256": "9db395a811707486b789cf12be5ef9a6a76046834e31eb0a515ae047f09bcdb0"
+    },
+    {
+      "path": "audio/bgm/audiobgm_ed7562_jp7_1700000246.unity3d",
+      "size": 684006,
+      "sha256": "f9e49a596ec0e334ba61432d86b9ba252296ed2768a3e616af0a7ef4e0347888"
+    },
+    {
+      "path": "audio/bgm/audiobgm_mainsong_jp7_1700000205.unity3d",
+      "size": 4405233,
+      "sha256": "9ee316b5f62f52fc4607081201fb28b073158b32dc3e896ed202f5db6907c74a"
+    },
+    {
+      "path": "audio/bgm/audiobgm_mainsong_jp7_1700000241.unity3d",
+      "size": 4999976,
+      "sha256": "0b9fd5248891e0af87a7d4963c12d5f75147acc1c8342b4e866e5e1dfc0d13fa"
+    },
+    {
+      "path": "audio/bgm/audiobgm_mainsong_jp7_1700000247.unity3d",
+      "size": 5000021,
+      "sha256": "9deb4b91145be486c2e0d71ba58890717c2528e7883859b43078a4934591985d"
+    },
+    {
+      "path": "data/data_avg_data_jp7_10_1700000206.unity3d",
+      "size": 10170,
+      "sha256": "1a5c24c2bc0db006f75e8148e664bc723213c4bb7ed77ae070cbf8dbb76003f1"
+    },
+    {
+      "path": "data/data_avg_data_jp7_10_1700000258.unity3d",
+      "size": 8983,
+      "sha256": "aec5368cabc25498cd355da3ffd87cd5e0a23cb67052fe81d354ca5f5fc9cd2a"
+    },
+    {
+      "path": "data/data_avg_data_jp7_10_1700000361.unity3d",
+      "size": 8975,
+      "sha256": "e72a58b9a937db60b60f639a98ba10524fa7c5d16f43b4f0b9c298fc9f7b2aa1"
+    },
+    {
+      "path": "data/data_avg_data_jp7_11_1700000207.unity3d",
+      "size": 9942,
+      "sha256": "91366b7186434fcf685b64c8ca42e08ba3727dbad0088385d6d4bd55ae2deea5"
+    },
+    {
+      "path": "data/data_avg_data_jp7_11_1700000259.unity3d",
+      "size": 8758,
+      "sha256": "aa7a66e8ae26b735adec546f9f5a8b74b653acffa3661a2de40c8d3d8bcbe21d"
+    },
+    {
+      "path": "data/data_avg_data_jp7_11_1700000362.unity3d",
+      "size": 8758,
+      "sha256": "b808fa845cc078e69a73b2d7af93e3918bdf958461713dcdef1187d0d40a69e5"
+    },
+    {
+      "path": "data/data_avg_data_jp7_12_1700000208.unity3d",
+      "size": 17400,
+      "sha256": "bde3feb7271dbdfc241436bcdddf535a960dcab5b8e392a72b4d0a7a300879e2"
+    },
+    {
+      "path": "data/data_avg_data_jp7_12_1700000260.unity3d",
+      "size": 16225,
+      "sha256": "d8c98149206b23a563a52b848b77f535df5f68010b54cd4703a0ea28be23ae54"
+    },
+    {
+      "path": "data/data_avg_data_jp7_12_1700000363.unity3d",
+      "size": 16225,
+      "sha256": "723e28138e4ad93458b4df073485426f6287c7f71b650a4aa4d0b8696c3ec286"
+    },
+    {
+      "path": "data/data_avg_data_jp7_16_1700000381.unity3d",
+      "size": 14075,
+      "sha256": "cd96f17192021c5818b93138b21aceabe1f20e8edfd408ab415784d7710baecb"
+    },
+    {
+      "path": "data/data_avg_data_jp7_16_1700000432.unity3d",
+      "size": 12898,
+      "sha256": "1ce9e32f86d97c0b4c165d28ea91035859bd49ad30797217e351c20a9d6e69ad"
+    },
+    {
+      "path": "data/data_avg_data_jp7_17_1700000382.unity3d",
+      "size": 17390,
+      "sha256": "acc74a6299410eadf7631b948a36f07d0afbe21f6d0fb77a189ffa1577daf01b"
+    },
+    {
+      "path": "data/data_avg_data_jp7_17_1700000433.unity3d",
+      "size": 15913,
+      "sha256": "10cfadd4fc28565a71e706d7d44c90dc3f1e88b95de309ab3310f2fce4bf1112"
+    },
+    {
+      "path": "data/data_avg_data_jp7_18_1700000209.unity3d",
+      "size": 16926,
+      "sha256": "0ad76b64500e0aa673f20fafb3a007f6a2f40b00bc584a6f8ed32770e69b1bf5"
+    },
+    {
+      "path": "data/data_avg_data_jp7_18_1700000261.unity3d",
+      "size": 15246,
+      "sha256": "9ce2d6bff53289cbd87466c436e635a692ba81c9f1db74728a5c402fdbcdd972"
+    },
+    {
+      "path": "data/data_avg_data_jp7_18_1700000364.unity3d",
+      "size": 15246,
+      "sha256": "c8c06031cd56be846458d3323710e7ba0d1bb0771df215d47d30bc8dd5495d0a"
+    },
+    {
+      "path": "data/data_avg_data_jp7_19_1700000210.unity3d",
+      "size": 11711,
+      "sha256": "5d929aed20cf50ae7962e7372f3aacd6173da20506586a5607de6f4a62468541"
+    },
+    {
+      "path": "data/data_avg_data_jp7_19_1700000262.unity3d",
+      "size": 10482,
+      "sha256": "d5f94ac15bccad35f5a5f84254c235ae3d5d4225dca041c39f8e2a8d6c257bfb"
+    },
+    {
+      "path": "data/data_avg_data_jp7_19_1700000365.unity3d",
+      "size": 10482,
+      "sha256": "c13f7be3eaf40421469b8f14cba82facb01d6c37078d8b90fcd329adff2e4f1e"
+    },
+    {
+      "path": "data/data_avg_data_jp7_20_1700000211.unity3d",
+      "size": 9844,
+      "sha256": "1549c9656a8610520763036f670d847d3c346756f072013ff4697a2ba8e14723"
+    },
+    {
+      "path": "data/data_avg_data_jp7_20_1700000263.unity3d",
+      "size": 8675,
+      "sha256": "acf6f254fc556630697b9ec342e41d4e228a0a6a14e04390b8c569d2bb149420"
+    },
+    {
+      "path": "data/data_avg_data_jp7_20_1700000366.unity3d",
+      "size": 8675,
+      "sha256": "232b3447fe26a123ca5f22ab55350c1f3de1f47efeb17016676f680ffd916aee"
+    },
+    {
+      "path": "data/data_avg_data_jp7_21_1700000212.unity3d",
+      "size": 10252,
+      "sha256": "8bc57392766bf46a994a9de9938fbe3c2bd890915726a1be77c85c1c781edecc"
+    },
+    {
+      "path": "data/data_avg_data_jp7_21_1700000264.unity3d",
+      "size": 9033,
+      "sha256": "ce598c13fa0171fa8ca6ebcb402ed577a133be182305ca54c343feba3bd281f2"
+    },
+    {
+      "path": "data/data_avg_data_jp7_21_1700000367.unity3d",
+      "size": 9033,
+      "sha256": "463f0b768ecbd08230439716c35fbbffadac6a67f858381229273d130ba158f9"
+    },
+    {
+      "path": "data/data_avg_data_jp7_22_1700000213.unity3d",
+      "size": 14169,
+      "sha256": "cc5028951ab3c3c716fd34ba8ed1be9278ad79160e67a9b3e4dfe4df79ff9bf1"
+    },
+    {
+      "path": "data/data_avg_data_jp7_22_1700000265.unity3d",
+      "size": 12843,
+      "sha256": "ad2744f5586595e0144dc056ec2b85b3538864394b56850fb6565190b2b80194"
+    },
+    {
+      "path": "data/data_avg_data_jp7_22_1700000368.unity3d",
+      "size": 12843,
+      "sha256": "4cb35e1d0468f95bf1e7f1d2b1c804c91a9cc9aa68adafe65139366494dc5b42"
+    },
+    {
+      "path": "data/data_avg_data_jp7_7_1700000214.unity3d",
+      "size": 21183,
+      "sha256": "18874be824eed9432ffaf52730a49a869f853ab185d5e5ae61744220872025ff"
+    },
+    {
+      "path": "data/data_avg_data_jp7_7_1700000266.unity3d",
+      "size": 19961,
+      "sha256": "0d036ada5120fb5d1228e9eb6ace95c667897a7efbfa13d93a4751ca24b65d7c"
+    },
+    {
+      "path": "data/data_avg_data_jp7_8_1700000215.unity3d",
+      "size": 11265,
+      "sha256": "374237a13a71c6bf2f32ef06062e5fc84cefcb6e68e67933ab25539a6cddfa97"
+    },
+    {
+      "path": "data/data_avg_data_jp7_8_1700000267.unity3d",
+      "size": 10064,
+      "sha256": "7d68c80d894700199824906094ed9e71683702210f515fcdaf7a50ec861c8caf"
+    },
+    {
+      "path": "data/data_avg_data_jp7_9_1700000216.unity3d",
+      "size": 9810,
+      "sha256": "5d19bd99e93d226c64776d255a49768ef099a7b285282daff9d6891caddbb58c"
+    },
+    {
+      "path": "data/data_avg_data_jp7_9_1700000268.unity3d",
+      "size": 8597,
+      "sha256": "0a2e717fdfc2a8c3079552d7d8bce39ea0d843d34d13c0d1c72417aa66f13eb2"
+    },
+    {
+      "path": "data/data_battle_json_bb_scene_b26_jp7_1700000231.unity3d",
+      "size": 2424,
+      "sha256": "8378f920ec3d4a9c4e48d99ac6dc63cc77df8130342e347405f3bd48e5cd0690"
+    },
+    {
+      "path": "data/data_battle_json_bb_scene_b26_jp7_1700000269.unity3d",
+      "size": 1946,
+      "sha256": "8ce93bce2827678f933127811006512d0198d6fd77fb8b1a5b2092b2c5eba692"
+    },
+    {
+      "path": "data/data_battle_json_bb_scene_b32_jp7_1700000232.unity3d",
+      "size": 2439,
+      "sha256": "097534a38c8f4afad078456c11cc0ebee413a230db8fbde60852eae4a32ca4d8"
+    },
+    {
+      "path": "data/data_battle_json_bb_scene_b32_jp7_1700000270.unity3d",
+      "size": 1963,
+      "sha256": "b858767f63cd51339673ccf0181771d1f485d880dc384eb8312efbac7865941e"
+    },
+    {
+      "path": "data/data_exploration_district_jp7_1001_1700000410.unity3d",
+      "size": 1326431,
+      "sha256": "687a352b0bd6b330ec9718edadc7a80b502e647dfcd3bc5db959ef192460054c"
+    },
+    {
+      "path": "data/data_exploration_district_jp7_1101_1700000411.unity3d",
+      "size": 1556407,
+      "sha256": "848152f0cfae2bda4315ecb8529468224e9f42698b26877e4d5237ed89490173"
+    },
+    {
+      "path": "design/design_bin_1_1700000120.unity3d",
+      "size": 1242261,
+      "sha256": "a43d6723f1588916ab54c7f60ea78e47a95874178ba5f0abea80b87528e55b12"
+    },
+    {
+      "path": "design/design_bin_1_1700000124.unity3d",
+      "size": 1241806,
+      "sha256": "516f19b97a987afce146f6087bcbc3b398e0a3fcb9bd1af015dee61e51a24cfd"
+    },
+    {
+      "path": "design/design_bin_1_1700000125.unity3d",
+      "size": 1241262,
+      "sha256": "92f345ab3628a954ff35bb26a238541187021f3d3a8ff63fef878786c73ed01d"
+    },
+    {
+      "path": "design/design_bin_1_1700000126.unity3d",
+      "size": 1245438,
+      "sha256": "23564fed29657f4fddc5f1accde50318db962299e140faa57d4d403badd68ad2"
+    },
+    {
+      "path": "design/design_bin_1_1700000129.unity3d",
+      "size": 1243248,
+      "sha256": "ad69424c8bcadb7f867b9432c52f60dbbdfb9437e27fd2b47228296b22672f74"
+    },
+    {
+      "path": "design/design_bin_1_1700000130.unity3d",
+      "size": 1244689,
+      "sha256": "853e7575167230ef09f0a300a9feeb3fbf49efcb11e43373d2b3385e3e64049f"
+    },
+    {
+      "path": "design/design_bin_1_1700000131.unity3d",
+      "size": 1240478,
+      "sha256": "18821dbd0f027eac7cda121b9d2ee262a298fc6670a81258f9abd934b5b003cb"
+    },
+    {
+      "path": "design/design_bin_1_1700000134.unity3d",
+      "size": 1242132,
+      "sha256": "222c47e8ed0c7c67b8a2897ca854fd49ee105f7b7f1b12a73ae75fb0d70a344f"
+    },
+    {
+      "path": "design/design_bin_1_1700000140.unity3d",
+      "size": 1241367,
+      "sha256": "9daa3d28d2ccb727c22411f95cd5ed8dfb047c6ac7dc662802ac2fbdd584cdac"
+    },
+    {
+      "path": "design/design_bin_1_1700000141.unity3d",
+      "size": 1242132,
+      "sha256": "222c47e8ed0c7c67b8a2897ca854fd49ee105f7b7f1b12a73ae75fb0d70a344f"
+    },
+    {
+      "path": "design/design_bin_1_1700000151.unity3d",
+      "size": 1238670,
+      "sha256": "7c26759b357462f7a83cf5d5be7589af4348994dd789f1c44ff304e874b8299a"
+    },
+    {
+      "path": "design/design_bin_1_1700000152.unity3d",
+      "size": 1245744,
+      "sha256": "c63d84a92a5989bf902b4fa4dfe893e5323557bc1c4aa27f69f0d86cbc4d15f5"
+    },
+    {
+      "path": "design/design_bin_1_1700000153.unity3d",
+      "size": 1243630,
+      "sha256": "94c0ef0cc2abca0ed279220972a1d0cf816519a32aaa3a6234cba6a9354e725c"
+    },
+    {
+      "path": "design/design_bin_1_1700000155.unity3d",
+      "size": 1243530,
+      "sha256": "9a24a41d41d559b1f1f6a4bf9b98710aebf6e3ba2cba27800cbc789df8c7cf3b"
+    },
+    {
+      "path": "design/design_bin_1_1700000156.unity3d",
+      "size": 1241919,
+      "sha256": "cf6c52775b0a88231722adf4ef88103faf78c426773409bd35715d1ee2cec95d"
+    },
+    {
+      "path": "design/design_bin_1_1700000160.unity3d",
+      "size": 1247211,
+      "sha256": "c73ca54bd6b4083a5c64731310cf74fd36cb69d4cb5c20dd106b7f9586342d2b"
+    },
+    {
+      "path": "design/design_bin_1_1700000161.unity3d",
+      "size": 1249435,
+      "sha256": "a22086da4bc4fc65b8848781961f338dae6647e163d09cdc737819f314456bda"
+    },
+    {
+      "path": "design/design_bin_1_1700000162.unity3d",
+      "size": 1245260,
+      "sha256": "03bfee4e4de6dd352f917b80286a31b7bea6a64caf95e9adbeae31d43566fa8d"
+    },
+    {
+      "path": "design/design_bin_1_1700000163.unity3d",
+      "size": 1252312,
+      "sha256": "53129d34ffefbcefbd59ebede7d7e90478761750aa69902514cfc3f142f6b4f0"
+    },
+    {
+      "path": "design/design_bin_1_1700000164.unity3d",
+      "size": 1247031,
+      "sha256": "e0c48b47c3956a4967b7b3190dff58912b5709c15188d88af5ecff8ab55646fb"
+    },
+    {
+      "path": "design/design_bin_1_1700000165.unity3d",
+      "size": 1248341,
+      "sha256": "4860f1d94bcaf2120807e144b9ac4381f89b9de6a750bf0b988cea68463e1e40"
+    },
+    {
+      "path": "design/design_bin_1_1700000170.unity3d",
+      "size": 1246015,
+      "sha256": "eb600bd7b84c3036122d955b78637e7396fac79ab026bc84a523c8a618fcd99f"
+    },
+    {
+      "path": "design/design_bin_1_1700000174.unity3d",
+      "size": 1248962,
+      "sha256": "9c1c47d4e5bfe0948170ddff2a53a423528e251deed24dac9f4c0bc3b7d85313"
+    },
+    {
+      "path": "design/design_bin_1_1700000175.unity3d",
+      "size": 1244002,
+      "sha256": "a60de22b60279806a4038fef51a52770b2fd1dff2f05de6883de89e9025a66b1"
+    },
+    {
+      "path": "design/design_bin_1_1700000176.unity3d",
+      "size": 1240590,
+      "sha256": "5d4d9f3e4d81a8ea254b78778a5002a613584ad1e6b0807c69e51959cd5c4528"
+    },
+    {
+      "path": "design/design_bin_1_1700000186.unity3d",
+      "size": 1247972,
+      "sha256": "404013ac6bd5b826de01fb6f6de680a9c9104bccad634096737b09e77b3b0575"
+    },
+    {
+      "path": "design/design_bin_1_1700000188.unity3d",
+      "size": 1244709,
+      "sha256": "82df202507c090d2095dc1dd4bb4170c9ea54e1105c6df634d58cff036bc42d7"
+    },
+    {
+      "path": "design/design_bin_1_1700000189.unity3d",
+      "size": 1248571,
+      "sha256": "458e83c7a65c28680f0a59294629791bed56182e1017542bf24f20397d0cae7d"
+    },
+    {
+      "path": "design/design_bin_1_1700000190.unity3d",
+      "size": 1250992,
+      "sha256": "49e390a9dfa3d83a43a5da39a6fac3cf808f65ee8b67ec6e5131a5dd97486228"
+    },
+    {
+      "path": "design/design_bin_1_1700000191.unity3d",
+      "size": 1253831,
+      "sha256": "bb5cd64d5afeeec13395ca8ea220702db9e1da6684b95b1dd2fd6afbf9f2357b"
+    },
+    {
+      "path": "design/design_bin_1_1700000192.unity3d",
+      "size": 1255930,
+      "sha256": "f00113788d5fc82a2751d4e74c85c0ca046b2f97d7989cc733be98de80273cf2"
+    },
+    {
+      "path": "design/design_bin_1_1700000193.unity3d",
+      "size": 1256221,
+      "sha256": "17caae7c0e5686d04d34e9b6fd035c9e7655261cdbbf318820982b4069fa384f"
+    },
+    {
+      "path": "design/design_bin_1_1700000194.unity3d",
+      "size": 1251828,
+      "sha256": "30866526ed8afb0bc74989a07cfb305565642ee372591891fe60e5e9f023ed32"
+    },
+    {
+      "path": "design/design_bin_1_1700000195.unity3d",
+      "size": 1251755,
+      "sha256": "3227b7f27ae7d53eb95661bd58785ac62a11de65d42cf2f025e6d51d602a4164"
+    },
+    {
+      "path": "design/design_bin_2_1700000121.unity3d",
+      "size": 4187054,
+      "sha256": "b403a4fc8e538ed9f14d2735eb5ae04fcd4287a02ebb883e443e3f1db03091ab"
+    },
+    {
+      "path": "design/design_bin_2_1700000123.unity3d",
+      "size": 4195999,
+      "sha256": "44100bac970dde14e583fd1f2a3204294e8cbf0ee4cd4499457e483a51287fbe"
+    },
+    {
+      "path": "design/design_bin_2_1700000124.unity3d",
+      "size": 4208599,
+      "sha256": "e583087e6b7f8ccfeaa9120344abe9a0d205f2ef397ffa2fccaaa17df1805958"
+    },
+    {
+      "path": "design/design_bin_2_1700000127.unity3d",
+      "size": 4192924,
+      "sha256": "bf2127a7a2ee1fabc50d7b4fc67918f4fd611f9b9680a718fca8a1f1c857b953"
+    },
+    {
+      "path": "design/design_bin_2_1700000128.unity3d",
+      "size": 4205613,
+      "sha256": "6f2730904f5c7464787bd0eca3d92c1e6485a1ae5dc0aac3ccb4db2f5f48f844"
+    },
+    {
+      "path": "design/design_bin_2_1700000129.unity3d",
+      "size": 4197029,
+      "sha256": "bb09f062bf4b45ae4e8420434f23040129dcb25e5c9b5314da812ce750add369"
+    },
+    {
+      "path": "design/design_bin_2_1700000130.unity3d",
+      "size": 4215175,
+      "sha256": "339d3ea374fe1f712ce96b3c89b4d30ca12687fe25ee326175eb05d9cf77bf35"
+    },
+    {
+      "path": "design/design_bin_2_1700000131.unity3d",
+      "size": 4206671,
+      "sha256": "34acedb53f91e0d40a2a6ff728825b8f13fbc20f9ce6659c042df73ea4317fcf"
+    },
+    {
+      "path": "design/design_bin_2_1700000132.unity3d",
+      "size": 4210029,
+      "sha256": "ca0ff286c70cf020587d70706102006833b1cbd29e118eb1fe4bd7d8299117c3"
+    },
+    {
+      "path": "design/design_bin_2_1700000137.unity3d",
+      "size": 4212520,
+      "sha256": "d34c09a6b07c72bb3239e5469a86da2509d24589bdde00ef70b695b2bb00acb4"
+    },
+    {
+      "path": "design/design_bin_2_1700000138.unity3d",
+      "size": 4228642,
+      "sha256": "e5df2b3f2bc8116eae0a0f0a5781430a26ed39a77729f5703e805ee285166af0"
+    },
+    {
+      "path": "design/design_bin_2_1700000139.unity3d",
+      "size": 4228274,
+      "sha256": "9823fa2db932a860ed45f791bbe2cbe924eee51b7199151c19071161a6a2b18e"
+    },
+    {
+      "path": "design/design_bin_2_1700000150.unity3d",
+      "size": 4210341,
+      "sha256": "f020be25eef56c20bd900ff6a7cb3c5d5e3d84daf43223dcbb650d65e3f6629d"
+    },
+    {
+      "path": "design/design_bin_2_1700000151.unity3d",
+      "size": 4210341,
+      "sha256": "f020be25eef56c20bd900ff6a7cb3c5d5e3d84daf43223dcbb650d65e3f6629d"
+    },
+    {
+      "path": "design/design_bin_2_1700000152.unity3d",
+      "size": 4219499,
+      "sha256": "b37278b80c39b8bb7c9757c846fd835f521ae1c8a35b4111a284b929567a719b"
+    },
+    {
+      "path": "design/design_bin_2_1700000153.unity3d",
+      "size": 4243509,
+      "sha256": "8873dc71e92d028ab1466d2d8f8ee064e2faccd408aaf7a8bc6d1a993cffd36d"
+    },
+    {
+      "path": "design/design_bin_2_1700000171.unity3d",
+      "size": 4239255,
+      "sha256": "59ebbf1558163e1de9f61c71aa83576ef966f10970ad5b28e689e77d626ad1b5"
+    },
+    {
+      "path": "design/design_bin_2_1700000173.unity3d",
+      "size": 4239848,
+      "sha256": "ef520d22355e49856aef192bf815a842282c399fccda81799775a42f98adff5c"
+    },
+    {
+      "path": "design/design_bin_2_1700000177.unity3d",
+      "size": 4229002,
+      "sha256": "20f2bdb2893c34b82f0383b8ea31c6fb7f6c97c771883a72143dac7efca9d7ac"
+    },
+    {
+      "path": "design/design_bin_2_1700000183.unity3d",
+      "size": 4234931,
+      "sha256": "08cc6c638d2d485175d0781613e5e1aae45331705d4858f1af470484397c4dc6"
+    },
+    {
+      "path": "design/design_bin_2_1700000184.unity3d",
+      "size": 4246241,
+      "sha256": "430c4dbe08c9ac93efa353594ec8b9aa20e301f1c732dcce428f53bb364c7b5f"
+    },
+    {
+      "path": "design/design_bin_2_1700000185.unity3d",
+      "size": 4246155,
+      "sha256": "1e7af3b92a8e21348fb6cad0100b1d561f28914ad0a31d46faf15c7ae18eafc9"
+    },
+    {
+      "path": "design/design_bin_2_1700000186.unity3d",
+      "size": 4250177,
+      "sha256": "50b8c757daacb7863eb44e448bb2b21a18ecc650bccfe6fcdcc41f4077c13b96"
+    },
+    {
+      "path": "design/design_bin_2_1700000187.unity3d",
+      "size": 4238087,
+      "sha256": "32d9300a34a130e31debe07da4dc649f23b0517e386fb26c864545401964f391"
+    },
+    {
+      "path": "design/design_bin_2_1700000188.unity3d",
+      "size": 4251743,
+      "sha256": "8d81816bfbf92b64c8114cb6fffb82ed7f7a743c8771e78c935c1cf81c3e420d"
+    },
+    {
+      "path": "design/design_bin_2_1700000189.unity3d",
+      "size": 4249925,
+      "sha256": "fe028c62dcb0edd3351450c34c4103ad26be4b9020bfcf5a8959fd2986e49975"
+    },
+    {
+      "path": "design/design_bin_2_1700000190.unity3d",
+      "size": 4250071,
+      "sha256": "94c574773bd52c576b14ecab0f2e4d3aeec910513f22c913b1a81748b7d26640"
+    },
+    {
+      "path": "holder/assetbundleHolder.unity3d",
+      "size": 83550,
+      "sha256": "c94f38f5b3858771527ec3805b3360500a58897df62a37d0a8a07b6f5efc0978"
+    },
+    {
+      "path": "holder/holderVersion.txt",
+      "size": 10,
+      "sha256": "eee1db0e4d9ed81a2a8553752f9d6a8887ed242b54ba17e2bb8545f0e4e139e9"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_17_jp7_1700000358.unity3d",
+      "size": 2975088,
+      "sha256": "0f9954625a9545497b1ab052a387d38af912e083a16b41fd6f95b578d4ad7a9c"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_17_jp7_1700000372.unity3d",
+      "size": 2975088,
+      "sha256": "6c9fa9ed7c143873a588c236ea4c6c81af429365205aec1c79fcb40c41b83f8a"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_14_1700000217.unity3d",
+      "size": 1263529,
+      "sha256": "a09e801a7af2dbccf3d32298690208503f539735c72aa933372d2f57bb52a144"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_14_1700000271.unity3d",
+      "size": 1261310,
+      "sha256": "082020e98f884f10174e07e587ceeb1810e805c6088924e4d394dd3bde2ec4e2"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_14_1700000369.unity3d",
+      "size": 1261310,
+      "sha256": "2da5dddb2fe6eab2610ac4abc70119e968b924c64e4108fe5e9cf52f5920ceb5"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_15_1700000218.unity3d",
+      "size": 6300982,
+      "sha256": "1017f6b360c1bb0c92bf89c4cdebbcdfaff3ff3e9ab9d40040823a2a43adbb5e"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_15_1700000272.unity3d",
+      "size": 6302216,
+      "sha256": "7fea42b3a38da063c8fcb3ecb17a60f88f587e5f5b69a8d81b305213199a82c8"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_15_1700000370.unity3d",
+      "size": 6302216,
+      "sha256": "82c9fe2e964f1795b4e8f059564aa01bedfae9c9b9aff73164b3a87cd7b1ee60"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_16_1700000219.unity3d",
+      "size": 2440663,
+      "sha256": "3b18e8c5f7e939ec6a00c1cb9a9dead826c69b9ae2798b36a2c8faa94a58817f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_16_1700000273.unity3d",
+      "size": 2436650,
+      "sha256": "762e17089190928c727af6e9469079f382beb52f1c8d571de689fb9fc3b47895"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_atlases_single_atlases_jp7_16_1700000371.unity3d",
+      "size": 2436650,
+      "sha256": "a90c32ecea95589aa868b43d9ce94e76de4edadd66f4b9170032e962a714e8a3"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_nm003_jp7_1700000233.unity3d",
+      "size": 8895,
+      "sha256": "1896a7152210ee168db937c835005682ef8eefeaec0f31fa203fca212a344f57"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_nm003_jp7_1700000274.unity3d",
+      "size": 7143,
+      "sha256": "25bffbf3ea4eb905be89d84df34853e15776507f37d77b52203b001cada7b2be"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_nm004_jp7_1700000234.unity3d",
+      "size": 8662,
+      "sha256": "93f8139ae6f986455e904cff58c19050a36c7376e02acdb128dd9ecf8207727e"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_nm004_jp7_1700000275.unity3d",
+      "size": 6879,
+      "sha256": "2d0d0b4f801dc0f18f2596c4745e4e470ffccf816c809b4b3d631325e8d6ab45"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_oc008_jp7_1700000235.unity3d",
+      "size": 900474,
+      "sha256": "3894b7e05db4ba03de8f5bba8751b6160fd481e6cf0968b0bb0b1e668ea2618a"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_oc008_jp7_1700000276.unity3d",
+      "size": 891748,
+      "sha256": "ab0316884569865e5dea675ff3d194f127a756491d71f61427189a8331b066f0"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_ocb01_1611280854.unity3d",
+      "size": 764161,
+      "sha256": "1f4fd50f6e5954249959b94c9703fdd2ca83f7f647b6421efeb63153617a1aeb"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_ocb01_1700000303.unity3d",
+      "size": 755507,
+      "sha256": "770c28eccc135593f66c951d285d2e391423c3f704edc32ce3fe1ea3e5b64c90"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc099_1611281133.unity3d",
+      "size": 861608,
+      "sha256": "46b4e46131dbeefaf52ae81df920eb981dd143d262299e08659e957347451b7a"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc099_1700000304.unity3d",
+      "size": 852095,
+      "sha256": "9caa3fb7740ec398a51a8647d9cb069eb20cf669bb82b248174fb71986b978b6"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc100_1611281136.unity3d",
+      "size": 912011,
+      "sha256": "fa68d8ae3751790f3e32e06a3adfeea3736078ce246cc23ae413c5754a287484"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc100_1700000305.unity3d",
+      "size": 904849,
+      "sha256": "430bc3db0e7c9b92423f1c067a494b8745ce49b3c500a8a744b6f1d09d6f50b2"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc102_1611281143.unity3d",
+      "size": 881154,
+      "sha256": "1406e33268ed400e284c836c57db8ceb714732c105d053ae250ddab90b7bc217"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc102_1700000306.unity3d",
+      "size": 872379,
+      "sha256": "e88f21e57cbc904efbe63630a91c1397e164e4d739df59018be9c8395204dbdf"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc103_1611281146.unity3d",
+      "size": 884170,
+      "sha256": "3b7b5425d5e0c0b3c027219c1b46666897b19cf8085acef3c41f9f82e643e300"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc103_1700000307.unity3d",
+      "size": 875090,
+      "sha256": "f93d897af5b9b81146e9bfc438dcb5ce11eab43af7b075862b64a2956a7b80dc"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc106_1611281156.unity3d",
+      "size": 816026,
+      "sha256": "783a0974b8ef0ce24398e0cbee00df28956554295b7e9ddcad01d856a962b8d5"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc106_1700000308.unity3d",
+      "size": 807236,
+      "sha256": "02189febec9489f37fca197ba59068817f2c9d5a98469ea378daf77164b0a0d1"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc107_1611281159.unity3d",
+      "size": 736118,
+      "sha256": "0087aa2ed6f42b3504d022d0a643da61fab28b631a769539ffdccbc76ca9f0c3"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sc107_1700000309.unity3d",
+      "size": 727166,
+      "sha256": "bccb15b69f7e82168ba09a3b47e282733d9385478e4c3fe16f125b5ec94c01e7"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca27_1611281219.unity3d",
+      "size": 722127,
+      "sha256": "830fd4caa6e0b152a36c0fc79a41af7d5e72971758ff1e5fc00ed1fa1687ef71"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca27_1700000310.unity3d",
+      "size": 713100,
+      "sha256": "9719f8f989fd551c61048afdb448c70250869ab18cac5e4298dbde53b527a6f7"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca85_1611281305.unity3d",
+      "size": 781432,
+      "sha256": "75dc15b1420dff00f3ecbb2b99fd14e559e1cb334a99482929f39101d481d4a1"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca85_1700000311.unity3d",
+      "size": 772779,
+      "sha256": "f1c1bed4f1099ff95487d0d13a4425b69a5939352d21be20febb807f53fb8d85"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca88_1611281312.unity3d",
+      "size": 782212,
+      "sha256": "36bbc4a67c90ba3f1aad9fa90f07d5b48aa2ba05037428ad211bb85a3aeecbb9"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca88_1700000312.unity3d",
+      "size": 772354,
+      "sha256": "98f2ea62f1dfcdbae9ed23ccbed5c3e9095877d28e91f0a6db0df371fecbb450"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca91_1611281318.unity3d",
+      "size": 742140,
+      "sha256": "3125999028684f55a0c1005d580b7564b5a348049694726018b24b87fc8018ca"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca91_1700000313.unity3d",
+      "size": 732980,
+      "sha256": "51b0429084da19a4c87848ccf00b52d732ade302e0384489e739b05e11ec304f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca93_1611281322.unity3d",
+      "size": 715838,
+      "sha256": "bca7e2ab34fc3f03475b2b6bed59d00481509e55a8b339d9bad129b5c95a81eb"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_sca93_1700000314.unity3d",
+      "size": 706657,
+      "sha256": "5ca393b690629046c51898cc12e086db3498f9db33e7263a533f15d3b983c8dd"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb04_1611281346.unity3d",
+      "size": 903349,
+      "sha256": "9d76fa9e381a79aa2d390c4b0c77e5bc1000d26714b552e6df98936d241c2ec4"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb04_1700000315.unity3d",
+      "size": 893394,
+      "sha256": "3e028402740e32dd86e21d6271d6a95217457a3e27f02808d034e3b85b980a52"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb06_1611281352.unity3d",
+      "size": 727407,
+      "sha256": "13f2ee823f3f43263f977ad7f853adb84446599f335cf4148e641b1259eac429"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb06_1700000316.unity3d",
+      "size": 716783,
+      "sha256": "9f1a3122ee8c355c2bafb9e99de26af6558f6b1e475cfe179ef1b5756f2cbb78"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb23_1611281370.unity3d",
+      "size": 816158,
+      "sha256": "adb27c3eeeb5252bb5e88efb662b950ac9549c2d66bb5138a44fae70183f11f3"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb23_1700000317.unity3d",
+      "size": 806708,
+      "sha256": "95086525cdeb83697f782a3f6caf29b5d9e8633c206eab4b3d45ec8624c81910"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb80_1611281415.unity3d",
+      "size": 782958,
+      "sha256": "73e903538bb8f0cda2ac631295ef39879bfd31553044f3c325df3a8b163779fa"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb80_1700000318.unity3d",
+      "size": 773492,
+      "sha256": "40c994a9fe9613f5935827045966c124fa0dc4b95e6c08b9284ed7fda0a82256"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb82_1611281422.unity3d",
+      "size": 787407,
+      "sha256": "a19db78a04a21bf903a3b7b03c1fa5d4d16260ec73bed58b310a0332231ce2c5"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb82_1700000319.unity3d",
+      "size": 778912,
+      "sha256": "397e6699256e2364278459cfa526e4e3a4b7dcbd0284e142c85dae8add79b32a"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb83_1611281426.unity3d",
+      "size": 833736,
+      "sha256": "691f2a7a67bcf71c91c529d2edc5fb177aab7d2df3ba0e0c541abb17bb06e855"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scb83_1700000320.unity3d",
+      "size": 823992,
+      "sha256": "61147b9b001ed01c057884bf18ce4da16b66862f463aaff3f9d3f7d0c33fa108"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc07_1611281466.unity3d",
+      "size": 713029,
+      "sha256": "4a124bd2f8f78dfe59c88f9659cd9c55ba65b7534813bbb087c27b8b7ce8162d"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc07_1700000321.unity3d",
+      "size": 705385,
+      "sha256": "0dd360122747f46ffb9beefbd3d4afe94493fae299f37eee5711e76bccc31503"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc09_1611281469.unity3d",
+      "size": 677805,
+      "sha256": "9f86d6e8b3d0eec91ca11014d11074d6a62dfff4004ed73bd6d665796fe95075"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc09_1700000322.unity3d",
+      "size": 667075,
+      "sha256": "76c6b280f58e06439517bd6a956d266964920037c447291eaa13fb5e5815d308"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc39_1611281475.unity3d",
+      "size": 945852,
+      "sha256": "df04b253458d11d7c89b44fc80d5d363a929f1ccb87cfeb6dcf747848597e3da"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc39_1700000323.unity3d",
+      "size": 936674,
+      "sha256": "a28d3d28046b317cbdbe1c9b9fe39cbb1f3cc0d1fb737a306abb6a2d5722482b"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc41_1611281482.unity3d",
+      "size": 743692,
+      "sha256": "f41a873a80323280261f89792f95a166085f88cd544b768c28c5b4ba162df35d"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc41_1700000324.unity3d",
+      "size": 734221,
+      "sha256": "e4b7ae5a2dac858464d580523ea1f6649bf092892db0f49292f7b8d3f6af5de4"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc58_1611281492.unity3d",
+      "size": 751196,
+      "sha256": "1c193abe087726abdbcb6f3c796d4ce775b9c73a25fc595af029dad03624e11b"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc58_1700000325.unity3d",
+      "size": 742280,
+      "sha256": "7cdb1a24b8f32b027d788dd0858cff5aaa11854c1b6bd5cf9f5db3144beb10e2"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc65_1611281495.unity3d",
+      "size": 723284,
+      "sha256": "63389ecd03a2ff0dbb6050ce2a79266e5b612e513ab97f35037b1530dc39641c"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scc65_1700000326.unity3d",
+      "size": 714957,
+      "sha256": "dee07e33b4a0eefb52ad61668f28716adcf9fc429052592ae0d3813247838a1f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scd02_1611281521.unity3d",
+      "size": 824993,
+      "sha256": "4a280ba09456227685e339e489f1c175ae0c7122084b1983c54bd6921dd905b5"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scd02_1700000327.unity3d",
+      "size": 817396,
+      "sha256": "6f2c3e52b24990d9d59d4f70cfe2bf723aade302d6c6a576f3257c2c7cc6d921"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scd40_1611281531.unity3d",
+      "size": 655081,
+      "sha256": "e6a4220bbe9a359d2a78271bd02f3e46f92475c7276877c37411879f678d2ee4"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scd40_1700000328.unity3d",
+      "size": 645095,
+      "sha256": "ab6a47055f8fed8f0d8ed4370911223d7d1d654f6cacdb8f4a6a79ebe9e7da80"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scd45_1611281534.unity3d",
+      "size": 704793,
+      "sha256": "ce788fa74c072b00cf9559a6eb7815f6232598fc0978fbcdc00e031e66811752"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_battle_char_scd45_1700000329.unity3d",
+      "size": 695613,
+      "sha256": "755ba577951ef7b8110367726e2af64d14f9a9cfbda89dbb491a898b1280e2d6"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oc008_jp7_1700000220.unity3d",
+      "size": 80619,
+      "sha256": "4d204a70566a6582b591061881addaf88e22eb7ba856cf60dd09b740b5a75eec"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oc008_jp7_1700000248.unity3d",
+      "size": 78490,
+      "sha256": "67dd7475f8700a36348ce448216dffe5cc9a5e2c0a1d7c51cce8837466bb2609"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oc008_jp7_1700000373.unity3d",
+      "size": 78490,
+      "sha256": "4dfb13c7bd64e4c56d2de4ea77cf1a19548e26e61f4a73746bb6479379cdb03b"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oca05_jp7_1700000221.unity3d",
+      "size": 51092,
+      "sha256": "952a5109ca377c057e5bd96b1324fad8acfd33f6f50a02adc27c543dac129425"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oca05_jp7_1700000249.unity3d",
+      "size": 48967,
+      "sha256": "5bba2c13bebedebbb07e589b4604e145adacdf82000b5801c5adb7a41f51f064"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oca05_jp7_1700000374.unity3d",
+      "size": 48967,
+      "sha256": "9ebcf0e95f94fbdbf88b8621dbb3f5d26ab22e14da1e9e0a40905488a1ce0617"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocb01_1569487844.unity3d",
+      "size": 60256,
+      "sha256": "29e2b1a0a2d720bcfbbf2160677aa7c66615184f3ded0e38656c5c28a7c23dff"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocb01_1700000330.unity3d",
+      "size": 58082,
+      "sha256": "0a1103403c501f656827cbf5e01b702abeca80163692d4710b2851c5da9437a0"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocb06_1579270165.unity3d",
+      "size": 43879,
+      "sha256": "46068b34d7d23cbfeb60321395f3f9a93a79595594f1b9429829c0f5ccd92314"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocb06_1700000331.unity3d",
+      "size": 41719,
+      "sha256": "63c93411a10fd81b45e3d250adc5affc8040f8c19da37328d45c85cd9bc6f86a"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocd01_jp7_1700000222.unity3d",
+      "size": 48052,
+      "sha256": "178e97418131f3d650b7053c3c72a05f4995eec9a392b344760ad6202b75b0fa"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocd01_jp7_1700000250.unity3d",
+      "size": 45833,
+      "sha256": "4a12e19446e360f601ba3a52203d35c4ac14c31b2510b6bbc43880b97e52251e"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocd01_jp7_1700000375.unity3d",
+      "size": 45833,
+      "sha256": "ce50186d55b19311b87e4b567bcf4c64b8dfc04fe944ac2ccdcb8544684c781c"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocd03_jp7_1700000223.unity3d",
+      "size": 47592,
+      "sha256": "9c4cfac79d68da86d9fef8801013364c74bbda1c07f032770ae3abd0e5ea64d7"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocd03_jp7_1700000251.unity3d",
+      "size": 45399,
+      "sha256": "445136ad5e3bf81043b8cce2edd68bdabae85558e810770f22e33e996ff52ef8"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_ocd03_jp7_1700000376.unity3d",
+      "size": 45399,
+      "sha256": "24f53ee3792630509f500b2d738dfc1d8c54e890753d80cf02aedab789fce9a8"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oce02_jp7_1700000224.unity3d",
+      "size": 38401,
+      "sha256": "dc3899676a0be90158a5892a9c6e946620b8239534682d9ed294412f45f8bbb3"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oce02_jp7_1700000252.unity3d",
+      "size": 36233,
+      "sha256": "eb9544efc4be2c123d9715ca9dab29907a47bbd80cf0c05b3ba42887f0838f6f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oce02_jp7_1700000377.unity3d",
+      "size": 36233,
+      "sha256": "d9529dfef9544e16bfb651266e8329c090809031100467600ba94abcbdb3d277"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oce04_jp7_1700000225.unity3d",
+      "size": 37931,
+      "sha256": "a96c3be04610f7ad206c68967a568eeeca7e2d4330bf7f0308254ae14185e8c5"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oce04_jp7_1700000253.unity3d",
+      "size": 35769,
+      "sha256": "b3e8702ef3eafa03678e26c81cde5bf0c8a588e307f99a7e3f4a8d27e9f88e2e"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_oce04_jp7_1700000378.unity3d",
+      "size": 35781,
+      "sha256": "4616b97ae6c7b7930e3701813fb54149d6a5eaa1afda841e2672df5c6be0301f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc099_1565245474.unity3d",
+      "size": 55776,
+      "sha256": "2b1dde6730fd954c04cb708e6cc49fb396e896ca289118f389740801e861fee3"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc099_1700000332.unity3d",
+      "size": 53535,
+      "sha256": "991ce32a609ea6f5fa02b854292703df5fcd55c8da03ac6517c828ebf11a36e0"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc100_1545727351.unity3d",
+      "size": 55608,
+      "sha256": "9df409cac2f2f76f12784b2403f50f5745a4ed61815cd8417e1a203003dba3aa"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc100_1700000333.unity3d",
+      "size": 53428,
+      "sha256": "eb0b446759424a4a3ff6c6e37ab22ef9bfa9fa5f58ebdefbc8808b72c01ad467"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc102_1561028821.unity3d",
+      "size": 52716,
+      "sha256": "56069a35a2cf139e85be4d3b49829f07d720dc24e9ac8c9da79576e9746db1d2"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc102_1700000334.unity3d",
+      "size": 50549,
+      "sha256": "63b71987788452b1d209d901d648b8070f48a92e7a04e4238db48fc0fec56b13"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc103_1566381640.unity3d",
+      "size": 56734,
+      "sha256": "6f6cb89e69b89b84741a79bcd0756b1f915b655342f515f98f3d840910823334"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc103_1700000335.unity3d",
+      "size": 54631,
+      "sha256": "0b0528d47b55236ae61197bf8da6f8214e354b3c5e106f9a05a2f1a900c00d0c"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc106_1568873702.unity3d",
+      "size": 38722,
+      "sha256": "3493ceff17dfc1a80c447c5055c69fed3f808aa6f69be21e661771efe0310d7d"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc106_1700000336.unity3d",
+      "size": 36499,
+      "sha256": "ad2d35925c6f721e87347713b49830225779ea0c9f4ab8e47df6a436be4a78b8"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc107_1571907919.unity3d",
+      "size": 41172,
+      "sha256": "924f1ff0384efe87dacb93fc3a21d9542ed6a51a10bcdfd5af09f72c0df789eb"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sc107_1700000337.unity3d",
+      "size": 39021,
+      "sha256": "1a020e868c6946b4ec84160ba294cf818b631725a0c57b83ba48d9d03a0ddc5b"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca27_1566381642.unity3d",
+      "size": 42293,
+      "sha256": "d91757a7f65180e1d602271546acde0eb0d238d9185e21da5c2139900eed0d85"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca27_1700000338.unity3d",
+      "size": 40106,
+      "sha256": "9c48ec0c2345546338b65cb3e493eda2cc737da629f256a2d2625bb390283cf5"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca85_1560151716.unity3d",
+      "size": 48282,
+      "sha256": "4cbcee5df360bfc1b1d2a013434f9cb9b69770536bf7aa04183049a176c59029"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca85_1700000339.unity3d",
+      "size": 46109,
+      "sha256": "1c4269dbff36dc2ae062be4dcfd80e562fab2a9de1b5c43e8eaf6a89397ad785"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca88_1556788639.unity3d",
+      "size": 55170,
+      "sha256": "bb47305e518e32ceb8031759b044271841c8e3ee3b63be38bfcbc81308c9937c"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca88_1700000340.unity3d",
+      "size": 53024,
+      "sha256": "bfa4e1955536cb6da4bbe1b3be39c1fc1de8a5a45485506a725ee646b3546159"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca91_1564023574.unity3d",
+      "size": 48498,
+      "sha256": "8d88c51612d406785406cc7ac460f39004d335327d27298a1cf21952352d2e9a"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca91_1700000341.unity3d",
+      "size": 46289,
+      "sha256": "7cb308cb462af7715733676b0375a3e60b2e884035f74fca4b505ab03ba17691"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca93_1548905085.unity3d",
+      "size": 51866,
+      "sha256": "a1dec6d70c8332dfab5b1d5a620d366ea41eadc0332b4443f3063f2ec372dff0"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sca93_1700000342.unity3d",
+      "size": 49694,
+      "sha256": "0005c0c0e6fd8fcefbea7c4f620d1e61ba2fa86c2b5207a9523e12dee9e53135"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb04_1557991502.unity3d",
+      "size": 40138,
+      "sha256": "a1fb45ed2b834e5dfd56f5ea562fb2cb8acb2fbcc897bacf7f0d0b43da292997"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb04_1700000343.unity3d",
+      "size": 37957,
+      "sha256": "e38fed259f1c27a5de21a072c5ffa496fc1205d8c6f7400c7436b9ee80ed5b29"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb06_1547627408.unity3d",
+      "size": 43211,
+      "sha256": "e8c3676e4a4cf264f9d60450372dd47f94bc9c33d590f147561c5c16b3bd82b1"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb06_1700000344.unity3d",
+      "size": 41014,
+      "sha256": "24577e46db2b8a29509710056903b4b12ab18715dcb6c060d1976d2584c2a589"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb23_1567589718.unity3d",
+      "size": 33939,
+      "sha256": "4247308a0b59530520d782b3f69c71d81a576f0ef560af9ea321972a8502a56b"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb23_1700000345.unity3d",
+      "size": 31742,
+      "sha256": "b9df2db25a736f6c418ede2f8c48c143b09543679f760e8b9bac3fdd2bc7f07f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb80_1552370930.unity3d",
+      "size": 55728,
+      "sha256": "5eb0ede59cac42022dceffaab62e7069f4753711ea88899ea8f4c546e3e4e789"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb80_1700000346.unity3d",
+      "size": 53506,
+      "sha256": "13523ef7c6894502f95dfb82b59165a8e67bc3ecb46beab094f6f114c66063c0"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb82_1555574557.unity3d",
+      "size": 43418,
+      "sha256": "c59d252fe98871875d82039465d583484cdb76dc6f87fa71fffb7a760b4b5b70"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb82_1700000347.unity3d",
+      "size": 41233,
+      "sha256": "f8fb0a5fb9f320e6b025cb0ad9ef7de01a2ca9f60c54500bc359880642873798"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb83_1553137812.unity3d",
+      "size": 59917,
+      "sha256": "138032cbc176d5d53fc43e87934a518ac8ee18b0823b83a449dcfa7210aa92b5"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scb83_1700000348.unity3d",
+      "size": 57663,
+      "sha256": "cbf4431b3b723a10ecc98ee9677706b9a570249025d8383d2d713aab63f8fd80"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc07_1561604219.unity3d",
+      "size": 34167,
+      "sha256": "c05d8913f7ac477b0e23498feeab8781754bd05b8230d2b74cad16e37029e097"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc07_1700000349.unity3d",
+      "size": 32001,
+      "sha256": "25dd37a63ecbd39ad754f98609fff7bb91d286f68c42fed8ac55d3012fa8f821"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc09_1570093284.unity3d",
+      "size": 34809,
+      "sha256": "9583349a3af187a5653e419e2445756ca5d273ee6b169fce995c3240dba9bf9e"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc09_1700000350.unity3d",
+      "size": 32649,
+      "sha256": "45d1544e01d5a7b67b4c20277e1b8fe7af49941e47ec989bc718586a9809195a"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc39_1604467557.unity3d",
+      "size": 45812,
+      "sha256": "a76a2a1e38dafab54499adcad5766d1536fdba124a39f78ba8f6c83f16f54349"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc39_1700000351.unity3d",
+      "size": 43668,
+      "sha256": "ae0fe9edb5621eb0585f6599f8990a0ad15d0ea7fefe475ff00bffc0b1456234"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc41_1551252408.unity3d",
+      "size": 50089,
+      "sha256": "f785e7b9f94b18c6c13f2a3eb28eae99119e53a04de2c82ef7ca13e406417332"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc41_1700000352.unity3d",
+      "size": 47876,
+      "sha256": "909118541b656765eb62c06fb42014ec175a6c4a6559da6d6c3e7018e4e56604"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc58_1555574559.unity3d",
+      "size": 43011,
+      "sha256": "6294357cf02adae91e08ea0af1680be04b55c8f827425a1bae810731ad9892ab"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc58_1700000353.unity3d",
+      "size": 40831,
+      "sha256": "2eddb6b4eb3b0ba259737690d5a13a2e99745bb8b4fe60b3c75508a5c1557681"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc65_1562145883.unity3d",
+      "size": 40825,
+      "sha256": "720b71b10b938341c5781ed76dd37b869cee113de744c3b690b327c3636ffb97"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scc65_1700000354.unity3d",
+      "size": 38633,
+      "sha256": "fd6f65b6989d3c8a6455c76429a431f10389866ba218aea82ff74ecfc22db369"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scd02_1571304642.unity3d",
+      "size": 42398,
+      "sha256": "b28986b3fa9fe4eeaa7f3fe27f53f89de789599e583ec0dc213e7939bcdfaa06"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scd02_1700000355.unity3d",
+      "size": 40182,
+      "sha256": "d0d62092c54df9c391871616d2a94b3ac09b935e0870918efb226e8f52e44858"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scd40_1563416679.unity3d",
+      "size": 33482,
+      "sha256": "15069baaacc8efa8f731957880cd4bd1ccc83261da0bca721e65c264c413ff68"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scd40_1700000356.unity3d",
+      "size": 31271,
+      "sha256": "0774d05a7b650eec9dd9f4436299abfa3b31edf6aad9782303b965600325766b"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scd45_1564565299.unity3d",
+      "size": 31475,
+      "sha256": "4d7861d285f2678d3a01902113941e7e051a6f528ee5f98178549e8d51f062df"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_scd45_1700000357.unity3d",
+      "size": 29296,
+      "sha256": "3905e340950285ce4b7403620e17e92d0424b42cf4de3fc5ab55f3550c491fc0"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st058_jp7_1700000359.unity3d",
+      "size": 34383,
+      "sha256": "1a85a7dd8b1f273b17f44515cec4c972cf30cef178fb6076988213713192dccf"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st058_jp7_1700000383.unity3d",
+      "size": 36556,
+      "sha256": "44d97a6da85143a532a2ce2f332c9f38c88fd24aaa6915a99e36e8dc319ef6fe"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st058_jp7_1700000434.unity3d",
+      "size": 34383,
+      "sha256": "1a85a7dd8b1f273b17f44515cec4c972cf30cef178fb6076988213713192dccf"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st058_jp7_1700000435.unity3d",
+      "size": 34383,
+      "sha256": "1a85a7dd8b1f273b17f44515cec4c972cf30cef178fb6076988213713192dccf"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st059_jp7_1700000360.unity3d",
+      "size": 31280,
+      "sha256": "9a82dd7a41604c022464b2414d99b1ed6bc19a1b929d5ebf1ccf3482cb5f067f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st059_jp7_1700000384.unity3d",
+      "size": 33452,
+      "sha256": "e708b0a0b16d27ed43dc6bb6ac2e07ea7765ba52bfd6c9c3874671617fc42fa2"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st059_jp7_1700000436.unity3d",
+      "size": 31280,
+      "sha256": "9a82dd7a41604c022464b2414d99b1ed6bc19a1b929d5ebf1ccf3482cb5f067f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st059_jp7_1700000437.unity3d",
+      "size": 31280,
+      "sha256": "9a82dd7a41604c022464b2414d99b1ed6bc19a1b929d5ebf1ccf3482cb5f067f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st063_jp7_1700000226.unity3d",
+      "size": 47807,
+      "sha256": "4327ab9d43af590c8af09698bfa846d7f5bff660f043669bc5e10b5528024289"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st063_jp7_1700000254.unity3d",
+      "size": 45619,
+      "sha256": "626b75387adddba9a353f30d637c01d0aefc6262f611d850a29df50bd0817f97"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st064_jp7_1700000227.unity3d",
+      "size": 39142,
+      "sha256": "dd78df24ea0bff3a7f495e293f54da73db69a19aea7670e9b0b935ec65354124"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st064_jp7_1700000255.unity3d",
+      "size": 36964,
+      "sha256": "b6a8daf04e7dd65bdf0e2c170f8e8e5b1b4cbf798c5b190ec3f3ce65f69d59e1"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st065_jp7_1700000228.unity3d",
+      "size": 39667,
+      "sha256": "4cc8cf197e961e7779ed6c30d43a6fec18fb85da5978eab228d348ee174f9406"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_st065_jp7_1700000256.unity3d",
+      "size": 37509,
+      "sha256": "a6c8bc1d679249c9c916d7745a16ace9019362a8440075f7712ba2b3a2bffd0f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sta61_jp7_1700000229.unity3d",
+      "size": 40441,
+      "sha256": "4c8b267db836242e8d3554918bdeb6914929a36016d385f9eb2fca492539707f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sta61_jp7_1700000257.unity3d",
+      "size": 38271,
+      "sha256": "ea1ab3eef9a2cf55aeed827c1c0887b09287d2b56c289b95e37107a85dc3548d"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_character_bust_sta61_jp7_1700000379.unity3d",
+      "size": 38271,
+      "sha256": "46c6bf30878cf2dfbed9c2032630c99a6deadcbe264e73bc5554defd809e5a96"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_1_1700000191.unity3d",
+      "size": 1131986,
+      "sha256": "840cdd327e5716a126c1f8ad4d1198507c39a05bc9b1f327f3e4a55c5052de06"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_2_1700000188.unity3d",
+      "size": 844035,
+      "sha256": "bd8d5504a4bc20650369721628d72afd343f6732f3b81ccc1fc1e2ee59b7c677"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_2_1700000191.unity3d",
+      "size": 1111754,
+      "sha256": "8d3781961e7a0a92a7ab05a45f5f461ebe0a26a7439ea2b0f3b1a4b219ae8a12"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_2_1700000194.unity3d",
+      "size": 844035,
+      "sha256": "bd8d5504a4bc20650369721628d72afd343f6732f3b81ccc1fc1e2ee59b7c677"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_3_1700000191.unity3d",
+      "size": 1165476,
+      "sha256": "f68d5c731d94f83e6777922bd2e8ab957d90e1b0f0cee1b99a087acf28265f9f"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_3_1700000194.unity3d",
+      "size": 1499837,
+      "sha256": "79418953ed07876f5e8cc4a2b300c02d94eb841e3c461b4d9bb337d5121c67e2"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_3_1700000195.unity3d",
+      "size": 1608729,
+      "sha256": "7176f375d13d045106c4d70da752dd268dd3fd6f7df5bcb79cbd58b8f1ab5368"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_8_1700000189.unity3d",
+      "size": 1574571,
+      "sha256": "5ae10bef79a2edaa9fefcfa139edbbb6cbe52319e394b02d460fee283c3954ae"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_single_atlases_1_1700000420.unity3d",
+      "size": 3635775,
+      "sha256": "6898480140d6accd9f57c15d53cd8b1e0e3bebad87de8ff9c705e0f389ee6209"
+    },
+    {
+      "path": "ngui/prefabs/panels/ngui_panel_rewardnotifier_1700000187.unity3d",
+      "size": 80397,
+      "sha256": "33d945130cf777cee30f0e2a3cd931143d456888ab8673cfb41c01837f10027f"
+    }
+  ],
+  "overlays": [
+    {
+      "path": "battle-rosters.json",
+      "size": 1776962,
+      "sha256": "aa960487f265673c926ec79de84764c9f37c3b040795b3abf6017c310a59171b"
+    },
+    {
+      "path": "social.json",
+      "size": 42395,
+      "sha256": "5966e17cf1b3feaba70813f5fbf20b259d4aad531bde836b169626595cdd70f9"
+    }
+  ]
+}
