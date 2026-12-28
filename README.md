@@ -27,6 +27,13 @@ sha256（2026-12-27，**v0.0.4**：回到单 App `com.bilibili.xzgj.offline` + �
 
 > 首次点图标如果弹「获取服务器列表失败」，是首启释放 patchroot + .NET 运行时初始化还没完成：点「确定」重试即可（新版已把等待从 10s 加到 90s，新装应不再出现，但该修复还没在全新安装上复测）。
 
+## 获取官方 1.2.8 APK
+
+- 官方原链接：https://pkg.biligame.com/games/yxcsxzgj_1.2.8_20200423_102210_da04d.apk
+- 夸克网盘补档：https://pan.quark.cn/s/aa0b3fee8f24?pwd=gmUk （提取码：`gmUk`）
+
+重新构建客户端时，把 APK 放到主仓库的 `raw/yxcsxzgj_1.2.8_20200423.apk`（`scripts/build_client_apk.ps1` 的 `$StarTrackRoot` 下）。
+
 ## 架构
 
 ```
