@@ -118,7 +118,8 @@ namespace Game.Console
 				Debug.LogWarning("save console: templates not found");
 				return;
 			}
-			UISaveConsole saveConsole = UISaveConsole.Create(transform, bgTemplate.gameObject, buttonTemplate.gameObject);
+			UIPanel panelTemplate = serverConsole.GetComponent<UIPanel>();
+			UISaveConsole saveConsole = UISaveConsole.Create(transform, bgTemplate.gameObject, buttonTemplate.gameObject, panelTemplate);
 			AddRuntimeConsole(saveConsole.gameObject, "存档");
 		}
 

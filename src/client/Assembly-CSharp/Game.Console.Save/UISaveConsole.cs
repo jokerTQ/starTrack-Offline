@@ -12,7 +12,8 @@ namespace Game.Console.Save
 	/// GM 控制台的一页「存档 / 读档」：三个固定槽位，把当前账号在服务端的整份存档（save 库里的
 	/// aggregate）拍成 save_snapshot 里的 mark，之后可以一键读回那个时刻。
 	///
-	/// 官方 Prefab（ngui_ConsoleManager）里没有这一页，所以整页是运行时拼的：背景拷
+	/// 官方 Prefab（ngui_ConsoleManager）里没有这一页，所以整页是运行时拼的：页根自己挂一个 UIPanel
+	/// （官方每页根节点都带 UIPanel+layer 9，缺了它 NGUI 控件找不到 panel 就整页空白），背景拷
 	/// 7 ServerConsole/Sprite_bg，按钮拷 1 TitanConsole/Console/enter_btn，标题/说明/状态文字也用
 	/// 同一个按钮克隆，把 UIButton、UISprite、BoxCollider 关掉，只留它下面那个 UILabel。
 	///
@@ -58,16 +59,34 @@ namespace Game.Console.Save
 		}
 
 		/// <summary>由 ConsoleManager 调用：建面板、拼控件，先关着，等用户点页签。</summary>
-		public static UISaveConsole Create(Transform parent, GameObject bgTemplate, GameObject buttonTemplate)
+		public static UISaveConsole Create(Transform parent, GameObject bgTemplate, GameObject buttonTemplate, UIPanel panelTemplate)
 		{
 			GameObject go = new GameObject("8 SaveConsole");
+			// 官方每个控制台页（7 ServerConsole / 1 TitanConsole 等）的根节点都自带一个 UIPanel 且 layer=9(UI)。
+			// NGUI 的 UISprite/UILabel 只把顶点填进「最近的祖先 UIPanel」：本页是运行时新建的，
+			// 若不补 UIPanel，UIWidget.CreatePanel() 会走到 UIPanel.Find(createIfMissing:true)
+			// 跑到 UI Root 下抓一个不相干的 panel（或另建 UI Root/Camera），结果页签在、内容全画不出来（空白页）。
+			go.layer = bgTemplate != null ? bgTemplate.layer : 9;
 			go.transform.SetParent(parent, worldPositionStays: false);
 			go.transform.localPosition = Vector3.zero;
 			go.transform.localRotation = Quaternion.identity;
 			go.transform.localScale = Vector3.one;
+			UIPanel panel = go.AddComponent<UIPanel>();
+			if (panelTemplate != null)
+			{
+				// 跟其它控制台页的 panel 同级同参（各页互斥显示，同 depth 不会打架）
+				panel.depth = panelTemplate.depth;
+				panel.clipping = panelTemplate.clipping;
+				panel.alpha = panelTemplate.alpha;
+				panel.sortingOrder = panelTemplate.sortingOrder;
+			}
+			else
+			{
+				panel.depth = UIPanel.nextUnusedDepth;
+			}
+			go.SetActive(false);
 			UISaveConsole ui = go.AddComponent<UISaveConsole>();
 			ui.Build(bgTemplate, buttonTemplate);
-			go.SetActive(false);
 			return ui;
 		}
 
@@ -94,13 +113,13 @@ namespace Game.Console.Save
 			for (int i = 0; i < SlotCount; i++)
 			{
 				float y = 166f - i * 78f;
-				_slotInfo[i] = MakeText(buttonTemplate, "Slot" + (i + 1), new Vector3(-175f, y, 0f), 430, 44, 18,
+				_slotInfo[i] = MakeText(buttonTemplate, "Slot" + (i + 1), new Vector3(-340f, y, 0f), 420, 34, 18,
 					NGUIText.Alignment.Left, string.Empty, Color.white);
 
 				int slot = i;
 				_slotInfo[i].text = SlotPrefix + (slot + 1) + "：…";
 
-				GameObject saveGo = MakeButton(buttonTemplate, "Save" + (i + 1), new Vector3(120f, y, 0f), "存档" + (i + 1));
+				GameObject saveGo = MakeButton(buttonTemplate, "Save" + (i + 1), new Vector3(180f, y, 0f), "存档" + (slot + 1));
 				UIButton saveBtn = saveGo.GetComponent<UIButton>();
 				if (saveBtn != null)
 				{
@@ -110,7 +129,7 @@ namespace Game.Console.Save
 					});
 				}
 
-				GameObject loadGo = MakeButton(buttonTemplate, "Load" + (i + 1), new Vector3(235f, y, 0f), "读档" + (i + 1));
+				GameObject loadGo = MakeButton(buttonTemplate, "Load" + (i + 1), new Vector3(305f, y, 0f), "读档" + (slot + 1));
 				UIButton loadBtn = loadGo.GetComponent<UIButton>();
 				if (loadBtn != null)
 				{
@@ -134,11 +153,20 @@ namespace Game.Console.Save
 			UISprite sprite = go.GetComponent<UISprite>();
 			if (sprite != null)
 			{
+				sprite.width = 100;
+				sprite.height = 34;
 				sprite.depth = 5;
+				NGUITools.UpdateWidgetCollider(go, considerInactive: true);
 			}
 			UILabel label = go.GetComponentInChildren<UILabel>();
 			if (label != null)
 			{
+				label.pivot = UIWidget.Pivot.Center;
+				label.transform.localPosition = Vector3.zero;
+				label.alignment = NGUIText.Alignment.Center;
+				label.width = 100;
+				label.height = 34;
+				label.fontSize = 18;
 				label.depth = 6;
 				label.text = text;
 			}
@@ -171,6 +199,8 @@ namespace Game.Console.Save
 			}
 
 			UILabel label = go.GetComponentInChildren<UILabel>();
+			label.pivot = alignment == NGUIText.Alignment.Left ? UIWidget.Pivot.Left : UIWidget.Pivot.Center;
+			label.transform.localPosition = Vector3.zero;
 			label.alignment = alignment;
 			label.width = width;
 			label.height = height;
