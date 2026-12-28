@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "package": "com.bilibili.xzgj.offline",
+  "versionCode": 323,
+  "versionName": "1.2.8",
+  "tag": "v0.0.6",
+  "generatedAt": "2026-12-28T16:30:28Z",
+  "apk": {
+    "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.6/StarTrack-Offline-1.2.8.apk",
+    "size": 1545336082,
+    "sha256": "7c52c4c6fd7a7bbb4f18a76f372f85b5ac5788cd3569d8fc70f79bd75b35f066"
+  },
+  "patches": [
+    {
+      "fromVersionCode": 322,
+      "fromSize": 1545319698,
+      "fromSha256": "d62c3e2f10984514f21d52971a221c47b8577cdacd566307639497301b6ea33b",
+      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.6/StarTrack-Offline-1.2.8-vc322-to-323.stap",
+      "size": 18582818,
+      "sha256": "dccf815d8b2cd10c6d0700d213ff2a0a983c5a743e49fbea8639a5ea6925f49a"
+    }
+  ]
+}
