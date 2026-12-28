@@ -119,8 +119,21 @@ namespace Game.Console
 				return;
 			}
 			UIPanel panelTemplate = serverConsole.GetComponent<UIPanel>();
-			UISaveConsole saveConsole = UISaveConsole.Create(transform, bgTemplate.gameObject, buttonTemplate.gameObject, panelTemplate);
-			AddRuntimeConsole(saveConsole.gameObject, "存档");
+			try
+			{
+				UISaveConsole saveConsole = UISaveConsole.Create(transform, bgTemplate.gameObject, buttonTemplate.gameObject, panelTemplate);
+				AddRuntimeConsole(saveConsole.gameObject, "存档");
+			}
+			catch (System.Exception ex)
+			{
+				// 存档页是运行时拼的，任何异常都只跳过这一页，不能把 Start 里其它页签的初始化带崩。
+				Debug.LogWarning("save console: install failed: " + ex);
+				Transform broken = transform.Find("8 SaveConsole");
+				if (broken != null)
+				{
+					Object.Destroy(broken.gameObject);
+				}
+			}
 		}
 
 		/// <summary>
@@ -136,7 +149,7 @@ namespace Game.Console
 			tab.OnClickCb = switchConsole;
 			tab.transform.SetParent(_grid.transform, worldPositionStays: false);
 			_grid.AddChild(tab.transform);
-			UILabel label = tab.GetComponentInChildren<UILabel>();
+			UILabel label = FindLabel(tab.gameObject);
 			if (label != null)
 			{
 				label.text = tabText;
@@ -144,6 +157,28 @@ namespace Game.Console
 			return id;
 		}
 
+		private static UILabel FindLabel(GameObject root)
+		{
+			if (root == null)
+			{
+				return null;
+			}
+			UILabel label = root.GetComponent<UILabel>();
+			if (label != null)
+			{
+				return label;
+			}
+			Transform tr = root.transform;
+			for (int i = 0; i < tr.childCount; i++)
+			{
+				label = FindLabel(tr.GetChild(i).gameObject);
+				if (label != null)
+				{
+					return label;
+				}
+			}
+			return null;
+		}
 		private void Update()
 		{
 			if (_isEnable)

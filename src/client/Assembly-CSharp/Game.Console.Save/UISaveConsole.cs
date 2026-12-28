@@ -84,6 +84,8 @@ namespace Game.Console.Save
 			{
 				panel.depth = UIPanel.nextUnusedDepth;
 			}
+			// 先在 inactive 状态下拼控件再整体亮出来：这页根节点默认是关着的（等用户点页签才 SetActive(true)），
+			// 克隆模板也在 inactive 层级下，所以找 UILabel 走 FindLabel() 递归遍历（老版 Unity 的 GetComponentInChildren 找不到 inactive 对象）。
 			go.SetActive(false);
 			UISaveConsole ui = go.AddComponent<UISaveConsole>();
 			ui.Build(bgTemplate, buttonTemplate);
@@ -117,7 +119,10 @@ namespace Game.Console.Save
 					NGUIText.Alignment.Left, string.Empty, Color.white);
 
 				int slot = i;
-				_slotInfo[i].text = SlotPrefix + (slot + 1) + "：…";
+				if (_slotInfo[i] != null)
+				{
+					_slotInfo[i].text = SlotPrefix + (slot + 1) + "：…";
+				}
 
 				GameObject saveGo = MakeButton(buttonTemplate, "Save" + (i + 1), new Vector3(180f, y, 0f), "存档" + (slot + 1));
 				UIButton saveBtn = saveGo.GetComponent<UIButton>();
@@ -144,6 +149,30 @@ namespace Game.Console.Save
 				NGUIText.Alignment.Center, string.Empty, new Color(1f, 0.95f, 0.6f));
 		}
 
+		/// <summary>递归找根节点或其子节点的 UILabel；不依赖 GetComponentInChildren 的 active 限制（本页此时是 inactive 的）。</summary>
+		private static UILabel FindLabel(GameObject root)
+		{
+			if (root == null)
+			{
+				return null;
+			}
+			UILabel label = root.GetComponent<UILabel>();
+			if (label != null)
+			{
+				return label;
+			}
+			Transform tr = root.transform;
+			for (int i = 0; i < tr.childCount; i++)
+			{
+				label = FindLabel(tr.GetChild(i).gameObject);
+				if (label != null)
+				{
+					return label;
+				}
+			}
+			return null;
+		}
+
 		private GameObject MakeButton(GameObject buttonTemplate, string name, Vector3 pos, string text)
 		{
 			GameObject go = Instantiate(buttonTemplate) as GameObject;
@@ -158,7 +187,7 @@ namespace Game.Console.Save
 				sprite.depth = 5;
 				NGUITools.UpdateWidgetCollider(go, considerInactive: true);
 			}
-			UILabel label = go.GetComponentInChildren<UILabel>();
+			UILabel label = FindLabel(go);
 			if (label != null)
 			{
 				label.pivot = UIWidget.Pivot.Center;
@@ -198,7 +227,16 @@ namespace Game.Console.Save
 				collider.enabled = false;
 			}
 
-			UILabel label = go.GetComponentInChildren<UILabel>();
+			// 本页根节点此刻是 SetActive(false) 状态，克隆出来的模板也在 inactive 层级下：老版 Unity 的
+			// GetComponentInChildren 只找 active 对象会直接返回 null（还没有 includeInactive 重载），
+			// 后面 label.pivot 就抛 NullReferenceException，整个 InstallSaveConsole 中断，
+			// 第 8 个页签根本不会被挂上去（上一版“页签消失”就是这么来的）。所以用 FindLabel 递归找。
+			UILabel label = FindLabel(go);
+			if (label == null)
+			{
+				Debug.LogWarning("save console: label template missing on " + buttonTemplate.name);
+				return null;
+			}
 			label.pivot = alignment == NGUIText.Alignment.Left ? UIWidget.Pivot.Left : UIWidget.Pivot.Center;
 			label.transform.localPosition = Vector3.zero;
 			label.alignment = alignment;
