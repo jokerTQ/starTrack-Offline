@@ -20,6 +20,8 @@ sha256（2026-12-27，**v0.0.3 ⚠️ 已作废，勿用**：误用 `build_serve
 
 sha256（2026-12-27，**v0.0.4**：回到单 App `com.bilibili.xzgj.offline` + 离线专用 keystore（与 v0.0.1/v0.0.2 同包同签名，可覆盖安装、旧存档续用）。功能同 v0.0.3：`assets/data` overlay（`battle-rosters.json`、`social.json`，`merge_into_client_apk.py` 现会合并进单包，`OfflineServerRuntime.ReleaseDataOverlays` 首启释放并跳过客户端自带的 `assets/data/battle_asset/` 目录）；支线 160 剧情战板修复；主线 103 点行不预播 AVG（design `design_bin_1_1700000191` + holderVersion 1586316135 + `PatchTreeIsCurrent` 过期重释放）；GM 通道 `save list|put|load|del`（控制台第 8 页签内容区仍空白，待修））：`0313C0E795DAF6ABFE72721A0DD359C446862291AE4B0B7933C03961D921BDE4`（1,528,672,365 字节 / 1457.9 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / 证书 SHA-256 `ba03319e…858373`；zip 4425 条目含 344 个 `assets/patchroot/*` 与 `assets/data/{battle-rosters,social}.json`）
 
+sha256（2026-12-28，**第一层资源热更（待发版，未打 tag）**：宿主新增 `PatchUpdater`，启动后台检查 GitHub `patch` 分支 manifest 并按文件热更 `patchroot` 与 `filesDir/data` overlay；`PatchTreeIsCurrent` 改为数值比较支持本地树高于内置树；新增 `scripts/publish_patch.py` 维护 manifest / prerelease 资产；已向 `origin/patch` 推送基线 revision 0；模拟器实测 r1 增/改 4 文件 + 1 overlay 后客户端弹「此次下载资源容量为 2 MB」确认框、确认后加载新 design bundle 正常。资源变动只需 `publish_patch.py`，不再重装整包；宿主/客户端代码改动仍需新 APK）：`D62C3E2F10984514F21D52971A221C47B8577CDACD566307639497301B6EA33B`（1,545,319,698 字节 / 1473.7 MB，与 v0.0.5 同体积；`package com.bilibili.xzgj.offline` / versionCode 322 / versionName 1.2.8；离线 keystore 签名；内嵌 `lib/x86/libxamarin-app.so` md5 `18315d2d48283c1a8b49a061b3016d5b`）
+
 sha256（2026-12-28，**v0.0.5**：同步联机版活动卡池改动——1.2.3 官方 APK 原生 `ui_gacha_banner` 封面（`design_bin_1_1700000195` / `nguiatlases_gacha_3_1700000195`，`gacha_2` 保持 194）、holder 更新、`holderVersion=1586316136` 触发已装设备重新释放 patchroot；同时同步离线服务端 `gacha.json` / `gacha-schedule.json` / `role-shop.json`（剔除 8 名原皮假五星、修复重复玲池与排期，离线池表与联机版 `720505c` 一致）；精简 patchroot 355 文件 / 373.3 MB）：`A9008FDD18475E722041E5624092CDB9D8C0898B75425C1BFD772581BB64C709`（1,545,303,314 字节 / 1473.7 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / versionCode 322 versionName 1.2.8；zip 4436 条目含 355 个 `assets/patchroot/*`；内嵌 `StarTrack.OfflineCore.dll` 的 gacha/schedule/role-shop SHA-256 与主仓库一致）
 
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
@@ -35,6 +37,29 @@ sha256（2026-12-28，**v0.0.5**：同步联机版活动卡池改动——1.2.3 
 - 夸克网盘补档：https://pan.quark.cn/s/aa0b3fee8f24?pwd=gmUk （提取码：`gmUk`）
 
 重新构建客户端时，把 APK 放到主仓库的 `raw/yxcsxzgj_1.2.8_20200423.apk`（`scripts/build_client_apk.ps1` 的 `$StarTrackRoot` 下）。
+
+## 资源热更（第一层：按文件更新 patchroot + overlay，不重装 APK）
+
+适用于只改了资源（`design` / `ngui` / `art` / `audio` / `data` bundle、`holder`、`holderVersion`）或服务端 `work/data/*.json` overlay 的发版；**宿主机/客户端代码（.dll/.dex/.so）改动仍需打新 APK**。不需要额外权限：宿主进程已有网络权限，检查在 `:offline` 进程后台做，失败静默不影响进游戏。
+
+- **源**：GitHub 仓库 `patch` 分支根目录的 `manifest.json`（默认依次尝试 `https://raw.githubusercontent.com/jokerTQ/starTrack-Offline/patch/manifest.json`、`https://github.com/jokerTQ/starTrack-Offline/raw/patch/manifest.json`，各 15s 超时；用 `patch-source.txt` 可覆盖，见下）。发布机需 `gh auth login`（或 `GH_TOKEN`）。
+- **manifest（schema=1）**：`{schema, revision, clientVersion, holderVersion, generatedAt, downloadBase, files:[{path,size,sha256,tag?,asset?}], overlays:[{path,size,sha256,tag?,asset?}]}`。`clientVersion` 固定 `1.2.8`；`path` 相对 `patchroot/assets`（如 `design/design_bin_1_1700000196.unity3d`），overlay `path` 是 `filesDir/data/` 下的文件名（如 `social.json`）。基线（首建 rev 0）所有条目无 `tag/asset` 表示「APK 内置即该版本，不下载」。
+- **发布（改了资源/overlay 后）**：
+  ```powershell
+  python scripts\publish_patch.py --dry-run   # 先看 diff：revision、变更/新增文件列表、大小
+  python scripts\publish_patch.py             # 上传变更文件到 Release 资产 + 推新 manifest 到 origin/patch
+  ```
+  - 对比 `work/patchroot-lite/assets` + `work/data/*.json` 与远端 `origin/patch:manifest.json`，只上传新增/内容变化的文件（未变条目沿用原 `tag/asset`）；无变化直接退出；`-<rev>` Release 为 prerelease `patch-r<rev>`，资产名把路径 `/` 换成 `__`，overlay 加 `data__` 前缀，下载走到 `releases/download/patch-r<rev>/<asset>`。
+  - 首建基线：`python scripts\publish_patch.py --baseline`（不上传文件，只写 manifest；仓库已存在 rev0 基线）。其它参数：`--tree`/`--data`/`--revision`/`--client-version`。
+  - manifest 用 git plumbing 推 `patch` 分支（`hash-object`/`mktree`/`commit-tree`/`update-ref` + `push`），不碰 main 工作区；同时写本地副本 `dist/patch-manifest.json`。
+- **客户端更新流程（`PatchUpdater`，`OfflineServerRuntime.StartPatchUpdateChecker` 启动后后台执行）**：
+  1. 读 manifest，校验 `schema=1`、`clientVersion`、`revision >` 本地 `patchroot/patch.revision`（缺失当 0）、`manifest.holderVersion >=` 本地 `holderVersion.txt`（纯数字比较）。
+  2. 按 `sha256` 挑出与本地不一致/缺失的条目；基线无 `tag/asset` 的条目只检查文件是否存在。检查可用空间（需求 + 64 MB 余量）。
+  3. 文件下到 `<patchroot>/.update/`（overlay 先下到 `filesDir/data/.stg-<sha>.part` 同目录 rename），逐个校验 size+sha256，再按「普通资源 → `holder/assetbundleHolder.unity3d` → `holder/holderVersion.txt` → overlays → `patch.revision`」顺序原子替换（`File.Replace`/`Move`）。任何一步失败/取消都清理临时文件，旧树不受影响。
+  4. 成功后发通知栏「资源更新 rN 已下载（k 个文件，X MB），重启游戏后生效」，日志 `patch update applied: …`；重启后客户端照常从本地 `127.0.0.1:8090/patch/holder/...` 拉 holder，现有 `DownloadPatchInitiator.DownloadAllAndSave` 发现 holder 里 bundle 版本更新，自动弹「此次下载资源容量为 X MB，请按确认后继续」，确认后只下变化 bundle 到 `persistentDataPath`。
+  5. 启动时若本地树 `holderVersion >=` APK 内置，`PatchTreeIsCurrent` 保留本地树（不再被过期判定清掉重新解压旧树）；新 APK 内置版本更高时照旧覆盖本地树。
+- **`patch-source.txt`（调试/自建源）**：放 `{externalFilesDir}/patch-source.txt` 或 `{FilesDir}/patch-source.txt`，每行一个 manifest URL（优先 `http://`，其次 `https`），必须存在且可读才启用；不写时用上面的默认 GitHub 地址。测热更时可指向本地 `http://127.0.0.1:8765/manifest.json` + `adb reverse tcp:8765 tcp:8765`。
+- **日志**（`server.log`，均经 ILogger 单线程写，不会乱码）：`patch manifest <url> failed: …`（某个候选源不通，继续下一个）、`patch update check failed: …`（全部失败/校验失败，静默放弃）、`patch update applied: 资源更新 rN 已下载（…）`。
 
 ## 架构
 
@@ -83,6 +108,7 @@ com.bilibili.xzgj.offline（唯一 APK，合并后）
   - `build_server_apk.ps1` — dotnet publish 宿主（net8.0-android Release，**只产合并模板**，不带 client.apk/patchroot，不往 dist 写）→ `...\publish\com.startrack.offline.server-Signed.apk`
   - `prune_patchroot.py` — 从主仓库 `work/patchroot/assets` 剔掉与客户端 APK 相同的文件 → `work/patchroot-lite/assets`
   - `patch_login_bonus_display.py` — 修 design 热更包里 `LoginBonusGroupDisplay_CNAN` 的自造 group 8 行分隔符（见下）
+  - `publish_patch.py` — 资源热更发布：扫描 `work/patchroot-lite/assets` + `work/data/*.json` 与 `origin/patch:manifest.json` diff，把变更文件作为 prerelease 资产上传并用 git plumbing 推 `patch` 分支 manifest（详见「资源热更」）
   - `merge_into_client_apk.py` + `axml.py` — 把宿主 `lib/ assemblies/ classes2.dex / assets/data/** overlay / manifest 节点 / assets/patchroot` 合并进客户端 APK（含自写 AXML 解析/回写与 manifest 属性按资源 id 排序）
   - `build_merged_apk.ps1` — 合并 → zipalign → apksigner → verify / aapt2 badging → `dist/StarTrack-Offline-1.2.8.apk`
   - `patch_manifest_sdk.py` — 旧分体时代给宿主 manifest 打补丁的脚本（合并版沿用其产出，仍保留）

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using Android.Content;
 using Microsoft.Extensions.Configuration;
@@ -24,6 +25,7 @@ public sealed class OfflineServerRuntime : IDisposable
 {
     private const string PatchAssetDir = "patchroot";
     private const string PatchCompleteMarker = ".complete";
+    private const string ClientVersion = "1.2.8";
 
     private readonly Context _context;
     private readonly CancellationTokenSource _cts = new();
@@ -38,6 +40,9 @@ public sealed class OfflineServerRuntime : IDisposable
     public string Status { get; private set; } = "正在启动…";
 
     public string PatchRoot => _patchRoot;
+
+    /// <summary>Optional UI hook (the foreground service's notification) for background update text.</summary>
+    public Action<string>? Notify { get; set; }
 
     public OfflineServerRuntime(Context context) => _context = context;
 
@@ -65,7 +70,7 @@ public sealed class OfflineServerRuntime : IDisposable
             ["WebApi:ServerName"] = "StarTrack",
             ["WebApi:ServerId"] = "1",
             ["WebApi:ServePatches"] = "true",
-            ["WebApi:Version"] = "1.2.8",
+            ["WebApi:Version"] = ClientVersion,
             ["Patch:Root"] = _patchRoot,
             ["Gate:Bind"] = "127.0.0.1",
             ["Gate:Port"] = "9400",
@@ -129,6 +134,45 @@ public sealed class OfflineServerRuntime : IDisposable
         // client is still on its loading/login screens; HandleLogin joins the warm-up if it is not
         // done yet.
         OfflineWarmup.Start(_provider.GetRequiredService<PlayerProgressStore>(), logger);
+
+        // Layer-1 hot update: check the published patch manifest in the background (never blocks
+        // startup, never touches the network on the game's critical path). On success the new tree
+        // is committed in place; the client picks up the new holder/bundles on its next launch.
+        StartPatchUpdateChecker(dataDir, logger);
+    }
+
+    private void StartPatchUpdateChecker(string dataDir, ILogger logger)
+    {
+        if (_patchRoot.Length == 0) return;
+        var token = _cts.Token;
+        var assetsDir = _patchRoot;
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var updater = new PatchUpdater(_context.FilesDir!.AbsolutePath, _externalDir,
+                    msg => logger.LogInformation("patch: {Message}", msg));
+                var outcome = await updater.RunAsync(assetsDir, dataDir, ClientVersion,
+                    msg => Notify?.Invoke(msg), token).ConfigureAwait(false);
+                if (outcome.Updated)
+                {
+                    logger.LogInformation("patch update applied: {Message}", outcome.Message);
+                    Notify?.Invoke(outcome.Message);
+                }
+                else if (outcome.Message.Length > 0)
+                {
+                    logger.LogInformation("patch check: {Message}", outcome.Message);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // process is going away mid-download
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning("patch update check failed: {Message}", ex.Message);
+            }
+        });
     }
 
     // ---- patch tree: staged dirs first, then the tree embedded in the APK ---------------------
@@ -167,31 +211,46 @@ public sealed class OfflineServerRuntime : IDisposable
         File.Exists(Path.Combine(assetsDir, "holder", "holderVersion.txt"));
 
     /// <summary>
-    /// True when the extracted tree was cut from the same patchroot as this APK's embedded one:
-    /// holder/holderVersion.txt (bumped whenever the embedded patchroot changes, see
-    /// scripts/patch_quest_intro_avg.py) equals the embedded text. No embedded stamp to compare
-    /// against keeps the old reuse behaviour.
+    /// True when the staged tree is at least as new as the API's embedded one. Both sides carry a
+    /// numeric holder/holderVersion.txt (bumped whenever the embedded patchroot changes, see
+    /// scripts/patch_quest_intro_avg.py); a tree hot-updated by PatchUpdater has a higher stamp,
+    /// so it must be kept (>=) rather than compared for equality — otherwise every launch would
+    /// wipe the hot-updated tree and re-extract the older embedded baseline. A reinstall whose
+    /// embedded tree is newer than the staged one still wins. No embedded stamp to compare against
+    /// keeps the old reuse behaviour.
     /// </summary>
     private bool PatchTreeIsCurrent(string assetsDir)
     {
+        int staged;
+        try
+        {
+            var stagedText = File.ReadAllText(Path.Combine(assetsDir, "holder", "holderVersion.txt")).Trim();
+            if (!int.TryParse(stagedText, NumberStyles.Integer, CultureInfo.InvariantCulture, out staged))
+                return false;
+        }
+        catch
+        {
+            return false; // unreadable staged stamp: re-extract rather than trust it
+        }
+
         try
         {
             var assets = _context.Assets;
             if (assets == null) return true;
-            string embedded;
+            string embeddedText;
             using (var stream = assets.Open("patchroot/holder/holderVersion.txt"))
             {
                 if (stream == null) return true;
                 using var reader = new StreamReader(stream);
-                embedded = reader.ReadToEnd().Trim();
+                embeddedText = reader.ReadToEnd().Trim();
             }
-            if (embedded.Length == 0) return true;
-            var extracted = File.ReadAllText(Path.Combine(assetsDir, "holder", "holderVersion.txt")).Trim();
-            return embedded == extracted;
+            if (!int.TryParse(embeddedText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var embedded))
+                return true;
+            return staged >= embedded;
         }
         catch
         {
-            return true; // a missing/unreadable stamp must never block startup
+            return true; // a missing/unreadable embedded stamp must never block startup
         }
     }
 

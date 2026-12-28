@@ -26,6 +26,8 @@ public sealed class OfflineService : Service
     /// <summary>Coarse service state for the status screen: 启动中 / 运行中 / 失败.</summary>
     public string State { get; private set; } = "启动中…";
 
+    private volatile string _notice = "";
+
     private PowerManager.WakeLock? _wakeLock;
     private bool _started;
 
@@ -66,10 +68,15 @@ public sealed class OfflineService : Service
             try
             {
                 var runtime = new OfflineServerRuntime(this);
+                runtime.Notify = text =>
+                {
+                    _notice = text;
+                    UpdateNotification("星之轨迹", text);
+                };
                 Runtime = runtime;
                 await runtime.StartAsync().ConfigureAwait(false);
                 State = "运行中";
-                UpdateNotification("星之轨迹", "本地服务运行中");
+                UpdateNotification("星之轨迹", _notice.Length > 0 ? _notice : "本地服务运行中");
             }
             catch (Exception ex)
             {
