@@ -190,6 +190,10 @@ namespace Game.Console.Save
 			UILabel label = FindLabel(go);
 			if (label != null)
 			{
+				// 模板 enter_btn 的 Label 用的是 ResizeFreely（宽度文字一变就被重算成文字宽度，UILabel 此时
+				// 被当成“水平/垂直锚定”，改 width/height 走 NGUIMath.AdjustWidget 顺手挪 transform，文字就会漂）。
+				// 这里改成固定尺寸框：先定 overflow，再定 pivot / 位置 / 尺寸，文字就按坐标严丝合缝排版。
+				label.overflowMethod = UILabel.Overflow.ClampContent;
 				label.pivot = UIWidget.Pivot.Center;
 				label.transform.localPosition = Vector3.zero;
 				label.alignment = NGUIText.Alignment.Center;
@@ -237,6 +241,9 @@ namespace Game.Console.Save
 				Debug.LogWarning("save console: label template missing on " + buttonTemplate.name);
 				return null;
 			}
+			// 同样：模板 Label 是 ResizeFreely，不改它的话设 width 会把 transform 挪走、text= 又把宽度缩回文字宽，
+			// 标题/说明/槽位文字就整片漂到面板外。改成固定框 + ClampContent。
+			label.overflowMethod = UILabel.Overflow.ClampContent;
 			label.pivot = alignment == NGUIText.Alignment.Left ? UIWidget.Pivot.Left : UIWidget.Pivot.Center;
 			label.transform.localPosition = Vector3.zero;
 			label.alignment = alignment;
