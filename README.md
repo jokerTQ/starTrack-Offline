@@ -26,6 +26,8 @@ sha256（2026-12-28，**第一层资源热更（待发版，未打 tag）**：�
 
 sha256（2026-12-28，**v0.0.5**：同步联机版活动卡池改动——1.2.3 官方 APK 原生 `ui_gacha_banner` 封面（`design_bin_1_1700000195` / `nguiatlases_gacha_3_1700000195`，`gacha_2` 保持 194）、holder 更新、`holderVersion=1586316136` 触发已装设备重新释放 patchroot；同时同步离线服务端 `gacha.json` / `gacha-schedule.json` / `role-shop.json`（剔除 8 名原皮假五星、修复重复玲池与排期，离线池表与联机版 `720505c` 一致）；精简 patchroot 355 文件 / 373.3 MB）：`A9008FDD18475E722041E5624092CDB9D8C0898B75425C1BFD772581BB64C709`（1,545,303,314 字节 / 1473.7 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / versionCode 322 versionName 1.2.8；zip 4436 条目含 355 个 `assets/patchroot/*`；内嵌 `StarTrack.OfflineCore.dll` 的 gacha/schedule/role-shop SHA-256 与主仓库一致）
 
+sha256（2026-12-29，**v0.0.7**：修正开服固定招募链——删除错误合成池 20001，恢复 1.2.3 官方 20004 神速杜巴莉 / 20009 米蕾优 / 20010 缇欧 / 20011 莉丝；同步主仓库 `gacha.json` / `gacha-schedule.json`、`design_bin_1_1700000196`、`nguiatlases_gacha_3_1700000196`（四张固定封面中 20004/20009/20011 用 1.2.3 原生，20010 暂用官方 7/22 缇欧宣传图裁切兜底）、holder 更新、`holderVersion=1586316137`；第一层热更 `patch` r1 已发 4 个文件，已装 v0.0.6 可直接热更资源，但新池表需装本 vc324 包；精简 patchroot 357 文件 / 376.3 MB）：`968F4D17D116DD8F7BEAD547271CCA3FF33D58639097BF1AF2805A77C48E7F05`（1,548,477,929 字节 / 1476.7 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / versionCode 324 versionName 1.2.8；zip 含 `assets/patchroot/design/design_bin_1_1700000196.unity3d` 与 `nguiatlases_gacha_3_1700000196.unity3d`）
+
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
 - **换账号 / 建新号**：点一下账号框或密码框，会弹 Android 系统原生输入对话框（系统 AlertDialog + 输入框），打完点「确定」写回；改个新账号名 + 密码点「登入」，离线服务端首次登录自动建号（日志 `account <名字> claimed at first sign-in`），每个号独立存档；密码输错弹「无效的ID或者密码。」留在登录页。
