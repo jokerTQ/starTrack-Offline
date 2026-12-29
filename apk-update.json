@@ -1,39 +1,19 @@
 {
   "schema": 1,
   "package": "com.bilibili.xzgj.offline",
-  "versionCode": 326,
+  "versionCode": 328,
   "versionName": "1.2.8",
   "tag": "v0.0.9",
-  "generatedAt": "2026-12-29T08:26:26Z",
+  "generatedAt": "2026-12-29T09:02:52Z",
   "apk": {
     "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.9/StarTrack-Offline-1.2.8.apk",
     "size": 1549751886,
-    "sha256": "71c85f4662267ac1e4eb957bb0a90c1db5cc741bba0bbaa07631ee9d04d23084"
+    "sha256": "9bff2e8ede6f2781c18c19085f2bc7c751da0696849f061a7106fb4736244518"
   },
-  "patches": [
-    {
-      "fromVersionCode": 323,
-      "fromSize": 1545336082,
-      "fromSha256": "7c52c4c6fd7a7bbb4f18a76f372f85b5ac5788cd3569d8fc70f79bd75b35f066",
-      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.9/StarTrack-Offline-1.2.8-vc323-to-326.stap",
-      "size": 25070433,
-      "sha256": "a42db190f6a263761998f506b973a549d496411a9d5973ec87b0a2cf6ab19b08"
-    },
-    {
-      "fromVersionCode": 324,
-      "fromSize": 1548477929,
-      "fromSha256": "968f4d17d116dd8f7bead547271cca3ff33d58639097bf1af2805a77c48e7f05",
-      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.9/StarTrack-Offline-1.2.8-vc324-to-326.stap",
-      "size": 21936344,
-      "sha256": "e052a11f2a2eb7ab3064ecdcc792a7ff0aa1ea533b784e594b1b1cf0423de817"
-    },
-    {
-      "fromVersionCode": 325,
-      "fromSize": 1548490217,
-      "fromSha256": "698d18c83443008834f808580d143c4a884cf42bd19e3f0f5560d18cfd557eb2",
-      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.9/StarTrack-Offline-1.2.8-vc325-to-326.stap",
-      "size": 21936344,
-      "sha256": "6f87eb794dff8dc55740597bfb685adca536305e739911898af3bdd0b87f85d4"
-    }
-  ]
+  "patches": [],
+  "universal": {
+    "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.9/StarTrack-Offline-1.2.8-universal-vc328.stap",
+    "size": 25785401,
+    "sha256": "136686ea2e43bd4b6e14162dfb8dd3b5638690aa0cc0d7e38d94c715d1ff5cc1"
+  }
 }
