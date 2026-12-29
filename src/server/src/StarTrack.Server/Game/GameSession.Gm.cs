@@ -491,8 +491,21 @@ public sealed partial class GameSession
                 outputs.Add(removed ? $"deleted {GmSaveWire(mark)}" : "delete failed");
                 return removed;
             }
+            case "export":
+            {
+                var path = await _progressStore.ExportTransferUnderGateAsync(Account, ct).ConfigureAwait(false);
+                outputs.Add(path);
+                return true;
+            }
+            case "import":
+            {
+                var fileName = args.Count > 1 ? args[1] : null;
+                var (ok, message) = await _progressStore.ImportTransferUnderGateAsync(Account, fileName, ct).ConfigureAwait(false);
+                outputs.Add(message);
+                return ok;
+            }
             default:
-                outputs.Add("usage: save list | save put <label> | save load <label|id> | save del <label|id>");
+                outputs.Add("usage: save list | save put <label> | save load <label|id> | save del <label|id> | save export | save import [file]");
                 return false;
         }
     }

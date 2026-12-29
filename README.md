@@ -8,7 +8,7 @@
 
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
-| `StarTrack-Offline-1.2.8.apk` | 1473.7 MB | **唯一需要的文件**。官方重打包客户端 + 内嵌 .NET 离线服务运行时（同包 `:offline` 进程）+ 精简 patchroot（355 文件 / 373.3 MB）+ `assets/data` overlay。 |
+| `StarTrack-Offline-1.2.8.apk` | 1478.0 MB | **唯一需要的文件**。官方重打包客户端 + 内嵌 .NET 离线服务运行时（同包 `:offline` 进程）+ 精简 patchroot（358 文件 / 377.5 MB）+ `assets/data` overlay。 |
 
 sha256（2026-12-26，v0.0.1：移除 `RECEIVE_SMS` 权限，其余同改包名 `com.bilibili.xzgj.offline` + 原生输入对话框/多账号 + 登录提示挂到登录结束）：`70FFF7282ACA30E6D6F10271D5DDA60F127327F6FBD9C32CBC3656892E5B618D`
 
@@ -27,6 +27,8 @@ sha256（2026-12-28，**第一层资源热更（待发版，未打 tag）**：�
 sha256（2026-12-28，**v0.0.5**：同步联机版活动卡池改动——1.2.3 官方 APK 原生 `ui_gacha_banner` 封面（`design_bin_1_1700000195` / `nguiatlases_gacha_3_1700000195`，`gacha_2` 保持 194）、holder 更新、`holderVersion=1586316136` 触发已装设备重新释放 patchroot；同时同步离线服务端 `gacha.json` / `gacha-schedule.json` / `role-shop.json`（剔除 8 名原皮假五星、修复重复玲池与排期，离线池表与联机版 `720505c` 一致）；精简 patchroot 355 文件 / 373.3 MB）：`A9008FDD18475E722041E5624092CDB9D8C0898B75425C1BFD772581BB64C709`（1,545,303,314 字节 / 1473.7 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / versionCode 322 versionName 1.2.8；zip 4436 条目含 355 个 `assets/patchroot/*`；内嵌 `StarTrack.OfflineCore.dll` 的 gacha/schedule/role-shop SHA-256 与主仓库一致）
 
 sha256（2026-12-29，**v0.0.7**：修正开服固定招募链——删除错误合成池 20001，恢复 1.2.3 官方 20004 神速杜巴莉 / 20009 米蕾优 / 20010 缇欧 / 20011 莉丝；同步主仓库 `gacha.json` / `gacha-schedule.json`、`design_bin_1_1700000196`、`nguiatlases_gacha_3_1700000196`（四张固定封面中 20004/20009/20011 用 1.2.3 原生，20010 暂用官方 7/22 缇欧宣传图裁切兜底）、holder 更新、`holderVersion=1586316137`；第一层热更 `patch` r1 已发 4 个文件，已装 v0.0.6 可直接热更资源，但新池表需装本 vc324 包；精简 patchroot 357 文件 / 376.3 MB）：`968F4D17D116DD8F7BEAD547271CCA3FF33D58639097BF1AF2805A77C48E7F05`（1,548,477,929 字节 / 1476.7 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / versionCode 324 versionName 1.2.8；zip 含 `assets/patchroot/design/design_bin_1_1700000196.unity3d` 与 `nguiatlases_gacha_3_1700000196.unity3d`）
+
+sha256（2026-12-29，**v0.0.9 / vc326**：游击士的考核计划七日签到——第 2/3/5/7 天赠送角色改为 5★（1805 克萝蒂亚 / 4605 罗伊德 / 2605 尤莉亚 / 4705 艾莉，第 2/3/5/7 天新增 group 8 专用邮件/礼盒 70000005/6，不动 group 2）；箱子等级从误填的星级改为合法 0/1/2（角色日全部 grade=2 高箱），修「送角色那几天不显示箱子」；design 新包 `design_bin_1_1700000197` + `holderVersion=1586316138`，第一层热更 `patch` r2 已发 3 个文件。GM 控制台「存档」页新增「导出存档 / 导入存档」：导出当前账号整份进度到 `Android/data/com.bilibili.xzgj.offline/files/StartTrackSaves/StarTrack-save-<账号>-<时间>.json`，导入自动取该目录最新 `.json`（校验 schema + sha256 + snapshot format）覆盖当前账号并回登录页；GM 命令 `save export`、`save import [file]`（`Saves:TransferDir`）。**未上模拟器/真机复测**）：`71C85F4662267AC1E4EB957BB0A90C1DB5CC741BBA0BBAA07631EE9D04D23084`（1,549,751,886 字节 / 1478.0 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / versionCode **326** versionName 1.2.8；zip 含 `assets/patchroot/design/design_bin_1_1700000197.unity3d`、`holderVersion 1586316138`；精简 patchroot 358 文件）
 
 **手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
@@ -149,10 +151,11 @@ com.bilibili.xzgj.offline（唯一 APK，合并后）
   - `build_server_apk.ps1` — dotnet publish 宿主（net8.0-android Release，**只产合并模板**，不带 client.apk/patchroot，不往 dist 写）→ `...\publish\com.startrack.offline.server-Signed.apk`
   - `prune_patchroot.py` — 从主仓库 `work/patchroot/assets` 剔掉与客户端 APK 相同的文件 → `work/patchroot-lite/assets`
   - `patch_login_bonus_display.py` — 修 design 热更包里 `LoginBonusGroupDisplay_CNAN` 的自造 group 8 行分隔符（见下）
+  - `patch_login_bonus_rewards.py` — 修 design 热更包里 group 8 七日签到的角色（4 个 5★ 角色 1805/4605/2605/4705 + 新邮件/礼盒 70000005/70000006）与箱子等级（角色日 grade=2），产出新 `design_bin_1_*` 并同步 holder / holderVersion（幂等，重拷 patchroot 后要重跑）
   - `publish_patch.py` — 资源热更发布：扫描 `work/patchroot-lite/assets` + `work/data/*.json` 与 `origin/patch:manifest.json` diff，把变更文件作为 prerelease 资产上传并用 git plumbing 推 `patch` 分支 manifest（详见「资源热更」）
   - `apk_delta.py` — 第二层 APK 增量补丁 diff/apply：STP1 单基线 `COPY/DATA`、STP2 通用补丁 `REF/DATA`（按条目指纹从旧包取），重建逐字节一致新包并自校验 sha256
   - `publish_apk.py` — 第二层发布：生成 STP2 通用补丁（历史指纹账本 `apk-history.json`）、vc326 过渡期附带 STP1 旧格式补丁，上传完整 APK + 补丁到 GitHub Release，推 `update` 分支 `apk-update.json` + `apk-history.json`（详见「APK 增量更新」）
-  - `offline-version.txt` — 离线版 APK 的 `android:versionCode`（当前 325，下一版 326；每次发版 +1，`build_merged_apk.ps1` 读取写入 manifest）
+  - `offline-version.txt` — 离线版 APK 的 `android:versionCode`（当前 326，下一版 327；每次发版 +1，`build_merged_apk.ps1` 读取写入 manifest）
   - `merge_into_client_apk.py` + `axml.py` — 把宿主 `lib/ assemblies/ classes2.dex / assets/data/** overlay / manifest 节点（含 `REQUEST_INSTALL_PACKAGES`、`UpdateInstallActivity`、`--version-code`）/ assets/patchroot` 合并进客户端 APK（含自写 AXML 解析/回写与 manifest 属性按资源 id 排序）
   - `build_merged_apk.ps1` — 合并 → zipalign → apksigner → verify / aapt2 badging → `dist/StarTrack-Offline-1.2.8.apk`
   - `patch_manifest_sdk.py` — 旧分体时代给宿主 manifest 打补丁的脚本（合并版沿用其产出，仍保留）
@@ -164,7 +167,7 @@ com.bilibili.xzgj.offline（唯一 APK，合并后）
 # 正式交付物只由 build_merged_apk.ps1 产出；不要拿 build_server_apk.ps1 的宿主 APK 当成品发。
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_client_apk.ps1   # ~34s → work\client\client.apk
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_server_apk.ps1   # 宿主 publish apk（仅合并模板）
-python scripts\prune_patchroot.py --client-apk work\client\client.apk && python scripts\patch_login_bonus_display.py   # → work\patchroot-lite\assets（已修好显示表）
+python scripts\prune_patchroot.py --client-apk work\client\client.apk && python scripts\patch_login_bonus_display.py && python scripts\patch_login_bonus_rewards.py   # → work\patchroot-lite\assets（已修好显示表与七日奖励表）
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # 合并+zipalign+签名，~80s → dist\StarTrack-Offline-1.2.8.apk
 ```
 
@@ -172,7 +175,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
 - 必须用 **pwsh 7** 跑 `.ps1`（Windows PowerShell 5.1 解析 UTF-8 中文脚本报错）。
 - 宿主必须 **Release**、`PublishTrimmed=false`、`AndroidLinkMode=None`、`RunAOTCompilation=false`（服务端大量用反射版 System.Text.Json）。
 - 合并脚本只加客户端已有 ABI（`armeabi-v7a`、`x86`）的 `.so`/`assembly blob`（映射 `armeabi_v7a→armeabi-v7a`、`arm64_v8a→arm64-v8a`），**不能**引入 arm64/x86_64 的 so，否则 64 位设备会被系统判定成 arm64 而加载不到对应库直接崩。
-- 如果重新从主仓库拷贝 patchroot 覆盖了 `work/patchroot-lite`，必须再跑一次 `patch_login_bonus_display.py`（否则秒签到弹窗 bug 会回来）。
+- 如果重新从主仓库拷贝 patchroot 覆盖了 `work/patchroot-lite`，必须再跑一次 `patch_login_bonus_display.py` 和 `patch_login_bonus_rewards.py`（否则秒签到弹窗 / 3★角色 / 不显示箱子 bug 会回来）。主仓库 `work/login-bonus-custom.json` 仍是旧 3★/4★ + 旧 grade 数据（未动主仓库），以后要从主仓库重导 `login-bonus.json` 时需同步本次改动。
 - 每次要发新 APK（供第二层增量更新）时，先把 `scripts\offline-version.txt` 改成比上一个大 1 的数字；`build_merged_apk.ps1` 会把它写进 `android:versionCode`。`work\release-apks\` 只留最近 3 个完整包即可：STP2 通用补丁靠 `update` 分支的 `apk-history.json` 判定哪些条目全历史未变，不需要保留所有老 APK。
 
 ## 已验证（2026-12-25，Android 9 x86_64 模拟器 `startrack64`）
@@ -265,6 +268,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
    - 客户端：`Game.Console.Save.UISaveConsole` 是 GM 控制台（Esc / 左上角 `>>` 打开，gm_enabled 账号可见）的第 8 个页签「存档」，运行时用现有 prefab 控件拼出来（背景拷 `7 ServerConsole/Sprite_bg`、按钮/文字拷 `1 TitanConsole/Console/enter_btn`），三个固定槽位「槽位1..3」：点「存档N」= `save put 槽位N`（同槽位覆盖），点「读档N」= `save load 槽位N`，读档成功 1.5 秒后 `CommonUtil.RestartGame()` 回登录页重新进入（服务端 aggregate 已被原地回滚，客户端旧数据只能用重新登录丢弃）。`ConsoleManager` 新增 `InstallSaveConsole()` / `AddRuntimeConsole(go, "存档")`，页签文字写「存档」。
    - **修复第 8 页签空白**：官方每页根节点（`7 ServerConsole` 等）都自带一个 `UIPanel` 且 layer=9（UI）；运行时新建的 `8 SaveConsole` 之前没挂 `UIPanel`、layer 也是 0，NGUI 控件 `UIWidget.CreatePanel()` 走到 `UIPanel.Find(createIfMissing:true)` 去 UI Root 下另抓/另建了不相干的 panel，结果页签在、控件全画不出来。现 `UISaveConsole.Create` 给页根补 `UIPanel`（layer 取模板=9，`depth/clipping/alpha/sortingOrder` 拷 `7 ServerConsole` 的 panel）；同时给克隆出来的控件显式设 `pivot` / 尺寸 / 位置（按钮 100×34 并 `UpdateWidgetCollider`，槽位文字左对齐 x=-340 宽 420，按钮 x=180/305），避免沿用 `enter_btn` 的偏移和宽按钮互相重叠。**注意**：`8 SaveConsole` 建好后是 `SetActive(false)` 的，克隆控件也在 inactive 层级下，老版 Unity 的 `GetComponentInChildren<UILabel>()` 对 inactive 对象返回 null（且没有 `includeInactive` 重载），直接 `label.pivot = ...` 会抛 `NullReferenceException` 让 `InstallSaveConsole` 中断、第 8 页签整个消失；现统一用递归的 `FindLabel()` 查标签，并且 `ConsoleManager.InstallSaveConsole` 加了 try/catch，存档页拼装失败只跳过这一页、不影响其它页签。**文字漂移**：模板 `enter_btn/Label` 的 `overflowMethod` 是 `ResizeFreely`——此时 `UILabel.isAnchoredHorizontally/Vertically` 为 true，设 `width/height` 会走 `NGUIMath.AdjustWidget` 顺手把 transform 挪走，赋 `text` 又把宽度缩回文字实际宽度，导致标题/说明/槽位/按钮文字整片漂到面板外。`MakeText/MakeButton` 里先设 `overflowMethod = Overflow.ClampContent`（固定尺寸框）再设 pivot/位置/尺寸，排版即按坐标对齐。桌面模拟器 `/data` 还装过作废的 v0.0.3 宿主包 `com.startrack.offline.server`（约 1.5 GB），卸载它后 `adb install -r` 才有空间覆盖安装。
    - 线上格式：`#id|label|createdAt|level|quests|roles|readable`；控制台文本页同样能敲 `/save put 槽位1`、`/save list` 等。
+   - **存档导出 / 导入（v0.0.9 新增）**：存档页底部新增「导出存档」「导入存档」两个按钮。导出 = GM 命令 `save export`：把当前账号整份 aggregate 的快照 JSON 包成 `SaveTransferFile`（`schema=1, game, account, exportedAt, snapshotFormat, level/quests/roles, sha256, payload`），写到 `Saves:TransferDir`（离线宿主配 `Android/data/com.bilibili.xzgj.offline/files/StartTrackSaves/`）下的 `StarTrack-save-<账号>-<时间>.json`，界面显示完整路径；可用 adb pull 或文件管理器拷走。导入 = `save import [file]`：不带文件名取该目录里最新修改的 `.json`，校验 schema、payload 的 sha256、snapshot format（旧格式走 `UpgradePayload`），通过后与 `save load` 走同一条 `ApplyTo → SeedDerived → SaveAsync → 重置指纹` 路径覆盖当前账号，成功后 1.5 秒回登录页。`PlayerProgressStore` 新增 `ExportTransferUnderGateAsync` / `ImportTransferUnderGateAsync`（同样要求调用方已持有 account gate），`ProgressRepository` 暴露 `TransferDirectory` 与 `SerializeSnapshotPayload` / `ParseSnapshotPayload`，`SavesOptions` 新增 `TransferDir`（桌面服务端留空则命令报未配置）。跨账号可用（导入不校验账号名，只校验存档内容），不迁移账号密码。
    - 模拟器 /data 只剩 ~1.2 GB，`adb install -r work\client\client.apk` 报 `INSTALL_FAILED_INSUFFICIENT_STORAGE`：客户端更新用 root 原地覆写 `/data/app/com.bilibili.xzgj-*/base.apk`（先 push 到 `/data/local/tmp` 再 `cat > base.apk`，签名/manifest/dex 未变，仅 assets 里 Assembly-CSharp.dll 变了）；服务器宿主 APK `adb install -r` 不需要额外峰值空间可正常装。**注意 `MainActivity.Route()` 只在客户端未安装时才装内嵌 client.apk，已装客户端时不会自动升级内嵌客户端**——换客户端版本时要么 `adb install -r client.apk`，要么用上面的原地覆写。
 
 13. **v0.0.3 包体退回为“宿主外壳+内嵌客户端”，导致装不上覆盖、旧存档不可见（v0.0.4 已修）**：
@@ -281,3 +285,4 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
 - 新手活动海报的 X 按钮在当前客户端上点了没反应（`UIPlayTween` 的 `_btnClickable` 依赖 tween 回调，未修）；按右上角红色「返回」可以关掉它。
 - 旧的分体双包/隐形壳脚本与描述已废弃，仅 `scripts/build_server_apk.ps1`、`patch_manifest_sdk.py` 仍在构建链里被引用。
 - `scripts/prune_patchroot.py` 默认 `--client-apk` 指向已删除的旧分体 Client APK，需显式传 `--client-apk work\client\client.apk`。
+- 存档导出文件放在应用外部文件目录 `Android/data/com.bilibili.xzgj.offline/files/StartTrackSaves/`：Android 11+ 的第三方文件管理器看不到 `Android/data`，请用 `adb pull /sdcard/Android/data/com.bilibili.xzgj.offline/files/StartTrackSaves/` 拷出、`adb push` 拷入后用游戏内「导入存档」；导入取该目录最新修改的 `.json`，多份文件时请只保留要导入的那份或先删掉更新的。

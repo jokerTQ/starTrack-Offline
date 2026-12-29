@@ -17,4 +17,11 @@ public sealed class SavesOptions
 
     /// <summary>Npgsql connection string, used only when <see cref="Provider"/> is PostgreSQL.</summary>
     public string ConnectionString { get; set; } = "";
+
+    /// <summary>
+    /// Directory the GM console's save export/import reads and writes. The offline host points it
+    /// at the app's external files dir so exported JSON files can be pulled/placed with adb or a
+    /// file manager; empty disables the transfer commands.
+    /// </summary>
+    public string TransferDir { get; set; } = "";
 }

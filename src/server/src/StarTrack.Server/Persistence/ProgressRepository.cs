@@ -139,10 +139,12 @@ public sealed class ProgressRepository
     private readonly string? _path;
     private readonly bool _postgres;
     private readonly string _label = "";
+    private readonly string _transferDir = "";
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     public ProgressRepository(IOptions<SavesOptions> options, ILogger<ProgressRepository> logger)
     {
+        _transferDir = (options.Value.TransferDir ?? "").Trim();
         var provider = (options.Value.Provider ?? "sqlite").Trim().ToLowerInvariant();
         var postgres = provider is "postgres" or "postgresql" or "npgsql";
         var configured = postgres ? options.Value.ConnectionString : options.Value.Database;
@@ -205,6 +207,22 @@ public sealed class ProgressRepository
 
     /// <summary>The file the saves live in, or null when persistence is off. For the tool page only.</summary>
     public string? DatabasePath => _path is null ? null : _label;
+
+    /// <summary>Where GM console save export/import files live; empty when not configured.</summary>
+    public string TransferDirectory => _transferDir;
+
+    /// <summary>The snapshot payload shape <see cref="CreateSnapshotAsync"/> and the exporter write.</summary>
+    public static int SnapshotPayloadFormat => SnapshotFormat;
+
+    public static string SerializeSnapshotPayload(PlayerProgressSnapshot snapshot) =>
+        JsonSerializer.Serialize(snapshot);
+
+    /// <summary>
+    /// Reads an exported snapshot payload, upgrading older formats through the same paths as a
+    /// save_snapshot mark; null when the format is unknown or the JSON is malformed.
+    /// </summary>
+    public static PlayerProgressSnapshot? ParseSnapshotPayload(string payload, int format) =>
+        ReadSnapshot(payload, format);
 
     public PlayerProgressSnapshot? Load(string account)
     {

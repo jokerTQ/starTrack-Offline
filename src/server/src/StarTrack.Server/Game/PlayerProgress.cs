@@ -1,4 +1,7 @@
 using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using StarTrack.Server.Persistence;
 
 namespace StarTrack.Server.Game;
@@ -1367,6 +1370,27 @@ public sealed class PlayerProgress
 }
 
 /// <summary>
+/// One GM console save export file. The payload is the same snapshot JSON a save_snapshot mark
+/// carries; Sha256 covers its UTF-8 bytes so a truncated or hand-edited file is rejected instead
+/// of overwriting a live account with a half-parsed aggregate.
+/// </summary>
+public sealed class SaveTransferFile
+{
+    public const int CurrentSchema = 1;
+
+    public int Schema { get; set; }
+    public string Game { get; set; } = "";
+    public string Account { get; set; } = "";
+    public long ExportedAt { get; set; }
+    public int SnapshotFormat { get; set; }
+    public int PlayerLevel { get; set; }
+    public int Quests { get; set; }
+    public int Roles { get; set; }
+    public string Sha256 { get; set; } = "";
+    public string Payload { get; set; } = "";
+}
+
+/// <summary>
 /// The account-keyed progress every connection for that account shares, backed by the save
 /// database so a restart does not rewind the story.
 /// </summary>
@@ -1633,6 +1657,134 @@ public sealed class PlayerProgressStore(ProgressRepository repository, ILogger<P
         entry.Warned = false;
         logger.LogInformation("GM console rolled {Account} back to mark {Mark}", key, markId);
         return null;
+    }
+
+    // ---- GM 控制台「导入 / 导出存档」----------------------------------------------------------
+    // 和 put/load 一样运行在 GM 通道已持有的 account gate 里，所以直接读写 entry.Progress。
+    // 导出把当前 aggregate 的 snapshot JSON 包上账号/时间/校验和写进 Saves:TransferDir；
+    // 导入读回同一个 envelope、校验 sha256，再走与 save load 相同的 ApplyTo/SeedDerived/指纹重置。
+
+    private static string TransferSha256(string payload) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload))).ToLowerInvariant();
+
+    private static string SafeTransferToken(string account)
+    {
+        var token = new StringBuilder(account.Length);
+        foreach (var ch in account)
+            token.Append(char.IsLetterOrDigit(ch) || ch is '-' or '_' ? ch : '_');
+        return token.Length == 0 ? "account" : token.ToString();
+    }
+
+    private static string? NewestTransferFile(string dir)
+    {
+        if (!Directory.Exists(dir)) return null;
+        return new DirectoryInfo(dir).GetFiles("*.json", SearchOption.TopDirectoryOnly)
+            .OrderByDescending(file => file.LastWriteTimeUtc)
+            .ThenByDescending(file => file.Name, StringComparer.Ordinal)
+            .FirstOrDefault()?.FullName;
+    }
+
+    /// <summary>
+    /// GM 控制台「导出存档」：把当前账号的整份存档写成 Saves:TransferDir 下的一个 JSON 文件，
+    /// 返回完整路径供控制台显示。调用方必须已经持有 account gate。
+    /// </summary>
+    public async Task<string> ExportTransferUnderGateAsync(string account, CancellationToken ct)
+    {
+        var dir = repository.TransferDirectory;
+        if (string.IsNullOrWhiteSpace(dir))
+            throw new InvalidOperationException("Saves:TransferDir is not configured");
+        var key = Key(account);
+        GetOrCreate(key);
+        var entry = EntryFor(key);
+        var snapshot = PlayerProgressSnapshot.From(entry.Progress);
+        var payload = ProgressRepository.SerializeSnapshotPayload(snapshot);
+        var file = new SaveTransferFile
+        {
+            Schema = SaveTransferFile.CurrentSchema,
+            Game = "StarTrack-Offline",
+            Account = key,
+            ExportedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            SnapshotFormat = ProgressRepository.SnapshotPayloadFormat,
+            PlayerLevel = snapshot.PlayerLevel,
+            Quests = snapshot.Quests.Count,
+            Roles = snapshot.OwnedRoles.Count,
+            Sha256 = TransferSha256(payload),
+            Payload = payload,
+        };
+        Directory.CreateDirectory(dir);
+        var name = $"StarTrack-save-{SafeTransferToken(key)}-{DateTime.Now:yyyyMMdd-HHmmssfff}.json";
+        var path = Path.Combine(dir, name);
+        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(file), ct).ConfigureAwait(false);
+        logger.LogInformation("exported save for {Account} to {Path}", key, path);
+        return path;
+    }
+
+    /// <summary>
+    /// GM 控制台「导入存档」：fileName 为空取 TransferDir 里最新的 .json，否则按文件名取；
+    /// 校验成功后覆盖当前账号并返回文件名，失败返回一句可以直接显示的原因。调用方必须已经
+    /// 持有 account gate。
+    /// </summary>
+    public async Task<(bool Ok, string Message)> ImportTransferUnderGateAsync(
+        string account, string? fileName, CancellationToken ct)
+    {
+        var dir = repository.TransferDirectory;
+        if (string.IsNullOrWhiteSpace(dir))
+            return (false, "Saves:TransferDir is not configured");
+        string path;
+        if (string.IsNullOrWhiteSpace(fileName))
+        {
+            var newest = NewestTransferFile(dir);
+            if (newest is null) return (false, $"no exported save in {dir}");
+            path = newest;
+        }
+        else
+        {
+            var requested = fileName.Trim();
+            var safe = Path.GetFileName(requested);
+            if (safe.Length == 0 || !string.Equals(safe, requested, StringComparison.Ordinal))
+                return (false, "file name must not contain a path");
+            path = Path.Combine(dir, safe);
+            if (!File.Exists(path)) return (false, $"'{safe}' not found in {dir}");
+        }
+
+        SaveTransferFile? file;
+        try
+        {
+            var text = await File.ReadAllTextAsync(path, ct).ConfigureAwait(false);
+            file = JsonSerializer.Deserialize<SaveTransferFile>(text);
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return (false, "cannot read export file: " + ex.Message);
+        }
+        if (file is null || file.Schema != SaveTransferFile.CurrentSchema)
+            return (false, "not a StarTrack Offline save export");
+        if (string.IsNullOrEmpty(file.Payload) || file.SnapshotFormat <= 0)
+            return (false, "export file has no snapshot payload");
+        if (!string.Equals(TransferSha256(file.Payload), file.Sha256, StringComparison.OrdinalIgnoreCase))
+            return (false, "export file checksum mismatch");
+        var snapshot = ProgressRepository.ParseSnapshotPayload(file.Payload, file.SnapshotFormat);
+        if (snapshot is null)
+            return (false, $"unsupported snapshot format {file.SnapshotFormat}");
+
+        var key = Key(account);
+        GetOrCreate(key);
+        var entry = EntryFor(key);
+        snapshot.ApplyTo(entry.Progress);
+        SeedDerived(entry.Progress);
+        var restored = PlayerProgressSnapshot.From(entry.Progress);
+        if (repository.IsEnabled)
+        {
+            await repository.SaveAsync(key, restored, ct).ConfigureAwait(false);
+            entry.Loaded = true;
+        }
+        // Same reason as LoadMarkUnderGateAsync: move the written fingerprint or the next poll
+        // rewrites the pre-import state over the import.
+        entry.Written = restored.Fingerprint();
+        entry.Warned = false;
+        var name = Path.GetFileName(path);
+        logger.LogInformation("imported save {File} into {Account}", name, key);
+        return (true, name);
     }
 
     /// <summary>GM 控制台「存档」页列槽位用；不碰内存里的 aggregate，不需要 gate。</summary>

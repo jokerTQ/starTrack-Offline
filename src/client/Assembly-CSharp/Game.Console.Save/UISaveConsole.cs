@@ -107,9 +107,10 @@ namespace Game.Console.Save
 
 			_title = MakeText(buttonTemplate, "Title", new Vector3(0f, 262f, 0f), 720, 34, 24,
 				NGUIText.Alignment.Center, "存档 / 读档", Color.white);
-			_hint = MakeText(buttonTemplate, "Hint", new Vector3(0f, 228f, 0f), 720, 30, 15,
+			_hint = MakeText(buttonTemplate, "Hint", new Vector3(0f, 226f, 0f), 720, 46, 15,
 				NGUIText.Alignment.Center,
-				"点「存档」把当前账号进度存进槽位（再存会覆盖）；点「读档」回到那个时刻，之后自动回登录页重新进入",
+				"点「存档」把当前账号进度存进槽位（再存会覆盖）；点「读档」回到那个时刻，之后自动回登录页重新进入\n" +
+				"导出/导入文件在 Android/data/com.bilibili.xzgj.offline/files/StartTrackSaves（导入取最新一份）",
 				new Color(0.85f, 0.9f, 1f));
 
 			for (int i = 0; i < SlotCount; i++)
@@ -145,7 +146,27 @@ namespace Game.Console.Save
 				}
 			}
 
-			_status = MakeText(buttonTemplate, "Status", new Vector3(0f, -110f, 0f), 720, 70, 16,
+			GameObject exportGo = MakeButton(buttonTemplate, "Export", new Vector3(-85f, -46f, 0f), "导出存档", 150f);
+			UIButton exportBtn = exportGo.GetComponent<UIButton>();
+			if (exportBtn != null)
+			{
+				EventDelegate.Add(exportBtn.onClick, delegate
+				{
+					OnClickExport();
+				});
+			}
+
+			GameObject importGo = MakeButton(buttonTemplate, "Import", new Vector3(85f, -46f, 0f), "导入存档", 150f);
+			UIButton importBtn = importGo.GetComponent<UIButton>();
+			if (importBtn != null)
+			{
+				EventDelegate.Add(importBtn.onClick, delegate
+				{
+					OnClickImport();
+				});
+			}
+
+			_status = MakeText(buttonTemplate, "Status", new Vector3(0f, -112f, 0f), 720, 80, 16,
 				NGUIText.Alignment.Center, string.Empty, new Color(1f, 0.95f, 0.6f));
 		}
 
@@ -173,7 +194,7 @@ namespace Game.Console.Save
 			return null;
 		}
 
-		private GameObject MakeButton(GameObject buttonTemplate, string name, Vector3 pos, string text)
+		private GameObject MakeButton(GameObject buttonTemplate, string name, Vector3 pos, string text, float width = 100f)
 		{
 			GameObject go = Instantiate(buttonTemplate) as GameObject;
 			go.name = name;
@@ -182,7 +203,7 @@ namespace Game.Console.Save
 			UISprite sprite = go.GetComponent<UISprite>();
 			if (sprite != null)
 			{
-				sprite.width = 100;
+				sprite.width = (int)width;
 				sprite.height = 34;
 				sprite.depth = 5;
 				NGUITools.UpdateWidgetCollider(go, considerInactive: true);
@@ -197,7 +218,7 @@ namespace Game.Console.Save
 				label.pivot = UIWidget.Pivot.Center;
 				label.transform.localPosition = Vector3.zero;
 				label.alignment = NGUIText.Alignment.Center;
-				label.width = 100;
+				label.width = (int)width;
 				label.height = 34;
 				label.fontSize = 18;
 				label.depth = 6;
@@ -349,6 +370,32 @@ namespace Game.Console.Save
 			Send("load", label);
 		}
 
+		private void OnClickExport()
+		{
+			if (_busy)
+			{
+				Notice("上一个操作还在处理，请稍等");
+				return;
+			}
+			_busy = true;
+			_busyDeadline = Time.unscaledTime + RequestTimeout;
+			Notice("正在导出当前存档…");
+			Send("export");
+		}
+
+		private void OnClickImport()
+		{
+			if (_busy)
+			{
+				Notice("上一个操作还在处理，请稍等");
+				return;
+			}
+			_busy = true;
+			_busyDeadline = Time.unscaledTime + RequestTimeout;
+			Notice("正在导入最新的导出文件…");
+			Send("import");
+		}
+
 		private void OnGmEvent(GmEvent evt)
 		{
 			ServerGmCmdRecvEventArgs recv = evt != null ? evt.EventArgs as ServerGmCmdRecvEventArgs : null;
@@ -415,6 +462,32 @@ namespace Game.Console.Save
 					RefreshSlots();
 				}
 			}
+			else if (sub == "export")
+			{
+				_busy = false;
+				if (recv.Success)
+				{
+					Notice("已导出：" + Join(outputs), 12f);
+				}
+				else
+				{
+					Notice("导出失败：" + Join(outputs), 12f);
+				}
+			}
+			else if (sub == "import")
+			{
+				_busy = false;
+				if (recv.Success)
+				{
+					Notice("导入成功（" + Join(outputs) + "），即将回到登录页…", 12f);
+					_restartPending = true;
+					_restartAt = Time.unscaledTime + RestartDelay;
+				}
+				else
+				{
+					Notice("导入失败：" + Join(outputs), 12f);
+				}
+			}
 		}
 
 		private void RefreshSlots()
@@ -439,13 +512,13 @@ namespace Game.Console.Save
 			}
 		}
 
-		private void Notice(string message)
+		private void Notice(string message, float seconds = NoticeSeconds)
 		{
 			if (_status != null)
 			{
 				_status.text = message;
 			}
-			_noticeUntil = Time.unscaledTime + NoticeSeconds;
+			_noticeUntil = Time.unscaledTime + seconds;
 		}
 
 		private static MarkRow ParseMark(string text)

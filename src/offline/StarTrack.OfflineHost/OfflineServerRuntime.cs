@@ -60,6 +60,8 @@ public sealed class OfflineServerRuntime : IDisposable
         Directory.CreateDirectory(filesDir);
         Directory.CreateDirectory(dataDir);
         Directory.CreateDirectory(Path.Combine(filesDir, "logs"));
+        try { Directory.CreateDirectory(Path.Combine(_externalDir, "StartTrackSaves")); }
+        catch { /* export creates it on demand */ }
         _logPath = Path.Combine(filesDir, "logs", "server.log");
 
         ReleaseDataOverlays(dataDir);
@@ -83,6 +85,7 @@ public sealed class OfflineServerRuntime : IDisposable
             ["Gate:RandomAtBonus"] = "true",
             ["Saves:Provider"] = "sqlite",
             ["Saves:Database"] = Path.Combine(filesDir, "startrack.db"),
+            ["Saves:TransferDir"] = Path.Combine(_externalDir, "StartTrackSaves"),
             ["Battle:Rosters"] = Path.Combine(dataDir, "battle-rosters.json"),
             ["Battle:ToolRoot"] = "",
             ["Battle:Images"] = "",
