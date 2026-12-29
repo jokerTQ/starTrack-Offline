@@ -37,6 +37,14 @@ sha256（2026-12-29，**v0.0.9 / vc328**：游击士的考核计划七日签到�
 
 > 首次点图标如果弹「获取服务器列表失败」，是首启释放 patchroot + .NET 运行时初始化还没完成：点「确定」重试即可（新版已把等待从 10s 加到 90s，新装应不再出现，但该修复还没在全新安装上复测）。
 
+## 发布纪律（APK 增量更新，必读；同步见 `AGENTS.md`）
+
+- **每次发版只发一份 STP2 通用补丁**：Release 资产只有 `StarTrack-Offline-1.2.8.apk` + `StarTrack-Offline-1.2.8-universal-vc<N>.stap`；`update` 分支 `apk-update.json` 只带 `universal`，`patches` 恒为 `[]`。禁止再按旧版本生成多份 STP1 补丁，也不要恢复任何「过渡版附带旧格式补丁」逻辑。
+- **versionCode 必须大于所有已存在版本（含本地测试包）**：发版前取 `scripts/offline-version.txt`、`dist/apk-update.json`、`work/release-apks/*.apk` 和历史最大 versionCode，以及 `adb -s <手机序列号> shell dumpsys package com.bilibili.xzgj.offline | grep versionCode=` 的最大值，取最大 +1。清单 `versionCode <= 已装版本` 时客户端会静默判为已是最新、不提示更新（例如手机装着 vc327 测试包时发 vc326 就不会弹更新）。
+- **发布前必须 dry-run + 还原校验**：`python scripts\publish_apk.py --tag vX.Y.Z --version-code <N> --version-name 1.2.8 --dry-run` 检查 `dist/apk-update.dryrun.json` 只有 `universal` 且日志 `verified=True`；再用 `python scripts\apk_delta.py apply <当前手机安装版本APK> work/release-apks/StarTrack-Offline-1.2.8-universal-vc<N>.stap <out.apk>` 确认输出 sha256 与 `dist/StarTrack-Offline-1.2.8.apk` 一致。
+- **官方 Releases 只保留最新 APK 发行版**：发布新版后删除旧 `v0.0.x` Release 与 tag；资源热更 `patch-rN` prerelease 是 `patch` 分支 manifest 的下载源，不要删。
+- 发布只用 `scripts/publish_apk.py`，不要手改 `update` 分支清单或手工上传补丁。
+
 ## 获取官方 1.2.8 APK
 
 - 官方原链接：https://pkg.biligame.com/games/yxcsxzgj_1.2.8_20200423_102210_da04d.apk
