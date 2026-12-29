@@ -146,6 +146,7 @@ namespace Game.Scene.Init.Initiator
 				{
 					yield return Timing.WaitForOneFrame;
 				}
+				OfflineApkUpdateUi.EnsureStarted();
 			}
 			_mstrRunState = "GameStartInfo ParseAndroidServerParameter complete";
 			if (!string.IsNullOrEmpty(GameStartInfo.WebServer))

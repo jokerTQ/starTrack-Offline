@@ -95,6 +95,7 @@ public sealed class ApkUpdateManager
         int currentVersionCode,
         string currentVersionName,
         Action<string>? progress,
+        ApkUpdateStatus? status,
         CancellationToken ct)
     {
         Directory.CreateDirectory(_filesDir);
@@ -111,6 +112,8 @@ public sealed class ApkUpdateManager
         {
             if (existingReady.VersionCode > currentVersionCode && SessionExists(installer, existingReady.SessionId))
             {
+                status?.SetReady(existingReady,
+                    $"新版本 {existingReady.VersionName}（{existingReady.VersionCode}）已就绪（增量 {FormatMb(existingReady.PatchBytes)}）");
                 return new ApkUpdateOutcome(true,
                     $"新版本 {existingReady.VersionName}（{existingReady.VersionCode}）已就绪（增量 {FormatMb(existingReady.PatchBytes)}）",
                     existingReady);
@@ -181,7 +184,10 @@ public sealed class ApkUpdateManager
         {
             EnsureFreeSpace(_filesDir, manifest.Apk.Size + patch.Size + SpaceReserveBytes);
 
-            await DownloadVerifiedAsync(http, patch.Url!, partPath, patch.Size, patch.Sha256!, progress, ct)
+            status?.SetDownloading(0, 0, patch.Size, manifest.VersionCode, manifest.VersionName ?? "",
+                manifest.Tag ?? "", manifest.Apk.Size, "正在下载增量更新 0%");
+            await DownloadVerifiedAsync(http, patch.Url!, partPath, patch.Size, patch.Sha256!, progress, status,
+                    manifest.VersionCode, manifest.VersionName ?? "", manifest.Tag ?? "", manifest.Apk.Size, ct)
                 .ConfigureAwait(false);
             File.Move(partPath, patchPath, overwrite: true);
 
@@ -195,6 +201,8 @@ public sealed class ApkUpdateManager
                 throw new InvalidDataException("补丁头部与更新清单不一致");
 
             progress?.Invoke($"正在合成新版本 {manifest.VersionName}…");
+            status?.SetApplying(0, 0, manifest.Apk.Size, manifest.VersionCode, manifest.VersionName ?? "",
+                manifest.Tag ?? "", patch.Size, manifest.Apk.Size, "正在合成新版本 APK 0%");
             var sessionParams = new PackageInstaller.SessionParams(PackageInstallMode.FullInstall);
             var sessionId = installer.CreateSession(sessionParams);
             var sessionMarkerPath = Path.Combine(dir, InProgressFileName);
@@ -214,8 +222,11 @@ public sealed class ApkUpdateManager
                         oldApk, output, patchStream,
                         (done, total) =>
                         {
-                            var pct = total > 0 ? done * 100 / total : 0;
+                            var pct = total > 0 ? (int)(done * 100 / total) : 0;
                             progress?.Invoke($"正在合成新版本 APK {pct}%");
+                            status?.SetApplying(pct, done, total, manifest.VersionCode,
+                                manifest.VersionName ?? "", manifest.Tag ?? "", patch.Size, manifest.Apk.Size,
+                                $"正在合成新版本 APK {pct}%");
                         }, ct), ct).ConfigureAwait(false);
                     session.Fsync(output);
                     if (!result.Sha256.Equals(manifest.Apk.Sha256, StringComparison.OrdinalIgnoreCase) ||
@@ -233,6 +244,8 @@ public sealed class ApkUpdateManager
                 File.WriteAllText(Path.Combine(dir, ReadyFileName), JsonSerializer.Serialize(ready, JsonOptions));
                 _log($"apk update prepared: vc={ready.VersionCode} session={ready.SessionId} " +
                      $"patch={patch.Size} bytes apk={manifest.Apk.Size} bytes");
+                status?.SetReady(ready,
+                    $"新版本 {ready.VersionName}（{ready.VersionCode}）已就绪（增量 {FormatMb(patch.Size)}）");
                 return new ApkUpdateOutcome(true,
                     $"新版本 {ready.VersionName}（{ready.VersionCode}）已就绪（增量 {FormatMb(patch.Size)}），点击通知安装",
                     ready);
@@ -303,7 +316,8 @@ public sealed class ApkUpdateManager
 
     private async Task DownloadVerifiedAsync(
         HttpClient http, string url, string destPath, long expectedSize, string expectedSha256,
-        Action<string>? progress, CancellationToken ct)
+        Action<string>? progress, ApkUpdateStatus? status, int versionCode, string versionName, string tag,
+        long apkSize, CancellationToken ct)
     {
         using var reqCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         reqCts.CancelAfter(TimeSpan.FromMinutes(10));
@@ -336,6 +350,8 @@ public sealed class ApkUpdateManager
                 {
                     lastPct = pct;
                     progress?.Invoke($"正在下载增量更新 {pct}%");
+                    status?.SetDownloading(pct, total, expectedSize, versionCode, versionName, tag, apkSize,
+                        $"正在下载增量更新 {pct}%");
                 }
             }
             await dst.FlushAsync(token).ConfigureAwait(false);

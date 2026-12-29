@@ -253,7 +253,8 @@ def main() -> int:
     for e in patch_entries:
         notes.append(f"- 增量补丁 vc{e['fromVersionCode']} → vc{version_code}：`{e['asset']}` ({e['size'] / 1048576:.2f} MB，sha256 `{e['sha256']}`)")
     notes.append("")
-    notes.append("已装 vc322 或更早版本（还没有内置第二层自更新）需手动装一次完整 APK；之后可在应用内收到增量更新通知（点通知→系统确认安装，存档保留）。")
+    notes.append("已装 vc322 或更早版本（还没有内置第二层自更新）需手动装一次完整 APK；vc323 及以上启动后会自动检查更新："
+                 "游戏底部显示下载/合成进度，完成后在游戏内弹出「新版本已就绪」窗口，点「立即安装」进入系统确认（覆盖安装，存档保留）；系统通知仍作为兜底入口。")
     notes_file = release_dir / f"release-notes-{args.tag}.md"
     notes_file.write_text("\n".join(notes) + "\n", encoding="utf-8")
 

@@ -35,6 +35,9 @@ public sealed class OfflineServerRuntime : IDisposable
     private string _patchRoot = "";
     private string _logPath = "";
     private string _externalDir = "";
+    private readonly ApkUpdateStatus _apkUpdateStatus = new();
+
+    public ApkUpdateStatus ApkUpdateState => _apkUpdateStatus;
 
     /// <summary>Human-readable phase, shown on the host's status screen.</summary>
     public string Status { get; private set; } = "正在启动…";
@@ -125,7 +128,8 @@ public sealed class OfflineServerRuntime : IDisposable
         _http = new LocalHttpServer(
             _provider.GetRequiredService<WebApiHandler>(),
             loggerFactory.CreateLogger("LocalHttp"),
-            _patchRoot);
+            _patchRoot,
+            _apkUpdateStatus);
         _http.Start(IPAddress.Loopback, 8090, _cts.Token);
 
         Status = "运行中";
@@ -166,11 +170,12 @@ public sealed class OfflineServerRuntime : IDisposable
                 var versionName = pi.VersionName ?? "";
                 logger.LogInformation("apk update check: installed vc={VersionCode} ({VersionName})",
                     versionCode, versionName);
+                _apkUpdateStatus.SetChecking(versionCode, versionName);
 
                 var manager = new ApkUpdateManager(_context, filesDir, _externalDir,
                     msg => logger.LogInformation("apk-update: {Message}", msg));
                 var outcome = await manager.RunAsync(versionCode, versionName,
-                    msg => Notify?.Invoke(msg), token).ConfigureAwait(false);
+                    msg => Notify?.Invoke(msg), _apkUpdateStatus, token).ConfigureAwait(false);
                 if (outcome.Ready && outcome.ReadyInfo != null)
                 {
                     logger.LogInformation("apk update ready: {Message}", outcome.Message);
@@ -179,6 +184,11 @@ public sealed class OfflineServerRuntime : IDisposable
                 else if (outcome.Message.Length > 0)
                 {
                     logger.LogInformation("apk update: {Message}", outcome.Message);
+                    _apkUpdateStatus.SetError(outcome.Message);
+                }
+                else
+                {
+                    _apkUpdateStatus.SetUpToDate();
                 }
             }
             catch (OperationCanceledException)
@@ -188,6 +198,7 @@ public sealed class OfflineServerRuntime : IDisposable
             catch (Exception ex)
             {
                 logger.LogWarning("apk update check failed: {Message}", ex.Message);
+                _apkUpdateStatus.SetError(ex.Message);
             }
         });
     }

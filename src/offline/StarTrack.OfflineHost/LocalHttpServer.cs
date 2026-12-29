@@ -23,15 +23,17 @@ public sealed class LocalHttpServer
     private readonly WebApiHandler _webApi;
     private readonly ILogger _logger;
     private readonly string _patchRoot; // absolute path, or "" when no tree is staged
+    private readonly ApkUpdateStatus _apkUpdateStatus;
     private TcpListener? _listener;
 
     public int Port { get; private set; }
 
-    public LocalHttpServer(WebApiHandler webApi, ILogger logger, string patchRoot)
+    public LocalHttpServer(WebApiHandler webApi, ILogger logger, string patchRoot, ApkUpdateStatus apkUpdateStatus)
     {
         _webApi = webApi;
         _logger = logger;
         _patchRoot = string.IsNullOrWhiteSpace(patchRoot) ? "" : Path.GetFullPath(patchRoot);
+        _apkUpdateStatus = apkUpdateStatus;
     }
 
     public void Start(IPAddress address, int port, CancellationToken ct)
@@ -110,6 +112,14 @@ public sealed class LocalHttpServer
         if (path == "/__health")
         {
             await WriteAsync(stream, 200, "text/plain", Encoding.UTF8.GetBytes("startrack server\n"), ct)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        if (path == "/apk-update/status")
+        {
+            await WriteNoCacheAsync(stream, 200, "application/json",
+                    Encoding.UTF8.GetBytes(_apkUpdateStatus.ToJson()), ct)
                 .ConfigureAwait(false);
             return;
         }
@@ -388,6 +398,15 @@ public sealed class LocalHttpServer
     {
         var reason = status switch { 200 => "OK", 206 => "Partial Content", 404 => "Not Found", _ => "Error" };
         var head = $"HTTP/1.1 {status} {reason}\r\nContent-Type: {contentType}\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n";
+        await stream.WriteAsync(Encoding.ASCII.GetBytes(head), ct).ConfigureAwait(false);
+        if (body.Length > 0) await stream.WriteAsync(body, ct).ConfigureAwait(false);
+        await stream.FlushAsync(ct).ConfigureAwait(false);
+    }
+
+    private static async Task WriteNoCacheAsync(Stream stream, int status, string contentType, byte[] body, CancellationToken ct)
+    {
+        var reason = status switch { 200 => "OK", 404 => "Not Found", _ => "Error" };
+        var head = $"HTTP/1.1 {status} {reason}\r\nContent-Type: {contentType}\r\nCache-Control: no-store\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n";
         await stream.WriteAsync(Encoding.ASCII.GetBytes(head), ct).ConfigureAwait(false);
         if (body.Length > 0) await stream.WriteAsync(body, ct).ConfigureAwait(false);
         await stream.FlushAsync(ct).ConfigureAwait(false);

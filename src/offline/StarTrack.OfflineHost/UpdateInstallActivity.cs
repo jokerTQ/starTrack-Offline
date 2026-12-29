@@ -1,8 +1,11 @@
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
+using Android.Graphics;
+using Android.Graphics.Drawables;
 using Android.OS;
 using Android.Util;
+using Android.Views;
 using Android.Widget;
 
 namespace StarTrack.Offline;
@@ -18,6 +21,8 @@ namespace StarTrack.Offline;
 public class UpdateInstallActivity : Activity
 {
     public const string ExtraSessionId = "session_id";
+    /// <summary>When true, show an in-app ready dialog first instead of committing immediately.</summary>
+    public const string ExtraPrompt = "prompt";
     private const string ResultAction = "com.startrack.offline.APK_UPDATE_RESULT";
 
     private ResultReceiver? _receiver;
@@ -38,6 +43,104 @@ public class UpdateInstallActivity : Activity
             return;
         }
 
+        if (Intent?.GetBooleanExtra(ExtraPrompt, false) == true)
+        {
+            ShowReadyPrompt(sessionId);
+            return;
+        }
+
+        CommitSession(sessionId);
+    }
+
+    private void ShowReadyPrompt(int sessionId)
+    {
+        var ready = ApkUpdateManager.ReadReady(this);
+        var versionName = ready?.VersionName ?? "";
+        var versionCode = ready?.VersionCode ?? 0;
+        var patchMb = ready != null ? ready.PatchBytes / 1048576.0 : 0;
+
+        var root = new FrameLayout(this);
+        root.SetBackgroundColor(Color.Argb(150, 0, 0, 0));
+        root.LayoutParameters = new ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent);
+
+        var card = new LinearLayout(this) { Orientation = Orientation.Vertical };
+        var bg = new GradientDrawable();
+        bg.SetColor(Color.Argb(255, 24, 29, 40));
+        bg.SetCornerRadius(Dp(14));
+        bg.SetStroke(Dp(1), Color.Argb(120, 111, 156, 255));
+        card.Background = bg;
+        card.SetPadding(Dp(22), Dp(18), Dp(22), Dp(14));
+        var cardLp = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent)
+        {
+            Gravity = GravityFlags.Center,
+            LeftMargin = Dp(24),
+            RightMargin = Dp(24),
+        };
+        root.AddView(card, cardLp);
+
+        var title = new TextView(this);
+        title.Text = "星之轨迹 新版本已就绪";
+        title.SetTextColor(Color.White);
+        title.SetTextSize(ComplexUnitType.Sp, 18f);
+        title.SetTypeface(title.Typeface, TypefaceStyle.Bold);
+        card.AddView(title, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent));
+
+        var body = new TextView(this);
+        var versionLabel = string.IsNullOrEmpty(versionName) ? "" : $" v{versionName}";
+        body.Text = $"新版本{versionLabel}（vc{versionCode}）已下载并校验完成。\n" +
+                    $"增量包 {patchMb:F1} MB\n" +
+                    "覆盖安装不会清除存档。";
+        body.SetTextColor(Color.Argb(255, 210, 218, 232));
+        body.SetTextSize(ComplexUnitType.Sp, 14f);
+        body.SetLineSpacing(Dp(4), 1f);
+        var bodyLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WrapContent, ViewGroup.LayoutParams.WrapContent)
+        {
+            TopMargin = Dp(10),
+        };
+        card.AddView(body, bodyLp);
+
+        var row = new LinearLayout(this) { Orientation = Orientation.Horizontal };
+        var rowLp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.WrapContent)
+        {
+            TopMargin = Dp(16),
+        };
+        card.AddView(row, rowLp);
+
+        var later = new Button(this) { Text = "稍后" };
+        var laterLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f)
+        {
+            RightMargin = Dp(6),
+        };
+        row.AddView(later, laterLp);
+
+        var install = new Button(this) { Text = "立即安装" };
+        var installLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WrapContent, 1f)
+        {
+            LeftMargin = Dp(6),
+        };
+        row.AddView(install, installLp);
+
+        later.Click += (_, _) => Finish();
+        install.Click += (_, _) =>
+        {
+            install.Enabled = false;
+            later.Enabled = false;
+            CommitSession(sessionId);
+        };
+
+        SetContentView(root);
+    }
+
+    private int Dp(int value) =>
+        (int)(value * (Resources?.DisplayMetrics?.Density ?? 1f) + 0.5f);
+
+    private void CommitSession(int sessionId)
+    {
         if (OperatingSystem.IsAndroidVersionAtLeast(26) && PackageManager?.CanRequestPackageInstalls() != true)
         {
             // Android 8+: self-update needs the per-source "install unknown apps" toggle. The
