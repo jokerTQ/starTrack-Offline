@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "clientVersion": "1.2.8",
-  "holderVersion": 1586316137,
-  "generatedAt": "2026-12-29T02:54:35Z",
+  "holderVersion": 1586316138,
+  "generatedAt": "2026-12-29T08:25:42Z",
   "downloadBase": "https://github.com/jokerTQ/starTrack-Offline/releases/download/",
   "files": [
     {
@@ -784,6 +784,13 @@
       "asset": "design__design_bin_1_1700000196.unity3d"
     },
     {
+      "path": "design/design_bin_1_1700000197.unity3d",
+      "size": 1253816,
+      "sha256": "c447c24de2a7d0865482f95a8149c1eaf4ce8502d1d26984b8556e36aef9f856",
+      "tag": "patch-r2",
+      "asset": "design__design_bin_1_1700000197.unity3d"
+    },
+    {
       "path": "design/design_bin_2_1700000121.unity3d",
       "size": 4187054,
       "sha256": "b403a4fc8e538ed9f14d2735eb5ae04fcd4287a02ebb883e443e3f1db03091ab"
@@ -920,16 +927,16 @@
     },
     {
       "path": "holder/assetbundleHolder.unity3d",
-      "size": 83551,
-      "sha256": "b9196a9141e98ec80fa19dacc8a26b1e1ad2c1b5d75e157c5cf84ac8ddc6e002",
-      "tag": "patch-r1",
+      "size": 83550,
+      "sha256": "44d3b6d4e32c78f633ae3c845362510c0d92caed19607eed1df7fca8823232f5",
+      "tag": "patch-r2",
       "asset": "holder__assetbundleHolder.unity3d"
     },
     {
       "path": "holder/holderVersion.txt",
       "size": 10,
-      "sha256": "e5c827b5f7585f47f577c30d6f73cf7a81be8f60259c07165e83a038c52da0cd",
-      "tag": "patch-r1",
+      "sha256": "07536d8bafef92981cb1528c27c452aaa76b61c3eb3232702cc73505aec72b50",
+      "tag": "patch-r2",
       "asset": "holder__holderVersion.txt"
     },
     {
