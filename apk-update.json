@@ -1,31 +1,39 @@
 {
   "schema": 1,
   "package": "com.bilibili.xzgj.offline",
-  "versionCode": 324,
+  "versionCode": 325,
   "versionName": "1.2.8",
-  "tag": "v0.0.7",
-  "generatedAt": "2026-12-29T02:54:11Z",
+  "tag": "v0.0.8",
+  "generatedAt": "2026-12-29T04:55:24Z",
   "apk": {
-    "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.7/StarTrack-Offline-1.2.8.apk",
-    "size": 1548477929,
-    "sha256": "968f4d17d116dd8f7bead547271cca3ff33d58639097bf1af2805a77c48e7f05"
+    "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.8/StarTrack-Offline-1.2.8.apk",
+    "size": 1548490217,
+    "sha256": "698d18c83443008834f808580d143c4a884cf42bd19e3f0f5560d18cfd557eb2"
   },
   "patches": [
     {
       "fromVersionCode": 322,
       "fromSize": 1545319698,
       "fromSha256": "d62c3e2f10984514f21d52971a221c47b8577cdacd566307639497301b6ea33b",
-      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.7/StarTrack-Offline-1.2.8-vc322-to-324.stap",
-      "size": 21800782,
-      "sha256": "9e10c7c68d0c20725a0092140322b7c8bf8d1164f02da0bf5ccc02acfd698b22"
+      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.8/StarTrack-Offline-1.2.8-vc322-to-325.stap",
+      "size": 23890795,
+      "sha256": "a4056307d4c971d5e8f4471f4604dac0d1c01511ede07e1124836e041c6533ae"
     },
     {
       "fromVersionCode": 323,
       "fromSize": 1545336082,
       "fromSha256": "7c52c4c6fd7a7bbb4f18a76f372f85b5ac5788cd3569d8fc70f79bd75b35f066",
-      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.7/StarTrack-Offline-1.2.8-vc323-to-324.stap",
-      "size": 21717821,
-      "sha256": "7d4c070f745c1fe62a15562753cb9a28189fb3146288ccb14f356022eb7fc6c6"
+      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.8/StarTrack-Offline-1.2.8-vc323-to-325.stap",
+      "size": 23807717,
+      "sha256": "f0e73a31c25b1167728edd6a7ae567521c46fc4744c40f53b6e3e7b20e9399cc"
+    },
+    {
+      "fromVersionCode": 324,
+      "fromSize": 1548477929,
+      "fromSha256": "968f4d17d116dd8f7bead547271cca3ff33d58639097bf1af2805a77c48e7f05",
+      "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.8/StarTrack-Offline-1.2.8-vc324-to-325.stap",
+      "size": 20589996,
+      "sha256": "794a93f28306eb64ce5b381f38380ef06acf9c8c5c3be41ec35c458b00d6f3e2"
     }
   ]
 }
