@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "revision": 0,
+  "revision": 1,
   "clientVersion": "1.2.8",
-  "holderVersion": 1586316136,
-  "generatedAt": "2026-12-28T14:04:30Z",
+  "holderVersion": 1586316137,
+  "generatedAt": "2026-12-29T02:54:35Z",
   "downloadBase": "https://github.com/jokerTQ/starTrack-Offline/releases/download/",
   "files": [
     {
@@ -777,6 +777,13 @@
       "sha256": "3227b7f27ae7d53eb95661bd58785ac62a11de65d42cf2f025e6d51d602a4164"
     },
     {
+      "path": "design/design_bin_1_1700000196.unity3d",
+      "size": 1250500,
+      "sha256": "65ad729cb478f5db6d33666795ec3abbf960648be7aee507256618c139268758",
+      "tag": "patch-r1",
+      "asset": "design__design_bin_1_1700000196.unity3d"
+    },
+    {
       "path": "design/design_bin_2_1700000121.unity3d",
       "size": 4187054,
       "sha256": "b403a4fc8e538ed9f14d2735eb5ae04fcd4287a02ebb883e443e3f1db03091ab"
@@ -913,13 +920,17 @@
     },
     {
       "path": "holder/assetbundleHolder.unity3d",
-      "size": 83550,
-      "sha256": "c94f38f5b3858771527ec3805b3360500a58897df62a37d0a8a07b6f5efc0978"
+      "size": 83551,
+      "sha256": "b9196a9141e98ec80fa19dacc8a26b1e1ad2c1b5d75e157c5cf84ac8ddc6e002",
+      "tag": "patch-r1",
+      "asset": "holder__assetbundleHolder.unity3d"
     },
     {
       "path": "holder/holderVersion.txt",
       "size": 10,
-      "sha256": "eee1db0e4d9ed81a2a8553752f9d6a8887ed242b54ba17e2bb8545f0e4e139e9"
+      "sha256": "e5c827b5f7585f47f577c30d6f73cf7a81be8f60259c07165e83a038c52da0cd",
+      "tag": "patch-r1",
+      "asset": "holder__holderVersion.txt"
     },
     {
       "path": "ngui/atlases/nguiatlases_atlases_single_atlases_17_jp7_1700000358.unity3d",
@@ -1765,6 +1776,13 @@
       "path": "ngui/atlases/nguiatlases_gacha_3_1700000195.unity3d",
       "size": 1608729,
       "sha256": "7176f375d13d045106c4d70da752dd268dd3fd6f7df5bcb79cbd58b8f1ab5368"
+    },
+    {
+      "path": "ngui/atlases/nguiatlases_gacha_3_1700000196.unity3d",
+      "size": 1883274,
+      "sha256": "8bcaa12515b831deb828189b48aff16b8648f64a7802377c9fca2f25b6df90b3",
+      "tag": "patch-r1",
+      "asset": "ngui__atlases__nguiatlases_gacha_3_1700000196.unity3d"
     },
     {
       "path": "ngui/atlases/nguiatlases_gacha_8_1700000189.unity3d",
