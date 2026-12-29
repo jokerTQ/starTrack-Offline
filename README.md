@@ -67,34 +67,38 @@ sha256（2026-12-29，**v0.0.7**：修正开服固定招募链——删除错误
 
 ## APK 增量更新（第二层：delta 下载 + 系统覆盖安装）
 
-第一层只换 `patchroot` 资源和 overlay；**改了宿主/客户端代码（DLL/DEX/so）** 时用第二层：完整新 APK 仍在 PC 上构建并签名，但手机只下载新旧 APK 的差异补丁（`.stap`，vc322→323 约 17.7 MB），用本机旧 `base.apk` 合成逐字节一致的新 APK，再交给系统安装器覆盖安装（同包名同签名 → 存档保留）。
+第一层只换 `patchroot` 资源和 overlay；**改了宿主/客户端代码（DLL/DEX/so）** 时用第二层：完整新 APK 仍在 PC 上构建并签名，但手机只下载差异补丁（`.stap`，约 20 MB），用本机旧 `base.apk` 合成逐字节一致的新 APK，再交给系统安装器覆盖安装（同包名同签名 → 存档保留）。**每个新版本只发一份 STP2 通用补丁，可套在任意历史版本同模式 APK 上**，不再按旧版本数量增加补丁；发布机只留最近 3 个完整 APK 供手动下载/兜底。
 
 - **清单**：`update` 分支的 `apk-update.json`（`https://raw.githubusercontent.com/jokerTQ/starTrack-Offline/update/apk-update.json`，回退 `https://github.com/jokerTQ/starTrack-Offline/raw/update/apk-update.json`；设备端可用 `update-source.txt` 覆盖，每行一个 URL）：
   ```json
   {
     "schema": 1, "package": "com.bilibili.xzgj.offline",
-    "versionCode": 323, "versionName": "1.2.8", "tag": "v0.0.6",
-    "apk": {"url": ".../StarTrack-Offline-1.2.8.apk", "size": 1545336082, "sha256": "..."},
-    "patches": [{"fromVersionCode": 322, "fromSize": 1545319698, "fromSha256": "...",
-                 "url": ".../StarTrack-Offline-1.2.8-vc322-to-323.stap", "size": 18582818, "sha256": "..."}]
+    "versionCode": 325, "versionName": "1.2.8", "tag": "v0.0.8",
+    "apk": {"url": ".../StarTrack-Offline-1.2.8.apk", "size": 1548490217, "sha256": "698d18c8..."},
+    "universal": {"url": ".../StarTrack-Offline-1.2.8-universal-vc325.stap", "size": 24522797, "sha256": "2b3036e0..."},
+    "patches": [{"fromVersionCode": 324, "fromSize": 1548477929, "fromSha256": "...",
+                 "url": ".../StarTrack-Offline-1.2.8-vc324-to-325.stap", "size": 20589996, "sha256": "..."}]
   }
   ```
-- **补丁格式 STP1**（`scripts/apk_delta.py` 生成 + PC 端自校验；`src/offline/StarTrack.OfflineHost/ApkPatch.cs` 设备端 apply，同一格式）：
-  - 92 字节头：`magic "STP1"`、from/to versionCode、from/new size、from/new sha256（小端）。
-  - 操作流（直到输出 == newSize）：`COPY(oldOffset,length)` 从旧 APK 原样复制（zip 条目同名且 CRC/压缩大小/未压缩大小相同 → 直接复制原始压缩字节，不受条目偏移平移影响）；`DATA(rawLen,storedLen,comp,bytes)` 写变化条目/本地文件头/尾部的 APK Signing Block + Central Directory + EOCD（zlib 压缩，4 MB 分块）。补丁保证重建结果逐字节等于新 APK（最后用 newSha256 校验）。
-  - 本地 diff/apply：`python scripts\apk_delta.py diff old.apk new.apk out.stap --from-version 322 --to-version 323` / `python scripts\apk_delta.py apply old.apk out.stap out.apk`。
+  示例数字为实测 vc325 通用补丁（23.39 MB：4425 个条目 `REF` + 13 个条目 `DATA`，用 vc322/323/324 任一旧包都能还原出 vc325 的 sha256）；正式清单里 `universal` 给 vc326+ 宿主，`patches` 只在 vc326 过渡版里给只会解析 STP1 的旧宿主（vc323–vc325）附带，从 vc327 起只发 `universal`。
+- **补丁格式**（`scripts/apk_delta.py` 生成 + PC 端自校验；`src/offline/StarTrack.OfflineHost/ApkPatch.cs` 设备端 apply，同一格式）：
+  - 92 字节头：`magic`（`STP1`/`STP2`）、from/to versionCode、from/new size、from/new sha256（小端）。STP2 的 from 字段全为 0（通配任意旧版本）。
+  - STP1（旧格式，单基线）：`COPY(oldOffset,length)` 从旧 APK 固定偏移复制 + `DATA(...)` 写变化条目/本地文件头/尾部的 APK Signing Block + Central Directory + EOCD（zlib 压缩，4 MB 分块）。
+  - STP2（通用补丁）：`REF(name,crc,csize,usize)` 让设备按名字在已装 APK 的 zip 中央目录里查条目，指纹一致就复制其原始压缩字节；`DATA(...)` 写新增/变化条目、本地文件头和尾块。变化条目（约 13 个）才自带内容，其余 ~4425 个条目（1.45 GB）都从旧包复制，所以一份补丁适用于任何历史版本；若旧包某条目指纹对不上会明确报“需手动安装完整 APK”，最终仍用 newSha256 校验。
+  - 历史指纹账本 `apk-history.json`（随清单推 `update` 分支，本地 `dist/apk-history.json`）：记录每个 zip 条目是否从最早发行版至今出现过且指纹一直没变——只有一直没变的条目才能写成 `REF`，变过/新增的条目永久自带 `DATA`（补丁随历史缓慢变大，但每版只发一份）。
+  - 本地 diff/apply：`python scripts\apk_delta.py diff old.apk new.apk out.stap --from-version 322 --to-version 323`、`python scripts\apk_delta.py universal new.apk out.stap --to-version 326 --from old1.apk --from old2.apk`、`python scripts\apk_delta.py apply old.apk out.stap out.apk`。
 - **设备端流程（`ApkUpdateManager`，`OfflineServerRuntime.StartApkUpdateChecker` 启动后后台执行）**：
-  1. 用 `PackageManager.GetPackageInfo` 取当前 versionCode；读 `apk-update.json`，若 `versionCode <= 当前` 直接结束；否则按 `fromVersionCode == 当前` 选 `.stap`（同时校验旧 `base.apk` 大小），无匹配则日志提示需手动装完整 APK。
+  1. 用 `PackageManager.GetPackageInfo` 取当前 versionCode；读 `apk-update.json`，若 `versionCode <= 当前` 直接结束；优先用 `universal`（STP2，任意旧版本），没有才按 `fromVersionCode == 当前` 选旧格式 `patches`（同时校验旧 `base.apk` 大小），都没有则日志提示需手动装完整 APK。
   2. 下载 `.stap` 到 `files/apk-update/`（sha256 + 大小校验，进度走前台通知「正在下载增量更新 x%」）；检查可用空间 ≥ 新 APK 大小 + 补丁 + 256 MB。
   3. 创建 `PackageInstaller` `FullInstall` 会话，把 `ApkPatch.Apply(旧 base.apk, 输出流, .stap)` 流式写进会话（不落第二份临时 APK）；写完 `Fsync`，校验结果 sha256/大小与清单一致；写 `files/apk-update/ready.json`（versionCode、sessionId、补丁大小）。
   4. `OfflineService.ShowApkUpdateReady` 发高优先级通知「星之轨迹 新版本已就绪 · 增量 X MB，点击安装（覆盖安装，存档保留）」（通知 id 1002，独立渠道 `startrack_apk_update`）。
   5. 用户点通知 → `UpdateInstallActivity`（`android:process=":offline"` 的透明 Activity，和 `MonoRuntimeProvider` 同进程；manifest 由 `merge_into_client_apk.py` 注入；需要 `REQUEST_INSTALL_PACKAGES`，Android 8+ 首次会引导打开「允许来自此来源的应用」）→ `OpenSession(sessionId).Commit(...)` → 系统确认弹窗 → 覆盖安装。失败/取消会清理 ready，下次启动重新下载合成。
   6. 已就绪但进程重启/重开游戏：`ready.json` + 会话仍有效时直接重发通知，不重复下载。安装成功后新版本启动时 `ready.json` 的 versionCode 不大于当前版本，自动清理。
 - **发布新版本（改了代码/要发新 APK 时）**：
-  1. 把 `scripts/offline-version.txt` 改成更大的数字（每次发版 +1；官方客户端基线是 322，当前 323；`build_merged_apk.ps1` 会写进 `android:versionCode`）。保留上一个版本的 APK 在 `work/release-apks/`（文件名带 `-vc<code>.apk`，或 publish 脚本用 aapt2 读取）作为 delta 基线。
+  1. 把 `scripts/offline-version.txt` 改成更大的数字（每次发版 +1；官方客户端基线是 322，当前 325，下一版 326；`build_merged_apk.ps1` 会写进 `android:versionCode`）。`work/release-apks/` 只留最近 3 个完整 APK 即可（文件名带 `-vc<code>.apk`，或 publish 脚本用 aapt2 读取）——通用补丁只对比新 APK 和历史指纹账本，不再需要所有历史完整包。
   2. 构建新 APK：`pwsh -File scripts\build_server_apk.ps1 -TemplateOnly -SkipPatchrootCopy -SkipClientBuild`（只改宿主时）→ `pwsh -File scripts\build_merged_apk.ps1`。
-  3. 预览/发布：`python scripts\publish_apk.py --tag v0.0.6 --version-code 323 --version-name 1.2.8 --dry-run` 确认 delta 大小和 `dist/apk-update.dryrun.json`；去掉 `--dry-run` 会上传完整 APK + `.stap` 到 GitHub Release（tag 如 `v0.0.6`，会更新 Latest），并把 `apk-update.json` 用 git plumbing 推到 `update` 分支（不碰 main 工作区），本地副本 `dist/apk-update.json`。`--from` 可显式指定旧 APK（默认自动扫 `work/release-apks/*.apk`，排除同 sha 的新包）；`--regen-delta` 强制重算。
-- **注意**：v0.0.5 / 之前版本（vc322）还没有内置第二层更新器，**要先手动装一次 vc323 完整 APK**，之后的 vc324+ 才能收到应用内增量更新通知。首启如果未给「通知」权限（Android 13+）或「允许安装未知应用」，会看不到/装不了更新通知：先给权限。仅靠系统签名/设备所有者以外，普通应用无法静默安装，用户至少要点一次系统「更新」确认；合成+安装期间 `PackageInstaller` 需要存放新 APK 的空闲空间（约 1.5 GB，建议留 2 GB+）。
+  3. 预览/发布：`python scripts\publish_apk.py --tag v0.0.9 --version-code 326 --version-name 1.2.8 --dry-run` 确认补丁大小和 `dist/apk-update.dryrun.json`；去掉 `--dry-run` 会上传完整 APK + 补丁到 GitHub Release（tag 如 `v0.0.9`，会更新 Latest），并把 `apk-update.json` + `apk-history.json` 用 git plumbing 推到 `update` 分支（不碰 main 工作区），本地副本 `dist/apk-update.json`、`dist/apk-history.json`。`--from` 可显式指定旧 APK（默认自动扫 `work/release-apks/*.apk`，排除同 sha 的新包）；`--regen-delta` 强制重算；`--universal auto|always|never` / `--legacy auto|always|never` 控制补丁类型（auto：vc327 起只发通用补丁；vc326 过渡版只给 vc323–vc325 发旧格式 STP1 补丁，同时账本仍记入 326 供下一版算稳定条目）。
+- **注意**：v0.0.5 / 之前版本（vc322）还没有内置第二层更新器，**要先手动装一次完整 APK**（vc323 或更新）。**vc323–vc325** 只认 STP1：要在 vc326 这一版（附带旧格式补丁）内更新，之后再发 vc327+ 就只有通用补丁，没赶上 vc326 的旧宿主需手动装完整 APK。首启如果未给「通知」权限（Android 13+）或「允许安装未知应用」，会看不到/装不了更新通知：先给权限。仅靠系统签名/设备所有者以外，普通应用无法静默安装，用户至少要点一次系统「更新」确认；合成+安装期间 `PackageInstaller` 需要存放新 APK 的空闲空间（约 1.5 GB，建议留 2 GB+）。
 - 测试/自建清单源：与第一层一样，设备外部文件目录放 `update-source.txt`（每行一个 manifest URL，优先 `http://`），如本地 `http://127.0.0.1:8766/apk-update.json` + `adb reverse tcp:8766 tcp:8766`；日志 `server.log` 里 `apk-update:` 前缀记录检查/下载/合成结果。
 
 ## 架构
@@ -146,9 +150,9 @@ com.bilibili.xzgj.offline（唯一 APK，合并后）
   - `prune_patchroot.py` — 从主仓库 `work/patchroot/assets` 剔掉与客户端 APK 相同的文件 → `work/patchroot-lite/assets`
   - `patch_login_bonus_display.py` — 修 design 热更包里 `LoginBonusGroupDisplay_CNAN` 的自造 group 8 行分隔符（见下）
   - `publish_patch.py` — 资源热更发布：扫描 `work/patchroot-lite/assets` + `work/data/*.json` 与 `origin/patch:manifest.json` diff，把变更文件作为 prerelease 资产上传并用 git plumbing 推 `patch` 分支 manifest（详见「资源热更」）
-  - `apk_delta.py` — 第二层 APK 增量补丁（STP1）diff/apply：zip 条目级 COPY/DATA，重建逐字节一致新包并自校验 sha256
-  - `publish_apk.py` — 第二层发布：生成各旧版→新版的 `.stap`，上传完整 APK + delta 到 GitHub Release，推 `update` 分支 `apk-update.json`（详见「APK 增量更新」）
-  - `offline-version.txt` — 离线版 APK 的 `android:versionCode`（当前 323；每次发版 +1，`build_merged_apk.ps1` 读取写入 manifest）
+  - `apk_delta.py` — 第二层 APK 增量补丁 diff/apply：STP1 单基线 `COPY/DATA`、STP2 通用补丁 `REF/DATA`（按条目指纹从旧包取），重建逐字节一致新包并自校验 sha256
+  - `publish_apk.py` — 第二层发布：生成 STP2 通用补丁（历史指纹账本 `apk-history.json`）、vc326 过渡期附带 STP1 旧格式补丁，上传完整 APK + 补丁到 GitHub Release，推 `update` 分支 `apk-update.json` + `apk-history.json`（详见「APK 增量更新」）
+  - `offline-version.txt` — 离线版 APK 的 `android:versionCode`（当前 325，下一版 326；每次发版 +1，`build_merged_apk.ps1` 读取写入 manifest）
   - `merge_into_client_apk.py` + `axml.py` — 把宿主 `lib/ assemblies/ classes2.dex / assets/data/** overlay / manifest 节点（含 `REQUEST_INSTALL_PACKAGES`、`UpdateInstallActivity`、`--version-code`）/ assets/patchroot` 合并进客户端 APK（含自写 AXML 解析/回写与 manifest 属性按资源 id 排序）
   - `build_merged_apk.ps1` — 合并 → zipalign → apksigner → verify / aapt2 badging → `dist/StarTrack-Offline-1.2.8.apk`
   - `patch_manifest_sdk.py` — 旧分体时代给宿主 manifest 打补丁的脚本（合并版沿用其产出，仍保留）
@@ -169,7 +173,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
 - 宿主必须 **Release**、`PublishTrimmed=false`、`AndroidLinkMode=None`、`RunAOTCompilation=false`（服务端大量用反射版 System.Text.Json）。
 - 合并脚本只加客户端已有 ABI（`armeabi-v7a`、`x86`）的 `.so`/`assembly blob`（映射 `armeabi_v7a→armeabi-v7a`、`arm64_v8a→arm64-v8a`），**不能**引入 arm64/x86_64 的 so，否则 64 位设备会被系统判定成 arm64 而加载不到对应库直接崩。
 - 如果重新从主仓库拷贝 patchroot 覆盖了 `work/patchroot-lite`，必须再跑一次 `patch_login_bonus_display.py`（否则秒签到弹窗 bug 会回来）。
-- 每次要发新 APK（供第二层增量更新）时，先把 `scripts\offline-version.txt` 改成比上一个大 1 的数字；`build_merged_apk.ps1` 会把它写进 `android:versionCode`，并保留上一版 APK 到 `work\release-apks\` 作为 delta 基线。
+- 每次要发新 APK（供第二层增量更新）时，先把 `scripts\offline-version.txt` 改成比上一个大 1 的数字；`build_merged_apk.ps1` 会把它写进 `android:versionCode`。`work\release-apks\` 只留最近 3 个完整包即可：STP2 通用补丁靠 `update` 分支的 `apk-history.json` 判定哪些条目全历史未变，不需要保留所有老 APK。
 
 ## 已验证（2026-12-25，Android 9 x86_64 模拟器 `startrack64`）
 

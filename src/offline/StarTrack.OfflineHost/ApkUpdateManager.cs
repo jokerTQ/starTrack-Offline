@@ -21,8 +21,9 @@ public sealed record ApkUpdateOutcome(bool Ready, string Message, ApkUpdateReady
 
 /// <summary>
 /// Layer-2 APK incremental update: checks the <c>apk-update.json</c> manifest on the repo's
-/// <c>update</c> branch. When a newer versionCode exists and a STP1 delta for the installed
-/// versionCode is listed, downloads the delta (usually a few MB), applies it to the installed
+/// <c>update</c> branch. When a newer versionCode exists, prefers the STP2 universal patch
+/// (<c>universal</c>, works from any historical version via entry fingerprints) and falls back to
+/// a per-version STP1 delta in <c>patches</c>. Downloads the patch, applies it to the installed
 /// base.apk straight into a PackageInstaller full-install session (verified by sha256), then lets
 /// <see cref="OfflineService"/> post a tap-to-install notification. Tapping it opens
 /// <see cref="UpdateInstallActivity"/>, which commits the session to the system installer; the user
@@ -167,26 +168,51 @@ public sealed class ApkUpdateManager
         if (string.IsNullOrEmpty(sourceApk) || !File.Exists(sourceApk))
             return new ApkUpdateOutcome(false, "cannot locate installed base.apk");
 
-        var patch = manifest.Patches?.FirstOrDefault(p =>
-            p.FromVersionCode == currentVersionCode && !string.IsNullOrWhiteSpace(p.Url) &&
-            !string.IsNullOrWhiteSpace(p.Sha256) && p.Size > 0);
-        if (patch == null)
-            return new ApkUpdateOutcome(false,
-                $"发现新版本 {manifest.VersionCode}，但没有当前版本 {currentVersionCode} 的增量补丁（需手动下载完整 APK）");
+        // Prefer the single STP2 universal patch (works from any historical version); fall back
+        // to a per-version STP1 delta for older manifests.
+        var universal = manifest.Universal != null &&
+                        !string.IsNullOrWhiteSpace(manifest.Universal.Url) &&
+                        !string.IsNullOrWhiteSpace(manifest.Universal.Sha256) &&
+                        manifest.Universal.Size > 0;
+        string patchUrl;
+        string patchSha;
+        long patchSize;
+        int patchFromCode;
+        if (universal)
+        {
+            patchUrl = manifest.Universal!.Url!;
+            patchSha = manifest.Universal!.Sha256!;
+            patchSize = manifest.Universal!.Size;
+            patchFromCode = 0;
+        }
+        else
+        {
+            var legacyPatch = manifest.Patches?.FirstOrDefault(p =>
+                p.FromVersionCode == currentVersionCode && !string.IsNullOrWhiteSpace(p.Url) &&
+                !string.IsNullOrWhiteSpace(p.Sha256) && p.Size > 0);
+            if (legacyPatch == null)
+                return new ApkUpdateOutcome(false,
+                    $"发现新版本 {manifest.VersionCode}，但没有当前版本 {currentVersionCode} 的增量补丁（需手动下载完整 APK）");
 
-        if (patch.FromSize > 0 && new FileInfo(sourceApk).Length != patch.FromSize)
-            return new ApkUpdateOutcome(false,
-                $"已安装 APK 大小 {new FileInfo(sourceApk).Length} 与补丁基线 {patch.FromSize} 不一致，跳过增量更新");
+            if (legacyPatch.FromSize > 0 && new FileInfo(sourceApk).Length != legacyPatch.FromSize)
+                return new ApkUpdateOutcome(false,
+                    $"已安装 APK 大小 {new FileInfo(sourceApk).Length} 与补丁基线 {legacyPatch.FromSize} 不一致，跳过增量更新");
+            patchUrl = legacyPatch.Url!;
+            patchSha = legacyPatch.Sha256!;
+            patchSize = legacyPatch.Size;
+            patchFromCode = legacyPatch.FromVersionCode;
+        }
 
-        var patchPath = Path.Combine(dir, $"apk-{patch.FromVersionCode}-to-{manifest.VersionCode}.stap");
+        var patchPath = Path.Combine(dir,
+            $"apk-{(universal ? "any" : patchFromCode.ToString(CultureInfo.InvariantCulture))}-to-{manifest.VersionCode}.stap");
         var partPath = patchPath + ".part";
         try
         {
-            EnsureFreeSpace(_filesDir, manifest.Apk.Size + patch.Size + SpaceReserveBytes);
+            EnsureFreeSpace(_filesDir, manifest.Apk.Size + patchSize + SpaceReserveBytes);
 
-            status?.SetDownloading(0, 0, patch.Size, manifest.VersionCode, manifest.VersionName ?? "",
+            status?.SetDownloading(0, 0, patchSize, manifest.VersionCode, manifest.VersionName ?? "",
                 manifest.Tag ?? "", manifest.Apk.Size, "正在下载增量更新 0%");
-            await DownloadVerifiedAsync(http, patch.Url!, partPath, patch.Size, patch.Sha256!, progress, status,
+            await DownloadVerifiedAsync(http, patchUrl, partPath, patchSize, patchSha, progress, status,
                     manifest.VersionCode, manifest.VersionName ?? "", manifest.Tag ?? "", manifest.Apk.Size, ct)
                 .ConfigureAwait(false);
             File.Move(partPath, patchPath, overwrite: true);
@@ -194,7 +220,8 @@ public sealed class ApkUpdateManager
             ApkPatchHeader header;
             using (var ps = new FileStream(patchPath, FileMode.Open, FileAccess.Read, FileShare.Read, 65536))
                 header = ApkPatch.ReadHeader(ps);
-            if (header.FromVersionCode != currentVersionCode ||
+            if (header.IsUniversal != universal ||
+                (!header.IsUniversal && header.FromVersionCode != currentVersionCode) ||
                 header.ToVersionCode != manifest.VersionCode ||
                 header.NewSize != manifest.Apk.Size ||
                 !header.NewSha256.Equals(manifest.Apk.Sha256, StringComparison.OrdinalIgnoreCase))
@@ -202,7 +229,7 @@ public sealed class ApkUpdateManager
 
             progress?.Invoke($"正在合成新版本 {manifest.VersionName}…");
             status?.SetApplying(0, 0, manifest.Apk.Size, manifest.VersionCode, manifest.VersionName ?? "",
-                manifest.Tag ?? "", patch.Size, manifest.Apk.Size, "正在合成新版本 APK 0%");
+                manifest.Tag ?? "", patchSize, manifest.Apk.Size, "正在合成新版本 APK 0%");
             var sessionParams = new PackageInstaller.SessionParams(PackageInstallMode.FullInstall);
             var sessionId = installer.CreateSession(sessionParams);
             var sessionMarkerPath = Path.Combine(dir, InProgressFileName);
@@ -225,7 +252,7 @@ public sealed class ApkUpdateManager
                             var pct = total > 0 ? (int)(done * 100 / total) : 0;
                             progress?.Invoke($"正在合成新版本 APK {pct}%");
                             status?.SetApplying(pct, done, total, manifest.VersionCode,
-                                manifest.VersionName ?? "", manifest.Tag ?? "", patch.Size, manifest.Apk.Size,
+                                manifest.VersionName ?? "", manifest.Tag ?? "", patchSize, manifest.Apk.Size,
                                 $"正在合成新版本 APK {pct}%");
                         }, ct), ct).ConfigureAwait(false);
                     session.Fsync(output);
@@ -239,15 +266,15 @@ public sealed class ApkUpdateManager
                     manifest.VersionCode,
                     manifest.VersionName ?? "",
                     sessionId,
-                    patch.Size,
+                    patchSize,
                     manifest.Apk.Size);
                 File.WriteAllText(Path.Combine(dir, ReadyFileName), JsonSerializer.Serialize(ready, JsonOptions));
                 _log($"apk update prepared: vc={ready.VersionCode} session={ready.SessionId} " +
-                     $"patch={patch.Size} bytes apk={manifest.Apk.Size} bytes");
+                     $"patch={patchSize} bytes apk={manifest.Apk.Size} bytes");
                 status?.SetReady(ready,
-                    $"新版本 {ready.VersionName}（{ready.VersionCode}）已就绪（增量 {FormatMb(patch.Size)}）");
+                    $"新版本 {ready.VersionName}（{ready.VersionCode}）已就绪（增量 {FormatMb(patchSize)}）");
                 return new ApkUpdateOutcome(true,
-                    $"新版本 {ready.VersionName}（{ready.VersionCode}）已就绪（增量 {FormatMb(patch.Size)}），点击通知安装",
+                    $"新版本 {ready.VersionName}（{ready.VersionCode}）已就绪（增量 {FormatMb(patchSize)}），点击通知安装",
                     ready);
             }
             catch
@@ -423,6 +450,7 @@ public sealed class ApkUpdateManager
         public string? VersionName { get; set; }
         public string? Tag { get; set; }
         public ApkAsset? Apk { get; set; }
+        public ApkAsset? Universal { get; set; }
         public List<ApkPatchEntry>? Patches { get; set; }
     }
 
