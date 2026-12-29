@@ -1,4 +1,4 @@
-"""发布第二层 APK 增量更新：完整新 APK + STP2 通用补丁（+ 过渡期 STP1 补丁）+ update 分支清单。
+"""发布第二层 APK 增量更新：完整新 APK + 一份 STP2 通用补丁 + update 分支清单。
 
 设备端（ApkUpdateManager）启动后后台拉取：
   https://raw.githubusercontent.com/jokerTQ/starTrack-Offline/update/apk-update.json
@@ -6,8 +6,8 @@
 
 清单里给出最新 versionCode / 完整 APK（兜底）；universal 是一份 STP2 通用补丁：按 zip 条目指纹
 从设备自己的旧 base.apk 取未变条目、只带变化条目，可套在任意历史同模式版本上，所以每个新版本
-只发一份补丁。patches 是过渡期给只会解析 STP1 的旧宿主（vc323–vc325）用的旧格式单基线补丁；
-vc326 起宿主内置 STP2，vc326 这一版仍给 323–325 附带旧格式补丁，从 vc327 起只发 universal。
+只发这一份补丁（patches 恒为空，仅为兼容旧清单形状保留字段）。不含 STP2 解析器的旧宿主
+（vc323–vc325）需要手动装一次完整 APK。
 
 生成通用补丁需要一份“历史条目指纹账本” apk-history.json（随清单推在 update 分支，本地副本
 dist/apk-history.json）：记录每个条目是否从最早发行版至今一直不变，只有一直不变的条目才能引用旧包。
@@ -43,11 +43,6 @@ SCHEMA = 1
 RAW_URL = "https://raw.githubusercontent.com/{repo}/{branch}/apk-update.json"
 RELEASE_DOWNLOAD = "https://github.com/{repo}/releases/download/{tag}/{asset}"
 HISTORY_FILE = "apk-history.json"
-# vc323–vc325 宿主内置第二层更新但只会解析 STP1；vc326 是首个内置 STP2 解析器的版本。
-LEGACY_HOST_MIN_VERSION = 323
-STP2_FIRST_HOST_VERSION = 326
-
-
 def run(cmd: list[str], cwd: Path, input_bytes: bytes | None = None, check: bool = True) -> subprocess.CompletedProcess:
     p = subprocess.run(cmd, cwd=str(cwd), input=input_bytes, capture_output=True)
     if check and p.returncode != 0:
@@ -195,9 +190,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="只生成 delta 与清单预览，不上传、不推送")
     ap.add_argument("--regen-delta", action="store_true", help="即使已有同名 .stap 也重新生成")
     ap.add_argument("--universal", choices=["auto", "always", "never"], default="auto",
-                    help="STP2 通用补丁：auto=vc327 起自动发；always/never 强制（测试用）")
-    ap.add_argument("--legacy", choices=["auto", "always", "never"], default="auto",
-                    help="STP1 单基线补丁：auto=仅 vc326 过渡版给 vc323–vc325 发；always/never 强制")
+                    help="STP2 通用补丁：auto/always=每版发一份；never 仅本地调试")
     ap.add_argument("--history", default=None, help="历史条目指纹账本路径（默认 dist/apk-history.json）")
     args = ap.parse_args()
 
@@ -278,40 +271,9 @@ def main() -> int:
     update_ledger(ledger, apk, version_code)
     stable = stable_fingerprints(ledger)
 
-    # 过渡期 STP1 单基线补丁（只给旧宿主用）
-    patch_entries: list[dict] = []
-    legacy_old = []
-    for old_code, old in old_apks:
-        if args.legacy == "always":
-            legacy_old.append((old_code, old))
-        elif args.legacy == "auto" and version_code <= STP2_FIRST_HOST_VERSION \
-                and LEGACY_HOST_MIN_VERSION <= old_code < STP2_FIRST_HOST_VERSION:
-            legacy_old.append((old_code, old))
-    for old_code, old in legacy_old:
-        old_size = old.stat().st_size
-        old_sha = sha256_file(old)
-        delta_name = f"StarTrack-Offline-{args.version_name}-vc{old_code}-to-{version_code}.stap"
-        delta_path = release_dir / delta_name
-        if args.regen_delta or not delta_path.is_file():
-            stats = apk_delta.build_patch(old, apk, delta_path, old_code, version_code, verify=True)
-            print(f"legacy delta vc{old_code}->vc{version_code}: {delta_name} ({stats['patch_size'] / 1048576:.2f} MB) "
-                  f"changed={stats['changed_entries']} added={stats['added_entries']} removed={stats['removed_entries']}")
-        else:
-            print(f"legacy delta vc{old_code}->vc{version_code}: reuse {delta_name} ({delta_path.stat().st_size / 1048576:.2f} MB)")
-        patch_entries.append({
-            "fromVersionCode": old_code,
-            "fromSize": old_size,
-            "fromSha256": old_sha,
-            "asset": delta_name,
-            "size": delta_path.stat().st_size,
-            "sha256": sha256_file(delta_path),
-        })
-        asset_paths[delta_name] = delta_path
-
-    # STP2 通用补丁：一个版本只发一份
+    # STP2 通用补丁：一个版本只发这一份（不再生成按旧版本拉开的多个 STP1 补丁）
     universal_entry = None
-    want_universal = args.universal == "always" or (
-        args.universal == "auto" and version_code > STP2_FIRST_HOST_VERSION)
+    want_universal = args.universal != "never"
     if want_universal:
         uni_name = f"StarTrack-Offline-{args.version_name}-universal-vc{version_code}.stap"
         uni_path = release_dir / uni_name
@@ -330,8 +292,8 @@ def main() -> int:
         }
         asset_paths[uni_name] = uni_path
 
-    if not patch_entries and universal_entry is None:
-        print("[warn] 本版没有任何增量补丁 -> 清单只能手动装完整 APK")
+    if universal_entry is None:
+        print("[warn] 本版没有通用增量补丁 -> 清单只能手动装完整 APK")
 
     apk_asset = f"StarTrack-Offline-{args.version_name}.apk"
     asset_paths[apk_asset] = apk
@@ -355,15 +317,6 @@ def main() -> int:
             "size": universal_entry["size"],
             "sha256": universal_entry["sha256"],
         }
-    for e in patch_entries:
-        manifest["patches"].append({
-            "fromVersionCode": e["fromVersionCode"],
-            "fromSize": e["fromSize"],
-            "fromSha256": e["fromSha256"],
-            "url": RELEASE_DOWNLOAD.format(repo=args.repo_slug, tag=args.tag, asset=e["asset"]),
-            "size": e["size"],
-            "sha256": e["sha256"],
-        })
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     ledger_raw = ledger_bytes(ledger)
     out_copy = repo / "dist" / "apk-update.json"
@@ -383,14 +336,11 @@ def main() -> int:
     if universal_entry is not None:
         notes.append(f"- 通用增量补丁（任意历史版本 → vc{version_code}）：`{universal_entry['asset']}` "
                      f"({universal_entry['size'] / 1048576:.2f} MB，sha256 `{universal_entry['sha256']}`)")
-    for e in patch_entries:
-        notes.append(f"- 过渡期旧格式补丁 vc{e['fromVersionCode']} → vc{version_code}：`{e['asset']}` "
-                     f"({e['size'] / 1048576:.2f} MB，sha256 `{e['sha256']}`)")
     notes.append("")
     notes.append("已装 vc322 或更早版本（还没有内置第二层自更新）需手动装一次完整 APK；内置自更新的版本启动后会自动检查更新："
                  "游戏底部显示下载/合成进度，完成后在游戏内弹出「新版本已就绪」窗口，点「立即安装」进入系统确认（覆盖安装，存档保留）；系统通知仍作为兜底入口。")
-    if universal_entry is None and patch_entries:
-        notes.append("本版是切换 STP2 通用补丁前的过渡版：只给 vc323–vc325 附带旧格式补丁；从下一版起每个新版本只发一份通用增量补丁。")
+    notes.append("每个版本只发一份 STP2 通用增量补丁（任意历史版本可增量更新）；"
+                 "不含 STP2 解析器的旧版本（vc323–vc325 及更早）需手动装一次完整 APK。")
     notes_file = release_dir / f"release-notes-{args.tag}.md"
     notes_file.write_text("\n".join(notes) + "\n", encoding="utf-8")
 
