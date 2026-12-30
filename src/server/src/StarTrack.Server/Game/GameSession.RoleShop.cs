@@ -9,9 +9,10 @@ namespace StarTrack.Server.Game;
 ///
 /// getValidIds (273) is the whole list the panel draws: HandleValidIds iterates the ids, resolves each
 /// in its own role_shop copy and blocks a row only on a quest gate, so an id the server never sends is
-/// a character the panel never shows. This server's shop lists a design the account does not own yet;
-/// a duplicate copy is something 招募 and the 喂号/合成 flow hand out, not something the exchange
-/// counter sells.
+/// a character the panel never shows. The list follows each row's card-pool availability window only;
+/// an owned character stays listed, because 指名召集 is also where spare copies are bought for star
+/// ascension (hiding owned rows made a character such as 玲 vanish the moment she was pulled while
+/// her pool was open).
 ///
 /// exchange (272) carries [roleId, tab, inviteCount]. One copy costs the row's soul item x count, and
 /// the current tab's coupon covers what the soul item cannot (FreeCoupon.cs:45-74: tab 0 pays item
@@ -19,9 +20,8 @@ namespace StarTrack.Server.Game;
 /// amount the panel read for that tab, so the server prices the same tab from the same export.
 /// inviteCount is the panel's own quantity picker (UICharExChangeCount, 1..affordable), so the
 /// server charges `count x inviteCount` and lands that many copies; the roster check is the same
-/// one the panel runs before it sends (`RolePool.Count + inviteCount <= MaxNumber`). An owned
-/// character or a full roster is refused with errno 142, which the client answers with msg
-/// 200002911 (PlayerRoleShop.cs:263-273).
+/// one the panel runs before it sends (`RolePool.Count + inviteCount <= MaxNumber`). A full roster is
+/// refused with errno 142, which the client answers with msg 200002911 (PlayerRoleShop.cs:263-273).
 ///
 /// The replies have no errno slot: success is cmd 528 with the role id in int bucket 0, which
 /// onUpdate_RoleShop feeds to the notifier, and refusal is cmd 65535 [142]. The character's arrival
@@ -57,7 +57,7 @@ public sealed partial class GameSession
     {
         var now = RoleShopTables.LocalNowKey();
         var ids = RoleShopTables.Rows
-            .Where(row => !_progress.OwnsRole(row.role) && RoleShopTables.IsAvailable(row, now))
+            .Where(row => RoleShopTables.IsAvailable(row, now))
             .Select(row => row.id)
             .ToArray();
         return new(RpcChannels.S2C_PlayerRoleShop, RoleShopValidIdsReply,
@@ -71,7 +71,6 @@ public sealed partial class GameSession
         var copies = args.Count > 2 ? (int)args[2] : 0;
 
         if (copies <= 0 ||
-            _progress.OwnsRole(roleId) ||
             RoleShopTables.RowForRole(roleId) is not { } row ||
             !RoleShopTables.IsAvailable(row, RoleShopTables.LocalNowKey()) ||
             _progress.OwnedRoles.Count + copies > _progress.RoleWarehouseSize)
