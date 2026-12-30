@@ -361,6 +361,61 @@ public sealed partial class GameSession
         }
     }
 
+    /// <summary>The per-member character exp a training/exploration/activity battle win pays.</summary>
+    private const int StageRoleXp = 68;
+
+    /// <summary>
+    /// The result row's exps map for a training/exploration/activity clear, matching what
+    /// <see cref="CreditStageRoleXp"/> will add to each owned party member: CN06's training result
+    /// shows +68 on the level-3 members, so the same amount is drawn and credited.
+    /// </summary>
+    private Dictionary<string, object[]> StageRoleExps(IReadOnlyList<int> party, IReadOnlyDictionary<int, int> levels)
+    {
+        return party.Select((pid, order) =>
+        {
+            var level = levels[pid];
+            var design = _progress.DesignOf(pid);
+            var eligible = _progress.OwnedRoles.Contains(pid) && BattleTiming.HasRole(design) &&
+                BattleTiming.LevelRowOfRole(design) != 0;
+            var newLv = eligible
+                ? BattleTiming.CurveOfRole(design).AddXp(level, _progress.RoleXp(pid), StageRoleXp).Item1
+                : level;
+            // Support/guest rows stay at +0, matching the LV1 支援 rows CN06 shows as EXP 0.
+            return (order, row: new { old_lv = level, new_lv = newLv, exp = eligible ? StageRoleXp : 0 });
+        }).ToDictionary(entry => entry.order.ToString(), entry => new object[]
+        {
+            entry.row,
+            new { old_lv = 0, new_lv = 0, exp = 0 },
+        });
+    }
+
+    /// <summary>
+    /// Writes the exp a training/exploration/activity win paid onto the party's own characters.
+    /// The result panel animates from the BattleUnit's level toward the row StageRoleExps drew, so
+    /// the account has to walk the same curve and push the updated card/level frame or the next
+    /// battle starts from the old level.
+    /// </summary>
+    private void CreditStageRoleXp(IReadOnlyList<int> party, List<SyncChannels.Reply> replies)
+    {
+        foreach (var pid in party)
+        {
+            if (!_progress.OwnedRoles.Contains(pid)) continue;
+            var design = _progress.DesignOf(pid);
+            if (!BattleTiming.HasRole(design) || BattleTiming.LevelRowOfRole(design) == 0) continue;
+            var beforeLevel = _progress.RoleLevel(pid);
+            var beforeXp = _progress.RoleXp(pid);
+            var (level, left) = BattleTiming.CurveOfRole(design)
+                .AddXp(beforeLevel, beforeXp, StageRoleXp);
+            if (level == beforeLevel && left == beforeXp) continue;
+            if (level > beforeLevel)
+                CarnivalTables.Credit(_progress, CarnivalTables.Counter.RoleLevelUp, level - beforeLevel);
+            _progress.Roles[pid] = new PlayerProgress.RoleGrowth(pid, level, left);
+            replies.Add(RoleCardFor(pid, RoleLvChange));
+            replies.Add(new(RpcChannels.S2C_PlayerLevel, LevelUpdate, IntArgs: [0],
+                Json: [JsonSerializer.Serialize(RoleLevelFrame(pid))]));
+        }
+    }
+
     /// <summary>
     /// Reward.exps[order][0].exp -- the character's own row of that order's pair. [1] is the master
     /// quartz's, and no character this server staffs has one equipped.

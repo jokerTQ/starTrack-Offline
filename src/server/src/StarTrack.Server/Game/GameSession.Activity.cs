@@ -364,12 +364,7 @@ public sealed partial class GameSession
 
         var party = TrainingParty();
         var levels = TrainingPartyLevels();
-        var exps = party.Select((roleId, order) => new { order, lv = levels[roleId] })
-            .ToDictionary(entry => entry.order, entry => new[]
-            {
-                new { old_lv = entry.lv, new_lv = entry.lv, exp = 0 },
-                new { old_lv = 0, new_lv = 0, exp = 0 },
-            });
+        var exps = StageRoleExps(party, levels);
         return JsonSerializer.Serialize(new
         {
             items, sepiths = currencies, exps,
@@ -408,6 +403,7 @@ public sealed partial class GameSession
         foreach (var (id, amount) in giftItems) AddItem(id, amount);
         foreach (var (id, amount) in giftRoles) GrantRole(id, amount, replies);
         TrainingBattle.SetReward(ActivityBattleReward(stageId));
+        CreditStageRoleXp(TrainingParty(), replies);
         var leveled = GrantPlayerXp(stage.reward_exp);
         if (!_progress.TrainingReward.ContainsKey(stageId))
         {

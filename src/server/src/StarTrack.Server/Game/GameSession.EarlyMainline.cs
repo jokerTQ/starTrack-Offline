@@ -2959,16 +2959,11 @@ public sealed partial class GameSession
                 }
             // ResultData.CreateUnitResult reads exp[0] (role) and exp[1] (master quartz) for every
             // order it is handed; a one-element pair overruns on the quartz read and GameWinState
-            // never leaves the board. Training pays 分队经验值 only, so each participant's pair is
-            // zero -- the panel still draws one row per order, which is what it needs to close.
+            // never leaves the board. Training/exploration clears pay each party member StageRoleXp
+            // character exp (the +68 CN06's result screen names) and CreditStageRoleXp walks it.
             var party = TrainingParty();
             var levels = TrainingPartyLevels();
-            var exps = party.Select((roleId, order) => new { order, lv = levels[roleId] })
-                .ToDictionary(entry => entry.order, entry => new[]
-                {
-                    new { old_lv = entry.lv, new_lv = entry.lv, exp = 0 },
-                    new { old_lv = 0, new_lv = 0, exp = 0 },
-                });
+            var exps = StageRoleExps(party, levels);
             return JsonSerializer.Serialize(new
             {
                 items, sepiths = currencies, exps,
@@ -3019,6 +3014,9 @@ public sealed partial class GameSession
             // Recompute it now that the roll and every fall are known, or the panel draws the
             // expectation list and always 3 stars.
             TrainingBattle.SetReward(TrainingBattleReward());
+            // The row above was drawn from the pre-credit levels; now walk the same curve so the
+            // characters the panel names actually come out of the fight at that level.
+            CreditStageRoleXp(TrainingParty(), replies);
             var leveled = GrantPlayerXp(stage.Number("reward_exp"));
             if (_progress.TrainingReward.GetValueOrDefault(id) != 1)
             {
