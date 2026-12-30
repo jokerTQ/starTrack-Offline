@@ -208,6 +208,54 @@ public sealed class OpeningBattleScript : IBattleScript
     /// </summary>
     private readonly Dictionary<int, BattlePassiveEffects.Pursuit?> _pursuit = [];
 
+    /// <summary>The 「使用「X」后获得状态」 passive each unit brought (疾驱·改 → 漆黑之牙 后隐身).</summary>
+    private readonly Dictionary<int, BattlePassiveEffects.AfterSkill?> _afterSkill = [];
+
+    /// <summary>Per-board-order passive mechanics registered at battle start: immunity clauses and
+    /// 受到伤害时回复 HP amounts (再生 I).</summary>
+    private readonly Dictionary<int, int> _onHurtHeal = [];
+    private readonly Dictionary<int, BattlePassiveEffects.OnHurtPartyBuff> _onHurtPartyBuff = [];
+    private readonly Dictionary<int, BattlePassiveEffects.FineFight> _fineFight = [];
+    private readonly Dictionary<int, int> _featherOnHit = [];
+    private readonly Dictionary<int, BattlePassiveEffects.Wuxiang> _wuxiang = [];
+    private readonly Dictionary<int, int> _wuxiangStacks = [];
+    private readonly Dictionary<int, BattlePassiveEffects.Tieqi> _tieqi = [];
+    private readonly Dictionary<int, BattlePassiveEffects.OnAttackHit> _onAttackHit = [];
+    private readonly Dictionary<int, BattlePassiveEffects.AegisEye> _aegisEye = [];
+    private readonly Dictionary<int, BattlePassiveEffects.MajuanLegacy> _majuanLegacy = [];
+    private readonly Dictionary<int, List<BattlePassiveEffects.ThresholdDamage>> _thresholdDamage = [];
+    private readonly Dictionary<int, BattlePassiveEffects.Struggle> _struggle = [];
+    private readonly HashSet<int> _struggleResult = [];
+    private readonly Dictionary<int, BattlePassiveEffects.ZeroDrive> _zeroDrive = [];
+    private readonly Dictionary<int, BattlePassiveEffects.Ensemble> _ensemble = [];
+    private readonly Dictionary<int, BattlePassiveEffects.OnHitDebuff> _onHitDebuff = [];
+    private readonly Dictionary<int, BattlePassiveEffects.WindFang> _windFang = [];
+    private readonly Dictionary<int, IReadOnlyList<BattlePassiveEffects.NamedAfterSkillRule>> _namedAfterSkill = [];
+    private readonly Dictionary<int, BattlePassiveEffects.AzureBlade> _azureBlade = [];
+    private readonly Dictionary<int, int> _baJianStacks = [];
+    private readonly Dictionary<int, IReadOnlyList<BattlePassiveEffects.NamedAfterPartyRule>> _namedAfterParty = [];
+    private readonly Dictionary<int, BattlePassiveEffects.ProcBuff> _procBuff = [];
+    private readonly HashSet<int> _procBuffPending = [];
+    private readonly Dictionary<int, BattlePassiveEffects.ThresholdForm> _thresholdForm = [];
+    private readonly HashSet<int> _thresholdFormActive = [];
+    private readonly Dictionary<int, BattlePassiveEffects.BailianGuard> _bailian = [];
+    private readonly HashSet<int> _bailianActive = [];
+    private readonly Dictionary<int, bool> _bailianStartedHigh = [];
+    private readonly Dictionary<int, int> _analysisApply = [];
+    private readonly Dictionary<int, BattlePassiveEffects.RoyalOrder> _royalOrder = [];
+    private readonly Dictionary<int, int> _onHurtHealPercent = [];
+    private readonly Dictionary<int, BattlePassiveEffects.IceProtectionRule> _iceProtection = [];
+    private readonly Dictionary<int, List<BattlePassiveEffects.AfterUsePartyRule>> _afterUseParty = [];
+    private readonly Dictionary<int, BattlePassiveEffects.DragonArts> _dragonArts = [];
+    private readonly Dictionary<int, BattlePassiveEffects.Rakshasa> _rakshasa = [];
+    private readonly Dictionary<int, BattlePassiveEffects.Valkyrie> _valkyrie = [];
+    private readonly HashSet<int> _goldenRakshasaPending = [];
+    private readonly Dictionary<int, int> _cpBanTurns = [];
+    private readonly Dictionary<int, BattlePassiveEffects.FiePassiveRule> _fiePassive = [];
+    private readonly HashSet<int> _fiePursuitPending = [];
+    private readonly HashSet<int> _tieqiPending = [];
+    private readonly HashSet<(int Order, int Skill)> _registeredPassiveMechanics = [];
+
     /// <summary>The unit whose turn it is -- the timeline's front.</summary>
     private int Actor => _timeline.Front;
 
@@ -299,8 +347,18 @@ public sealed class OpeningBattleScript : IBattleScript
     internal float ReleaseDelayForTest(int order, int skillId) =>
         ReleaseDelay(Of(order), BattleTiming.SkillOf(skillId)!);
 
+    internal float SkillTarryForTest(int order, int skillId) =>
+        SkillTarryFor(Of(order), BattleTiming.SkillOf(skillId)!);
+
     internal int CostForTest(int order, int skillId) =>
         CostOf(Of(order), BattleTiming.SkillOf(skillId)!);
+
+    internal int WuxiangStacksForTest(int order) => _wuxiangStacks.GetValueOrDefault(order);
+
+    internal int EffectiveForTest(int order, string attribute) => Effective(Of(order), attribute);
+
+    internal int IgnoreShieldChanceForTest(int order, int skillType) =>
+        _statuses.IgnoreShieldChance(order, skillType);
 
     /// <summary>The tile a unit currently stands on, for battle-log probes and range regressions.</summary>
     internal (int X, int Y) PositionOf(int order) => (Of(order).X, Of(order).Y);
@@ -463,6 +521,8 @@ public sealed class OpeningBattleScript : IBattleScript
         // owned character, and BattleInput's mob_uids entry for a mob -- which the member's own Uid
         // reproduces, order suffix and all.
         _statuses = new BattleStatuses();
+        foreach (var markerRule in BattlePassiveEffects.MarkerImmunityRules)
+            _statuses.AddMarkerImmunity(markerRule.Marker, markerRule.Cases);
         _auraActive.Clear();
         _auraStatusIds.Clear();
         _aurasReady = false;
@@ -470,6 +530,49 @@ public sealed class OpeningBattleScript : IBattleScript
         _mqTriggerCounts.Clear();
         _sepithBonus.Clear();
         _pursuit.Clear();
+        _afterSkill.Clear();
+        _onHurtHeal.Clear();
+        _onHurtPartyBuff.Clear();
+        _fineFight.Clear();
+        _featherOnHit.Clear();
+        _wuxiang.Clear();
+        _wuxiangStacks.Clear();
+        _tieqi.Clear();
+        _onAttackHit.Clear();
+        _aegisEye.Clear();
+        _majuanLegacy.Clear();
+        _thresholdDamage.Clear();
+        _struggle.Clear();
+        _struggleResult.Clear();
+        _zeroDrive.Clear();
+        _ensemble.Clear();
+        _onHitDebuff.Clear();
+        _windFang.Clear();
+        _namedAfterSkill.Clear();
+        _azureBlade.Clear();
+        _baJianStacks.Clear();
+        _namedAfterParty.Clear();
+        _procBuff.Clear();
+        _procBuffPending.Clear();
+        _thresholdForm.Clear();
+        _thresholdFormActive.Clear();
+        _bailian.Clear();
+        _bailianActive.Clear();
+        _bailianStartedHigh.Clear();
+        _analysisApply.Clear();
+        _royalOrder.Clear();
+        _onHurtHealPercent.Clear();
+        _iceProtection.Clear();
+        _afterUseParty.Clear();
+        _dragonArts.Clear();
+        _rakshasa.Clear();
+        _valkyrie.Clear();
+        _goldenRakshasaPending.Clear();
+        _cpBanTurns.Clear();
+        _fiePassive.Clear();
+        _fiePursuitPending.Clear();
+        _tieqiPending.Clear();
+        _registeredPassiveMechanics.Clear();
         foreach (var unit in _units) _statuses.Register(unit.Order, unit.Uid);
         _opening = [];
         foreach (var unit in _units)
@@ -490,10 +593,16 @@ public sealed class OpeningBattleScript : IBattleScript
         foreach (var unit in _units)
         {
             foreach (var skillId in BattleTiming.AddSkillsOfRole(unit.RoleId))
+            {
                 ApplyOpeningPassive(unit, skillId);
+                RegisterPassiveMechanics(unit, skillId);
+            }
             // craft_learning passives (EnType 3): 热血 and friends live here, not in add_skills.
             foreach (var skillId in unit.Member.PassiveSkills)
+            {
                 ApplyOpeningPassive(unit, skillId);
+                RegisterPassiveMechanics(unit, skillId);
+            }
             // EnType 4 command/aura. Every on-field member projects its own; supports/reserves do not.
             foreach (var skillId in unit.Member.AuraSkills)
             {
@@ -501,6 +610,7 @@ public sealed class OpeningBattleScript : IBattleScript
                 _auraActive[unit.Order] = unit.Alive;
                 _auraStatusIds.AddRange(aura.Statuses.Select(status => status.Id));
                 ApplyOpeningPassive(unit, skillId);
+                RegisterPassiveMechanics(unit, skillId);
             }
         }
         _aurasReady = _auraActive.Count > 0;
@@ -527,6 +637,13 @@ public sealed class OpeningBattleScript : IBattleScript
         // A start heal lands after the ceiling so a max-HP buff cannot clip it. Battles begin at
         // full HP, so the shipped rows are visible only if a future board starts a unit damaged.
         ApplyMasterQuartzHeals();
+        // A unit that opens below its 丽刃 threshold still activates the form.
+        ApplyThresholdFormPassives(_opening);
+        foreach (var unit in _units.Where(candidate => candidate.Alive))
+        {
+            SyncBailianState(unit, _opening);
+            SyncValkyrieState(unit, _opening);
+        }
         if (_cast.Rules?.EnemyRevive is { Status: > 0 } revive)
         {
             var row = BattleTiming.StatusOf(revive.Status)
@@ -950,6 +1067,7 @@ public sealed class OpeningBattleScript : IBattleScript
         // for a heal, the most wounded ally -- and the art plays on the caster while the player
         // clicked someone else.
         var targetOrders = PickAt(targetX, targetY, skill);
+        if (ManualPickIsHidden(unit, skill, targetOrders, targetX, targetY)) return RejectAction();
         var moveTo = ResolveMove(unit, skill, targetOrders, targetX, targetY);
         if (moveTo is null) return RejectAction();
         if (unit.Script.Count > 0) NextBeat(unit);
@@ -1053,6 +1171,9 @@ public sealed class OpeningBattleScript : IBattleScript
     {
         var actor = Actor;
         var unit = Of(actor);
+        // A client-named target is a lock-on pick; hidden enemies are rejected below, while AI
+        // picks are built visible-first after the skill is chosen.
+        var explicitPick = targetOrders is { Count: > 0 } || targetX is not null || targetY is not null;
         // A control status interrupts a chant before the release: the unit does not get to finish
         // the cast it was holding when it lost the turn.
         if (_statuses.BlocksAction(actor))
@@ -1151,6 +1272,10 @@ public sealed class OpeningBattleScript : IBattleScript
         // A caster with nothing worth casting waits where it stands; it never falls back to the
         // common attack or walks into the party. Taunt is the one rule that still forces a swing.
         if (skill is null) return SkipTurn();
+        // SelectUnit.FilterSelectUnits removes invisible enemies from a non-map enemy pick; a stale
+        // or forged target order must not spend the turn on a hidden victim either.
+        if (explicitPick && ManualPickIsHidden(unit, skill, targetOrders, targetX, targetY))
+            return RejectAction();
         // DiscState.HandleDiscLock never offers a button that the unit's own status flags locked.
         // A scripted or auto beat still has to honour the same wall: a silenced unit waits instead
         // of swinging, and a magic-sealed unit cannot fall back to its common attack either.
@@ -1175,8 +1300,7 @@ public sealed class OpeningBattleScript : IBattleScript
                 // caster's own tile and TargetsOf fall back to the first foe with the *design*
                 // range, which is how Chloe swung from two tiles out. Turn the empty point into
                 // the foe nearest to it, so the normal close-in path runs.
-                var nearest = _units
-                    .Where(candidate => candidate.Alive && IsHostile(unit, candidate))
+                var nearest = AiHostileTargets(unit, skill)
                     .OrderBy(candidate => Distance(candidate, targetX.Value, targetY.Value))
                     .FirstOrDefault();
                 if (nearest is not null) targetOrders = [nearest.Order + 1];
@@ -1185,15 +1309,22 @@ public sealed class OpeningBattleScript : IBattleScript
         // A self-centred area skill (雷光击/全身麻醉) is aimed by clicking the caster, but the
         // circle must still contain a foe. Auto mode used to cast it from anywhere: the select
         // side is Self, so ResolveMove stands still and the beat spends CP on an empty circle.
-        if (chosen == 0 && unit.Enemy == false && skill.SelectsSelf && skill.TargetsEnemy &&
-            !_units.Any(other => other.Alive && IsHostile(unit, other) &&
-                AreaHits(unit, skill.Area, unit.X, unit.Y, other)))
+        // A self-centred area skill with every opponent hidden has no visible target either: the
+        // AI waits instead of firing a circle at empty air. (The player auto branch below still
+        // closes in on the nearest visible foe when one is outside the circle.)
+        if (chosen == 0 && skill.SelectsSelf && skill.TargetsEnemy &&
+            AiHostileTargets(unit, skill).Count == 0)
+            return SkipTurn();
+        if (chosen == 0 && unit.Enemy == false && skill.SelectsSelf && skill.TargetsEnemy)
         {
-            var nearest = _units
-                .Where(other => other.Alive && IsHostile(unit, other))
-                .OrderBy(other => DistanceToBody(other, unit.X, unit.Y))
-                .FirstOrDefault();
-            return nearest is null ? SkipTurn() : Advance(unit, nearest);
+            var areaTargets = AiHostileTargets(unit, skill);
+            if (!areaTargets.Any(other => AreaHits(unit, skill.Area, unit.X, unit.Y, other)))
+            {
+                var nearest = areaTargets
+                    .OrderBy(other => DistanceToBody(other, unit.X, unit.Y))
+                    .FirstOrDefault();
+                return nearest is null ? SkipTurn() : Advance(unit, nearest);
+            }
         }
         // Auto mode sends no pick at all: the client hands the beat to the server. Without one,
         // TargetsOf fell back to "any living foe", which let every card swing from across the board
@@ -1210,10 +1341,12 @@ public sealed class OpeningBattleScript : IBattleScript
         (int X, int Y)? moveTo = null;
         if (autoPick)
         {
-            var foes = TargetPool(unit, skill)
-                .Where(foe => IsHostile(unit, foe))
+            var foes = AiHostileTargets(unit, skill)
                 .OrderBy(foe => Distance(unit, foe))
                 .ToList();
+            // Invisible opponents are simply not there for an AI beat. No visible target means the
+            // unit waits where it stands (待机); waiting never deadlocks because the turn still ends.
+            if (HostileOf(skill) && foes.Count == 0) return SkipTurn();
             var moveRange = Effective(unit, "Mov");
             var blocked = (Func<int, int, bool>)((x, y) => BlockedByUnit(unit, x, y));
             // An S-craft is a cut-in performed where the unit already stands (reference
@@ -1582,10 +1715,14 @@ public sealed class OpeningBattleScript : IBattleScript
     {
         var pool = TargetPool(unit, skill).Where(target => target.Alive).ToList();
         if (pool.Count == 0) return null;
-        var visible = pool.Where(target =>
-            !_statuses.HasCase(target.Order, BattleStatuses.Case.Invisible)).ToList();
-        if (visible.Count > 0) pool = visible;
-        if (HostileOf(skill)) return pool[Rng.Next(pool.Count)];
+        // Only hostile rows treat stealth as hidden; an ally is visible to its own side, so a
+        // support row may still heal or buff an invisible ally. No visible foe means no target.
+        if (HostileOf(skill))
+        {
+            pool = VisibleOnly(pool);
+            if (pool.Count == 0) return null;
+            return pool[Rng.Next(pool.Count)];
+        }
         if (Recovers(skill)) return pool.OrderBy(HurtPercent).First();
         var granted = GrantedStatuses(skill);
         return granted.Count == 0
@@ -1655,6 +1792,10 @@ public sealed class OpeningBattleScript : IBattleScript
     /// </summary>
     private int CostOf(Unit unit, BattleTiming.Skill skill)
     {
+        // 黄金罗刹 (JP 164671-3): non-S crafts cost 0 CP while status 11644 is live.
+        if (skill.SubType == 2 && skill.Expend == BattleTiming.ExpendCp &&
+            _statuses.HasStatus(unit.Order, 11644))
+            return 0;
         var epRate = skill.Expend == BattleTiming.ExpendEp &&
                      BattleTiming.EpCostRateAttribute(skill.Element) is { } attribute
             ? Effective(unit, attribute)
@@ -1691,7 +1832,10 @@ public sealed class OpeningBattleScript : IBattleScript
         var drive = unit.Member.RegularQuartzEffects
             .Where(effect => effect.Kind == RegularQuartzTables.EffectKind.SpellDelay)
             .Sum(effect => effect.Percent);
-        return drive == 0 ? delay : MathF.Floor(delay * Math.Max(0, 100 - drive) / 100f);
+        var tarryRate = _statuses.SpellTarryRate(unit.Order, skill.Element);
+        return drive == 0 && tarryRate == 0
+            ? delay
+            : MathF.Floor(delay * Math.Max(0, 100 + tarryRate - drive) / 100f);
     }
 
     /// <summary>
@@ -1703,10 +1847,103 @@ public sealed class OpeningBattleScript : IBattleScript
             .Where(effect => effect.Kind == RegularQuartzTables.EffectKind.ElementDelay &&
                              effect.Element == skill.Element)
             .Sum(effect => effect.Percent);
+        var delay = SkillTarryFor(unit, skill);
         return bell == 0
-            ? skill.Delay
-            : MathF.Floor(skill.Delay * Math.Max(0, 100 - bell) / 100f);
+            ? delay
+            : MathF.Floor(delay * Math.Max(0, 100 - bell) / 100f);
     }
+
+    /// <summary>
+    /// The action recovery after any cast: 1064/1065 skill-tarry statuses shift the row's own
+    /// delay by their signed percent (100 => free action; e.g. Elise's 凛々しき少女).
+    /// </summary>
+    private float SkillTarryFor(Unit unit, BattleTiming.Skill skill)
+    {
+        var rate = _statuses.SkillTarryRate(unit.Order, ClientSkillType(skill.SubType));
+        return rate == 0
+            ? skill.Delay
+            : MathF.Floor(skill.Delay * Math.Max(0, 100 + rate) / 100f);
+    }
+
+    private static BattleTiming.Status BuildStatus(int id, IReadOnlyList<int>? overrides = null)
+    {
+        var row = BattleTiming.StatusOf(id)
+            ?? throw new InvalidOperationException($"status {id} is not in the exported rows");
+        var parameters = row.Params.ToArray();
+        if (overrides is not null)
+            for (var i = 0; i < overrides.Count && i < parameters.Length; i++)
+                parameters[i] = overrides[i];
+        return new BattleTiming.Status(row.Id, row.Case, parameters, row.Flags, row.Attr)
+        {
+            Icon = row.Icon,
+            EventCounterCap = row.EventCounterCap,
+            EventCounterVisible = row.EventCounterVisible,
+            ExcludingGroup = row.ExcludingGroup,
+        };
+    }
+
+    /// <summary>
+    /// Action-start passive refresh: 凛々しき少女 re-applies its 1-turn craft-tarry status before
+    /// the craft's delay is settled, and a unit carrying 可憐な羽 refreshes the package to 2 turns
+    /// when it uses an attack/craft/art/item.
+    /// </summary>
+    private List<SyncChannels.Reply> ActionStartPassiveFrames(Unit unit, BattleTiming.Skill skill)
+    {
+        var frames = new List<SyncChannels.Reply>();
+        var skillType = ClientSkillType(skill.SubType);
+        foreach (var passiveId in unit.Member.PassiveSkills)
+        {
+            if (BattlePassiveEffects.CraftDelayRefreshOf(passiveId) is not { } refresh ||
+                !refresh.SkillTypes.Contains(skillType)) continue;
+            frames.AddRange(_statuses.Apply(unit.Order,
+                BuildStatus(refresh.Status, refresh.Params), unit.Order));
+        }
+        if (BattlePassiveEffects.FeatherRule is { } feather &&
+            _statuses.HasStatus(unit.Order, feather.Marker))
+        {
+            foreach (var grant in feather.Package)
+                frames.AddRange(_statuses.Apply(unit.Order,
+                    BuildStatus(grant.Status, grant.Params), unit.Order));
+        }
+        // 武之至極: battle start, or using a craft, activates 铁骑; while it is active a craft has
+        // a 30% chance to arm the next-turn buffs (delay -100% / craft damage +100% / crit damage +100%).
+        if (_zeroDrive.TryGetValue(unit.Order, out var zeroDrive) &&
+            zeroDrive.SkillTypes.Contains(skillType) && skill.Formula == 0)
+        {
+            foreach (var grant in zeroDrive.RefreshStatuses)
+                frames.AddRange(_statuses.Apply(unit.Order,
+                    BuildStatus(grant.Id, grant.Params), unit.Order));
+        }
+        if (skillType == 2 && _tieqi.TryGetValue(unit.Order, out var tieqi))
+        {
+            foreach (var grant in tieqi.RefreshStatuses)
+                frames.AddRange(_statuses.Apply(unit.Order,
+                    BuildStatus(grant.Id, grant.Params), unit.Order));
+            if (_statuses.HasStatus(unit.Order, tieqi.TriggerMarker) &&
+                (tieqi.Chance >= 100 || Rng.Next(100) < tieqi.Chance))
+                _tieqiPending.Add(unit.Order);
+        }
+        return frames;
+    }
+
+    private void AdvanceWuxiangStacks(Unit unit, BattleTiming.Skill skill)
+    {
+        if (!_wuxiang.TryGetValue(unit.Order, out var rule)) return;
+        var skillType = ClientSkillType(skill.SubType);
+        if (skillType is not (1 or 2)) return;
+        var current = _wuxiangStacks.GetValueOrDefault(unit.Order);
+        if (current < rule.MaxStacks) _wuxiangStacks[unit.Order] = current + 1;
+    }
+
+    private int WuxiangCritBonus(Unit unit) =>
+        _wuxiang.TryGetValue(unit.Order, out var rule)
+            ? _wuxiangStacks.GetValueOrDefault(unit.Order) * rule.CritPerStack
+            : 0;
+
+    private int WuxiangDamageBonus(Unit unit) =>
+        _wuxiang.TryGetValue(unit.Order, out var rule)
+            ? _wuxiangStacks.GetValueOrDefault(unit.Order) * rule.DamagePerStack
+            : 0;
 
     /// <summary>
     /// Chanting turn: pay the art's EP and tell the client who is charging, then end the turn where
@@ -1731,6 +1968,14 @@ public sealed class OpeningBattleScript : IBattleScript
         {
             unit.X = moved.X;
             unit.Y = moved.Y;
+        }
+        var zeroDriveFrames = new List<SyncChannels.Reply>();
+        if (_zeroDrive.TryGetValue(unit.Order, out var zeroDrive) &&
+            zeroDrive.SkillTypes.Contains(ClientSkillType(skill.SubType)) && skill.Formula == 0)
+        {
+            foreach (var grant in zeroDrive.RefreshStatuses)
+                zeroDriveFrames.AddRange(_statuses.Apply(unit.Order,
+                    BuildStatus(grant.Id, grant.Params), unit.Order));
         }
         Pay(unit, skill);
         unit.Chant = skill.Id;
@@ -1763,6 +2008,7 @@ public sealed class OpeningBattleScript : IBattleScript
                 })]),
         };
         frames.AddRange(closeFrames);
+        frames.AddRange(zeroDriveFrames);
         if (chantTicks.Count > 0)
         {
             frames.Add(new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CSkillPolling,
@@ -1816,6 +2062,7 @@ public sealed class OpeningBattleScript : IBattleScript
         unit.TurnStarted = false;
         unit.TurnClosed = false;
         var skill = BattleTiming.SkillOf(skillId) ?? CommonAttack(Actor);
+        if (ManualPickIsHidden(unit, skill, targetOrders, targetX, targetY)) return RejectAction();
         var moveTo = ResolveMove(unit, skill, targetOrders, targetX, targetY);
         if (moveTo is null) return RejectAction();
         var opening = BeginTurn(unit);
@@ -1823,7 +2070,7 @@ public sealed class OpeningBattleScript : IBattleScript
         [
             ..opening,
             ..Attack(unit, skill, targetOrders, targetX, targetY, moveTo,
-                tarry: delay, grantsCp: false),
+                tarry: delay, grantsCp: false, itemUse: true),
         ];
     }
 
@@ -1842,7 +2089,7 @@ public sealed class OpeningBattleScript : IBattleScript
     private IReadOnlyList<SyncChannels.Reply> Attack(Unit unit, BattleTiming.Skill skill,
         IReadOnlyList<int>? targetOrders = null, int? targetX = null, int? targetY = null,
         (int X, int Y)? moveTo = null, float? tarry = null, bool grantsCp = true,
-        bool spendAt = true)
+        bool spendAt = true, bool itemUse = false)
     {
         // The client's RPCAttack.AddMovePerformCmd reads S2CAttack's movePosition and plays the
         // path before the swing. The server has to stand on that tile here so the frame, the range
@@ -1852,6 +2099,15 @@ public sealed class OpeningBattleScript : IBattleScript
             unit.X = moved.X;
             unit.Y = moved.Y;
         }
+        var actionStartFrames = ActionStartPassiveFrames(unit, skill);
+        if (unit.Alive && _iceProtection.TryGetValue(unit.Order, out var ice) &&
+            (itemUse || ClientSkillType(skill.SubType) == 2))
+            actionStartFrames.AddRange(ApplyIceProtection(unit, ice));
+        if (unit.Alive && _dragonArts.ContainsKey(unit.Order))
+            actionStartFrames.AddRange(ApplyDragonArtsUse(unit, skill, itemUse));
+        if (unit.Alive && _rakshasa.ContainsKey(unit.Order))
+            actionStartFrames.AddRange(ApplyRakshasaUse(unit, skill));
+        AdvanceWuxiangStacks(unit, skill);
         var victims = TargetsOf(unit, skill, targetOrders, targetX, targetY);
         // The hit is measured against the attributes as they already stand, then this beat's statuses
         // land, and only then is the playback written -- so the same frame that draws the icon also
@@ -1866,13 +2122,15 @@ public sealed class OpeningBattleScript : IBattleScript
         // The reference rolls crit_rate (percentage points) unless a force_crit row already won;
         // arts-only master quartz chances join the rate for a magical skill. A guarded swing is
         // settled without either roll, exactly as the AT-bonus crit is discarded there.
-        var critRate = Effective(unit, "CriticalExtraRate") + _statuses.CritRate(unit.Order);
+        var critRate = Effective(unit, "CriticalExtraRate") + _statuses.CritRate(unit.Order) +
+            WuxiangCritBonus(unit);
         if (attacking && ClientSkillType(skill.SubType) == 3)
             critRate += unit.Member.MasterQuartzEffects
                 .Where(effect => effect.Kind == MasterQuartzTables.EffectKind.ArtsCrit)
                 .Sum(effect => effect.Amount);
+        var guaranteedCrit = _statuses.HasStatus(unit.Order, 11622);
         var critical = attacking && !guardedTurn &&
-            (unit.NextCritical || (critRate > 0 && Rng.Next(100) < critRate));
+            (guaranteedCrit || unit.NextCritical || (critRate > 0 && Rng.Next(100) < critRate));
         var instantDeath = attacking && unit.NextInstantDeath;
         if (attacking)
         {
@@ -1928,6 +2186,18 @@ public sealed class OpeningBattleScript : IBattleScript
         var reflectFx = new BattleTiming.Status?[victims.Count];
         var magic = skill.AtkType == 1;
         var shieldBreaks = new List<SyncChannels.Reply>();
+        // A识破弱点 (161011-3): remove the target's magic immunity/reflect rows before the hit,
+        // so the debuff rows can land through the guard it was carrying.
+        if (skill.StripMagicGuards)
+        {
+            for (var i = 0; i < victims.Count; i++)
+            {
+                if (!hitFlags[i] || !IsHostile(unit, victims[i])) continue;
+                shieldBreaks.AddRange(_statuses.RemoveCases(victims[i].Order,
+                    BattleStatuses.Case.ImmuneAnyDamage, BattleStatuses.Case.ReflectAnyDamage,
+                    BattleStatuses.Case.ImmuneMagicalDamage, BattleStatuses.Case.ReflectMagicalDamage));
+            }
+        }
         for (var i = 0; i < victims.Count; i++)
         {
             var victim = victims[i];
@@ -1984,7 +2254,7 @@ public sealed class OpeningBattleScript : IBattleScript
             var victim = victims[i];
             var dealt = damage[i];
             var before = victim.Hp;
-            deathWardSaves[i] = SurviveLethal(victim, dealt, deathWardFrames);
+            deathWardSaves[i] = SurviveLethal(victim, dealt, deathWardFrames, magic);
             if (deathWardSaves[i] is null) victim.Hp = Math.Max(0, victim.Hp - dealt);
             if (dealt > 0) victim.Gains(CpPerHit);
             var hitLoss = unit.Enemy && !victim.Enemy ? _cast.Rules?.CpDrain?.HitLoss ?? 0 : 0;
@@ -2003,7 +2273,7 @@ public sealed class OpeningBattleScript : IBattleScript
         // itself, exactly like a counter: its own BattleAttackInfo in this same polling, with the
         // caster of the original spell as the attackee. The client then plays the reflector's cast
         // (the flash on its doll) and the caster's hit take (injured pose, red number, bar drop).
-        if (spendAt) Spend(unit.Order, tarry ?? skill.Delay);
+        if (spendAt) Spend(unit.Order, tarry ?? SkillTarryFor(unit, skill));
         var affectedDelay = AffectedDelayOf(skill);
 
         // Damage wakes Sleep -- and only Sleep. The reference's _wake_sleep_on_damage removes 1045
@@ -2017,6 +2287,7 @@ public sealed class OpeningBattleScript : IBattleScript
                 BattleStatuses.Case.Sleep))
             .ToList();
         var landed = new List<SyncChannels.Reply>();
+        landed.AddRange(actionStartFrames);
         landed.AddRange(shieldBreaks);
         landed.AddRange(deathWardFrames);
         landed.AddRange(enemyEvadeFrames);
@@ -2062,6 +2333,189 @@ public sealed class OpeningBattleScript : IBattleScript
                 reflects[i], IsHostile(unit, victimUnit), damage, cancels, diffs, diffsEp,
                 diffsCp, showMobInfo, landedStatuses, landed, watchPushes,
                 warded: deathWardSaves[i] is not null);
+        }
+        // 罗刹: attack craft damage strips victim death ward and shields.
+        if (unit.Alive && skill.AtkType != 1 && ClientSkillType(skill.SubType) == 2 &&
+            skill.Formula == 0)
+            StripRakshasaProtections(unit, victims, hitFlags, damage, landed);
+        // 統制 (Rufus): enemy craft wards refresh party support; attack arts triggering a ward
+        // strip every enemy death ward.
+        for (var i = 0; i < victims.Count; i++)
+        {
+            if (!hitFlags[i] || deathWardSaves[i] is null || !IsHostile(unit, victims[i])) continue;
+            if (ClientSkillType(skill.SubType) == 2)
+                RefreshGovernanceOnWardTrigger(victims[i], landed);
+            if (ClientSkillType(skill.SubType) == 3 && _statuses.HasStatus(unit.Order, 11595))
+                foreach (var enemy in _units.Where(other => other.Enemy != unit.Enemy))
+                    landed.AddRange(_statuses.RemoveCases(enemy.Order, BattleStatuses.Case.ImmuneDeath));
+        }
+        // 龙之连击 clause 3: enemy attack triggering Angelica's ward or killing her strips enemy wards.
+        for (var i = 0; i < victims.Count; i++)
+        {
+            if (!hitFlags[i] || !IsHostile(unit, victims[i])) continue;
+            if (deathWardSaves[i] is not null || !victims[i].Alive)
+                StripEnemyDeathWardsOnAngelicaEvent(victims[i], landed);
+        }
+        // 王国军的精英: when an enemy normal attack / craft / pursuit triggers a death ward on
+        // an ally, every battlefield ally refreshes the 3-charge ward.
+        if (ClientSkillType(skill.SubType) is 1 or 2)
+        {
+            for (var i = 0; i < victims.Count; i++)
+                if (deathWardSaves[i] is not null)
+                {
+                    RefreshRoyalOrderWardsOnTrigger(victims[i], landed);
+                    RefreshValkyrieOnWardTrigger(victims[i], landed);
+                }
+        }
+        // 鹰眼 (160691-3): normal attack / craft / item use cleanses living allies' ailments and
+        // grants 心眼 for 3 turns (hit/evade, crit rate, crit damage, CP cost down).
+        if (_aegisEye.TryGetValue(unit.Order, out var aegisEye) &&
+            ClientSkillType(skill.SubType) is 1 or 2)
+        {
+            foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
+            {
+                landed.AddRange(_statuses.RemoveCases(ally.Order,
+                    [.. BattleTiming.CleanseCasesOf("ailments")]));
+                foreach (var grant in new[]
+                         {
+                             BuildStatus(614, [aegisEye.Duration, 1, aegisEye.Hit]),
+                             BuildStatus(545, [aegisEye.Duration, 1, aegisEye.Evade]),
+                             BuildStatus(547, [aegisEye.Duration, 1, aegisEye.Crit]),
+                             BuildStatus(709, [aegisEye.Duration, aegisEye.CritDamage]),
+                             BuildStatus(221, [aegisEye.Duration, 1, aegisEye.CpCost]),
+                         })
+                    landed.AddRange(_statuses.Apply(ally.Order, grant, unit.Order));
+            }
+        }
+        // 光明之环 (122671-2): at max CP the revive-heal also grants every reached living ally
+        // DEF+50% for the rest of the battle (damage 0 -> permanent; text names no duration).
+        if (skill.MaxCpDefUp && unit.CastAtMaxCp && !attacking)
+        {
+            var defBuff = BuildStatus(516, [0, 2, 50]);
+            for (var i = 0; i < victims.Count; i++)
+            {
+                if (IsHostile(unit, victims[i]) || !victims[i].Alive) continue;
+                landed.AddRange(_statuses.Apply(victims[i].Order, defBuff, unit.Order));
+                landedStatuses[i].Add(defBuff);
+            }
+        }
+        // 救赎圣坛曲 (162481-3): at max CP every reached living ally also gains all-element
+        // effectiveness -30/40/50% for 5 turns (case 557 row 9652).
+        if (skill.MaxCpAllElementReduce > 0 && unit.CastAtMaxCp && !attacking)
+        {
+            var allReduce = BuildStatus(9652, [5, 1, skill.MaxCpAllElementReduce]);
+            for (var i = 0; i < victims.Count; i++)
+            {
+                if (IsHostile(unit, victims[i]) || !victims[i].Alive) continue;
+                landed.AddRange(_statuses.Apply(victims[i].Order, allReduce, unit.Order));
+                landedStatuses[i].Add(allReduce);
+            }
+        }
+        // 神圣之环 (163451-3): at CP200 every reached living ally also gains damage reduction
+        // -30/40/50% for 5 turns (FinalAtkReduceRate row 9471).
+        if (skill.MaxCpDamageReduce > 0 && unit.CastAtMaxCp && !attacking)
+        {
+            var damageReduce = BuildStatus(9471, [5, 1, skill.MaxCpDamageReduce]);
+            for (var i = 0; i < victims.Count; i++)
+            {
+                if (IsHostile(unit, victims[i]) || !victims[i].Alive) continue;
+                landed.AddRange(_statuses.Apply(victims[i].Order, damageReduce, unit.Order));
+                landedStatuses[i].Add(damageReduce);
+            }
+        }
+        // 枪术牵制 (163121-2): a CP200 S-craft re-applies 风牙 to every living enemy.
+        if (unit.Alive && unit.CastAtMaxCp && skill.SubType == BattleTiming.SubTypeScraft &&
+            _windFang.TryGetValue(unit.Order, out var windFang))
+        {
+            foreach (var enemy in _units.Where(other => other.Alive && other.Enemy != unit.Enemy))
+                foreach (var grant in windFang.RefreshStatuses)
+                    landed.AddRange(_statuses.Apply(enemy.Order,
+                        BuildStatus(grant.Id, grant.Params), unit.Order));
+        }
+        // 教官的决心 (161691-3): named crafts grant 紫电·鸣 / 紫电·光 for 6 turns.
+        if (_namedAfterSkill.TryGetValue(unit.Order, out var namedRules) && unit.Alive)
+        {
+            foreach (var namedRule in namedRules)
+            {
+                if (!namedRule.TriggerSkills.Contains(skill.Id)) continue;
+                foreach (var grant in namedRule.Statuses)
+                    landed.AddRange(_statuses.Apply(unit.Order,
+                        BuildStatus(grant.Id, grant.Params), unit.Order));
+            }
+        }
+        // 宫廷剑术的极致 (161491-3): named crafts grant every living ally a 3-turn buff.
+        if (_namedAfterParty.TryGetValue(unit.Order, out var partyRules) && unit.Alive)
+        {
+            foreach (var partyRule in partyRules)
+            {
+                if (!partyRule.TriggerSkills.Contains(skill.Id)) continue;
+                foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
+                    foreach (var grant in partyRule.Statuses)
+                        landed.AddRange(_statuses.Apply(ally.Order,
+                            BuildStatus(grant.Id, grant.Params), unit.Order));
+            }
+        }
+        // 亚尔赛德的剑技: a damaging craft refreshes 苍刃 (3 turns), grants other allies craft
+        // damage and clears 霸剑 stacks.
+        if (_azureBlade.TryGetValue(unit.Order, out var azureRule) && unit.Alive &&
+            ClientSkillType(skill.SubType) == 2 && skill.Formula == 0 &&
+            Enumerable.Range(0, victims.Count).Any(i => hitFlags[i] && damage[i] > 0 &&
+                IsHostile(unit, victims[i])))
+        {
+            foreach (var grant in azureRule.RefreshStatuses)
+                landed.AddRange(_statuses.Apply(unit.Order,
+                    BuildStatus(grant.Id, grant.Params), unit.Order));
+            _baJianStacks[unit.Order] = 0;
+            if (azureRule.AllyCraftDamage > 0)
+            {
+                var allyBuff = BuildStatus(9472,
+                    [azureRule.AllyDuration, 0, 2, azureRule.AllyCraftDamage, azureRule.AllyCraftDamage]);
+                foreach (var ally in _units.Where(other => other.Alive &&
+                             other.Order != unit.Order && other.Enemy == unit.Enemy))
+                    landed.AddRange(_statuses.Apply(ally.Order, allyBuff, unit.Order));
+            }
+        }
+        // 妹の務め II/III (164492-3): using any attack/craft/art/item strips the target's
+        // CP-cost-reduction/zero-cost statuses on a damaging hit or a shield-blocked hit.
+        if (BattlePassiveEffects.CpCostStripRule is { } cpStrip &&
+            _statuses.HasStatus(unit.Order, cpStrip.Marker))
+        {
+            for (var i = 0; i < victims.Count; i++)
+            {
+                if (!hitFlags[i] || !IsHostile(unit, victims[i])) continue;
+                if (damage[i] <= 0 && !guards[i] && !immunes[i]) continue;
+                landed.AddRange(_statuses.RemoveCases(victims[i].Order, [.. cpStrip.Cases]));
+            }
+        }
+        // エリアドミネーション (165331-3): attack crafts/arts remove the enemy's 空の領域 whether
+        // the shield blocked the hit or damage landed.
+        if (BattlePassiveEffects.AreaDominationRule is { } domination &&
+            _statuses.HasStatus(unit.Order, domination.StripMarker) &&
+            ClientSkillType(skill.SubType) is 2 or 3)
+        {
+            for (var i = 0; i < victims.Count; i++)
+            {
+                if (!hitFlags[i] || !IsHostile(unit, victims[i])) continue;
+                if (damage[i] <= 0 && !guards[i] && !immunes[i]) continue;
+                landed.AddRange(_statuses.RemoveStatus(victims[i].Order, domination.GuardStatus));
+            }
+        }
+        // 凛々しき少女 II/III + バーニングスピリット: strip enemy 战斗不能回避 on the named
+        // skills (Elise on damage/shield success; Juna only when the ward actually triggered).
+        foreach (var passiveId in unit.Member.PassiveSkills)
+        {
+            if (BattlePassiveEffects.DeathGuardStripOf(passiveId) is not { } stripRule ||
+                !stripRule.TriggerSkills.Contains(skill.Id)) continue;
+            for (var i = 0; i < victims.Count; i++)
+            {
+                if (!hitFlags[i] || !IsHostile(unit, victims[i])) continue;
+                var strip = stripRule.Condition == "ward_triggered"
+                    ? deathWardSaves[i] is not null
+                    : damage[i] > 0 || guards[i] || immunes[i];
+                if (strip)
+                    landed.AddRange(_statuses.RemoveCases(victims[i].Order,
+                        BattleStatuses.Case.ImmuneDeath));
+            }
         }
         // A reflected hit flashes: R_DesignStatusRow.Fx on the reflect row IS the reflect animation,
         // and 771/773/769 all point at fx 3 (status rows 87/89/91, 2015, 504, 5580-5583...), which is
@@ -2120,8 +2574,12 @@ public sealed class OpeningBattleScript : IBattleScript
                 Math.Abs(victims[i].Y - knockbackOriginY)))
             .ToList();
         var knockbacks = new (int X, int Y)?[victims.Count];
-        foreach (var i in knockbackOrder)
-            knockbacks[i] = KnockbackOf(unit, victims[i], skill, knockbackOriginX, knockbackOriginY);
+        var suppressKnockback = _thresholdForm.TryGetValue(unit.Order, out var formRule) &&
+            formRule.NoKnockback && ClientSkillType(skill.SubType) is 1 or 2;
+        if (!suppressKnockback)
+            foreach (var i in knockbackOrder)
+                knockbacks[i] = KnockbackOf(unit, victims[i], skill, knockbackOriginX,
+                    knockbackOriginY);
         // Damage conversion (1081-1087). The attacker converts the damage it dealt into HP/EP/CP
         // (1082/1085, 1083/1086, 1084/1087); a hurt unit converts damage taken into HP (1081). The
         // reference sums the rate from the passive/status pools and rounds once per pool, with a
@@ -2157,12 +2615,17 @@ public sealed class OpeningBattleScript : IBattleScript
         // cost_update, refreshes the bar, then applies role_update -- a separate S2CAttrUpdate frame
         // arrived before that playback and was overwritten by cost_update, which is why the bar
         // stopped at the cost value while the server kept the banked CP.
+        var onHurtHeals = OnHurtHealHits(victims, wasAlive, hitFlags, damage);
+        var onHurtBuffs = OnHurtPartyBuffHits(victims, wasAlive, hitFlags, damage, landed);
         // Crisis/heavy-wound checks run after every HP change this beat made and before the Hit
         // payloads are written, so a buff the victim just gained is in the same role_update.
+        ApplyThresholdFormPassives(landed);
         var mqResources = MasterQuartzHpTriggers(landed);
         MasterQuartzKillRewards(unit, victims, wasAlive, skill, mqResources);
         // 必杀之破 clause 2 (「使用终极狼牙拳·改攻击敌人时，5%概率CP+100」): the S-craft roll. It has to
         // happen before cost_update is built, or the bar the client refreshes loses the 100.
+        ApplyOnAttackHit(unit, victims, damage, hitFlags);
+        ApplyBailianDamageTrigger(unit, victims, damage, hitFlags);
         PassiveScraftCp(unit, skill, attacking && hitFlags.Any(hit => hit));
         var costUpdate = ResourceUpdate(unit);
         // An S craft spends the whole bar and then banks the same +10 every other action does;
@@ -2189,21 +2652,40 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(AbsorbRecoveryHits(unit, victims, damage, hitFlags, guards, immunes,
             reflects, magic));
         hits.AddRange(mqResources);
+        hits.AddRange(onHurtHeals);
+        hits.AddRange(onHurtBuffs);
         // A missed physical beat opens the defender's 反击 window. The counter is a second
         // BattleAttackInfo in this same polling, not a second S2CAttack: HandleAttack replaces the
         // client's BattleCmd on every 203, so a separate counter 203 would drop the main swing's
         // whole payload and the player would see only a sudden counter from the old tile.
-        hits.AddRange(CounterHits(unit, victims, hitFlags, landed));
+        // 千手悔拳 (131211): 「不给其反击机会」 -- the beat cannot be answered by a counter even
+        // when its physical swing misses. Every other beat keeps the normal miss-counter window.
+        if (!skill.NoCounter)
+            hits.AddRange(CounterHits(unit, victims, hitFlags, landed));
         // 必杀之破 clause 1 (「使用音速攻击·改、零·飞狼碎击拳·改攻击敌人时，有50%概率额外触发一次追击」):
         // a follow-up swing that rides this same polling, exactly like a counter -- a second 203
         // would replace the client's BattleCmd and drop the craft that opened it.
         hits.AddRange(PursuitHits(unit, victims, damage, hitFlags, skill, landed));
+        // ファインファイト (165321-3): physical attack crafts launch up to 4 fixed STR×5000%
+        // pursuits on each damaged enemy, ignoring damage reduction and draining 30 CP each.
+        hits.AddRange(FineFightPursuitHits(unit, victims, damage, hitFlags, skill, landed));
+        hits.AddRange(BladeFlashHits(unit, victims, damage, hitFlags, skill, landed));
+        hits.AddRange(FiePursuitHits(unit, victims, hitFlags, skill, landed));
+        // バーニングスピリット (165311-3): after フレアネスハート, other allies get the same
+        // STR/DEF/craft-damage/CP buffs for 5 turns.
+        hits.AddRange(AfterSkillPartyResources(unit, skill, landed));
+        // 魔女的传承 (160291-3): using an art/craft heals all living allies 5/10/15% max HP.
+        hits.AddRange(MajuanLegacyHealHits(unit, skill));
+        hits.AddRange(ApplyAfterUseParty(unit, skill, itemUse, landed));
         // A beaten unit that carries a 自爆 row (death_trigger: 熔岩软体兽's 20001, the sweepers'
         // 5018/5022, the bomb frogs' 3616/4071) explodes: the blast belongs to the killing blow,
         // never to the AI's action pool. It rides this same polling because the client only marks a
         // unit dead in DeathPerformCmd after every attack frame has played -- the beaten unit can
         // still perform its last beat.
         hits.AddRange(DeathBombHits(unit, victims, hitFlags, landed));
+        // 「使用「漆黑之牙」后，进入隐身状态…持续3回合」 (疾驱·改): the carrier's own buffs land
+        // with the beat that used the named skill, in the same polling tail as the other statuses.
+        landed.AddRange(AfterSkillPassive(unit, skill));
         // The turn closes before the 225 is serialized: CloseTurn appends the DoT's AttackInfo to
         // this same list. It must be here rather than after the 225 because a standalone DoT frame
         // starts with S2CAttack, and PlayerBattle.HandleAttack replaces the battle cmd on every
@@ -2283,23 +2765,70 @@ public sealed class OpeningBattleScript : IBattleScript
     /// status list so the guard's icon travels with the hit that granted it.
     /// </summary>
     private BattleStatuses.DeathWardSave? SurviveLethal(Unit victim, int dealt,
-        List<SyncChannels.Reply> frames)
+        List<SyncChannels.Reply> frames, bool magicAttack = false)
     {
         if (!victim.Alive || dealt <= 0 || dealt < victim.Hp) return null;
-        return ApplyDeathWard(victim, frames);
+        return ApplyDeathWard(victim, frames, magicAttack);
     }
 
     /// <summary>The charge itself, for a kill the caller already staged (即死, master-quartz proc).</summary>
     private BattleStatuses.DeathWardSave? ApplyDeathWard(Unit victim,
-        List<SyncChannels.Reply> frames)
+        List<SyncChannels.Reply> frames, bool magicAttack = false)
     {
         var maxHp = MaxHpOf(victim);
         var save = _statuses.SpendDeathWard(victim.Order, maxHp);
-        if (save is null) return null;
+        if (save is null)
+        {
+            // 鋼の聖女 (132871/132872/132873): while HP is at or above 90/80/70%, a lethal blow
+            // stops at 1 HP repeatedly. Unlike 战斗不能回避 this is a threshold condition, not a
+            // one-shot charge; when HP is below the threshold the normal death stands.
+            var threshold = BattlePassiveEffects.DeathGuardBelowAmong(victim.Member.PassiveSkills);
+            if (threshold > 0 && victim.Alive && maxHp > 0 &&
+                (long)victim.Hp * 100 >= (long)maxHp * threshold)
+            {
+                victim.Hp = 1;
+                return new BattleStatuses.DeathWardSave(1, 0, [], []);
+            }
+            return null;
+        }
         victim.Hp = Math.Clamp(save.Hp, 1, maxHp);
         if (save.Cp > 0) victim.Cp = Math.Min(victim.MaxCp, victim.Cp + save.Cp);
         frames.AddRange(save.Replies);
+        // 贵族派の目論み (163881-3): a death ward trigger drains the opposing side's CP.
+        foreach (var (marker, cpLoss) in new[] { (11614, 10), (11615, 20), (11616, 30) })
+        {
+            if (!_statuses.HasStatus(victim.Order, marker)) continue;
+            foreach (var enemy in _units.Where(other => other.Alive && other.Enemy != victim.Enemy))
+                enemy.Cp = Math.Max(0, enemy.Cp - cpLoss);
+            break;
+        }
+        // 剣術の心得 III / 妹の務め III: a magic hit that triggers 战斗不能回避 cleanses the
+        // target, grants AT DOWN immunity/1 turn and refreshes 2 charges / 3 turns.
+        ApplyDeathGuardRider(victim, frames, magicAttack);
         return save;
+    }
+
+    private void ApplyDeathGuardRider(Unit victim, List<SyncChannels.Reply> frames, bool magicAttack)
+    {
+        var rule = BattlePassiveEffects.DeathGuardTriggerRules
+            .FirstOrDefault(candidate => _statuses.HasStatus(victim.Order, candidate.Marker));
+        if (rule is null || (rule.MagicOnly && !magicAttack)) return;
+        if (rule.Cleanse)
+        {
+            frames.AddRange(_statuses.RemoveCases(victim.Order,
+                [.. BattleTiming.CleanseCasesOf("all")]));
+            if (BattlePassiveEffects.FeatherRule is { } feather)
+                frames.AddRange(_statuses.RemoveGroup(victim.Order, feather.CleanseGroup));
+        }
+        if (rule.Guard > 0)
+            frames.AddRange(_statuses.Apply(victim.Order,
+                BuildStatus(rule.Guard, rule.GuardParams), victim.Order));
+        if (rule.AtDown > 0)
+            frames.AddRange(_statuses.Apply(victim.Order,
+                BuildStatus(rule.AtDown, rule.AtDownParams), victim.Order));
+        if (rule.RefreshMarker && rule.Marker > 0)
+            frames.AddRange(_statuses.Apply(victim.Order,
+                BuildStatus(rule.Marker, rule.MarkerParams), victim.Order));
     }
 
     /// <summary>
@@ -2323,8 +2852,52 @@ public sealed class OpeningBattleScript : IBattleScript
         // kill the guard legitimately blocked. The master quartz on-hit pair and the regular quartz
         // procs below already skip these hits; this makes the skill's own rows agree.
         if (!hit || reflect || guard || immune) return;
+        ApplyProcBuffOnHit(source, victimUnit, cast, index, damage[index], hostile, landed, diffsCp);
+        // 龙之武术: when a carrier takes enemy damage, the attacking enemy loses CP-15.
+        if (hostile && hit && damage[index] > 0 &&
+            _statuses.HasStatus(victimUnit.Order, 11312) && source.Alive)
+        {
+            var cpLoss = BattlePassiveEffects.DragonArtsEnemyCpLoss;
+            if (cpLoss > 0) source.Cp = Math.Max(0, source.Cp - cpLoss);
+        }
+        // 菲 西风妖精: damaging an enemy applies bleed (blood icon 200010011, 3 turns) and queues
+        // her own 1-turn 追击 state (applied after the turn countdown).
+        if (hostile && hit && !guard && !immune && !reflect && damage[index] > 0 &&
+            source.Alive && _fiePassive.TryGetValue(source.Order, out var fieRule))
+        {
+            if (victimUnit.Alive)
+            {
+                var bleed = BuildStatus(fieRule.BleedStatus, [fieRule.BleedDuration]);
+                var resist = BattleTiming.StatusResistChanceFor(victimUnit.RoleId, bleed.Id, bleed.Case);
+                var appliedBleed = _statuses.TryApply(victimUnit.Order, bleed,
+                    source.Order, resist, Rng);
+                landed.AddRange(appliedBleed.Replies);
+                if (appliedBleed.Applied) landedHere.Add(bleed);
+            }
+            _fiePursuitPending.Add(source.Order);
+        }
         foreach (var status in cast.Statuses)
         {
+            // 异端制裁/极光之雨/治愈之舞/光明之环: status 538 is Resurrect for a dead ally, while a
+            // living ally receives the same HP/EP/CP share as a heal (回复超战技). The revive
+            // params carry [type, value] pairs, e.g. [2,70,2,0,1,0] = 70% HP; 极光之雨 at max CP
+            // promotes the HP pair to 100% (完全回复).
+            var resurrectParams = status.Case == BattleStatuses.Case.Resurrect
+                ? ResurrectParamsFor(cast, source, status)
+                : status.Params;
+            if (status.Case == BattleStatuses.Case.Resurrect && victimUnit.Alive)
+            {
+                var maxHp = MaxHpOf(victimUnit);
+                var maxEp = MaxEpOf(victimUnit);
+                var heal = Math.Min(maxHp - victimUnit.Hp, ReviveValue(resurrectParams, 0, maxHp));
+                if (heal > 0) { victimUnit.Hp += heal; diffs[index] += heal; }
+                var ep = Math.Min(maxEp - victimUnit.Ep, ReviveValue(resurrectParams, 2, maxEp));
+                if (ep > 0) { victimUnit.Ep += ep; diffsEp[index] += ep; }
+                var cp = Math.Min(victimUnit.MaxCp - victimUnit.Cp,
+                    ReviveValue(resurrectParams, 4, victimUnit.MaxCp));
+                if (cp > 0) { victimUnit.Cp += cp; diffsCp[index] += cp; }
+                continue;
+            }
             // DamageByCasterAttr (1078) is an immediate fixed hit (爆雷符 [6,5000] = STR×50):
             // no status duration, no DEF/element mitigation, and Guard nullifies it. It is
             // deliberately not attached to the pool; the reference resolves it and moves on.
@@ -2360,20 +2933,38 @@ public sealed class OpeningBattleScript : IBattleScript
             var resist = hostile
                 ? BattleTiming.StatusResistChanceFor(victimUnit.RoleId, status.Id, status.Case)
                 : 0;
-            var applied = _statuses.TryApply(victimUnit.Order, status, source.Order, resist, Rng);
+            // 星杯领域: 「可完全防御一次攻击（最大CP时两次）」 -- the shipped 506 row carries one
+            // event-counter charge; a cast paid from a full CP bar grants one extra charge so the
+            // same guard row can absorb two hits before it is removed.
+            var appliedStatus = cast.MaxCpDoubleGuard && source.CastAtMaxCp &&
+                                status.Case == BattleStatuses.Case.ImmuneAnyDamage &&
+                                status.EventCounterCap > 0
+                ? status with { EventCounterCap = status.EventCounterCap + 1 }
+                : status;
+            var applied = _statuses.TryApply(victimUnit.Order, appliedStatus, source.Order, resist, Rng);
             landed.AddRange(applied.Replies);
-            if (applied.Applied) landedHere.Add(status);
+            if (applied.Applied) landedHere.Add(appliedStatus);
             // GainHp/LoseHp/... are paid on this hit, not at the owner's next turn end: the
             // client handler has no countdown and the reference resolves them here.
-            if (applied.Applied && BattleStatuses.IsResourceCase(status.Case))
-                ApplyResourceCase(victimUnit, status, index, diffs, diffsEp, diffsCp);
+            if (applied.Applied && BattleStatuses.IsResourceCase(appliedStatus.Case))
+                ApplyResourceCase(victimUnit, appliedStatus, index, diffs, diffsEp, diffsCp);
             // A revive only fires on a defender that was already dead: the client's
             // DamageArgs.IsResurrect checks IsDeath before it re-adds the unit to the team and
             // the timeline (AttackBehavior.cs:303-309).
-            if (status.Case == BattleStatuses.Case.Resurrect && applied.Applied &&
+            if (appliedStatus.Case == BattleStatuses.Case.Resurrect && applied.Applied &&
                 !victimUnit.Alive)
             {
-                diffs[index] = Revive(victimUnit, status.Params);
+                diffs[index] = Revive(victimUnit, resurrectParams);
+                // A revive-plus-heal craft (神圣骤雨 164431-3) also heals the ally it just
+                // brought back; the main heal loop ran while the unit was still dead.
+                var healsRevived = cast.Heals ??
+                    (cast.Formula != 0 && !cast.Statuses.Any(s => s.Case == BattleStatuses.Case.GainHp));
+                if (healsRevived && cast.Power > 0 && !hostile)
+                {
+                    var maxHp = MaxHpOf(victimUnit);
+                    var heal = Math.Min(maxHp - victimUnit.Hp, HealOf(source, victimUnit, cast));
+                    if (heal > 0) { victimUnit.Hp += heal; diffs[index] += heal; }
+                }
             }
             // アナライズ/观察: the hit that lands StatusCase.Observe reveals the monster's
             // 属性/状態変化/ドロップ cards in the battle watch panel (UIWatch.UpdateData reads
@@ -2417,6 +3008,65 @@ public sealed class OpeningBattleScript : IBattleScript
         // the Remove frames here, on the same allies the art reached.
         if (cast.CleanseCases is { Count: > 0 } cleanse && !hostile && victimUnit.Alive)
             landed.AddRange(_statuses.RemoveCases(victimUnit.Order, [.. cleanse]));
+        // 识破弱点γ (163411-4): the debuff also strips enemy 战斗不能回避 / death-ward rows.
+        if (cast.StripDeathWards && hostile && hit && victimUnit.Alive)
+            landed.AddRange(_statuses.RemoveCases(victimUnit.Order, BattleStatuses.Case.ImmuneDeath));
+        // 银臂的守护: while 白银的守护 is active, enemy damage cleanses ailments (100%).
+        if (hostile && hit && damage[index] > 0 && victimUnit.Alive &&
+            _bailian.TryGetValue(victimUnit.Order, out var bailianOnHurt) &&
+            _bailianActive.Contains(victimUnit.Order) && bailianOnHurt.CleanseOnHurt)
+            landed.AddRange(_statuses.RemoveCases(victimUnit.Order,
+                [.. BattleTiming.CleanseCasesOf("ailments")]));
+        // 剣術の心得 (164471-3): an attack craft that damages an enemy has a 20/35/50% chance to
+        // stamp the 可憐な羽 package (duration 2) on it. Apply() honours 妹の務め's group-612
+        // exclusion and debuff immunities through TryApply.
+        if (hostile && hit && !guard && !immune && !reflect && victimUnit.Alive &&
+            damage[index] > 0 && cast.Formula == 0 && ClientSkillType(cast.SubType) == 2 &&
+            _featherOnHit.TryGetValue(source.Order, out var featherChance) &&
+            BattlePassiveEffects.FeatherRule is { } featherRule &&
+            (featherChance >= 100 || Rng.Next(100) < featherChance))
+        {
+            foreach (var grant in featherRule.Package)
+            {
+                var appliedFeather = _statuses.TryApply(victimUnit.Order,
+                    BuildStatus(grant.Status, grant.Params), source.Order, 0, Rng);
+                landed.AddRange(appliedFeather.Replies);
+                if (appliedFeather.Applied)
+                    landedHere.Add(BuildStatus(grant.Status, grant.Params));
+            }
+        }
+        // 亚尔赛德的剑技: while 苍刃 (9477) is active, each enemy hit adds a 霸剑 stack.
+        if (hostile && hit && !guard && !immune && !reflect && victimUnit.Alive && damage[index] > 0 &&
+            _azureBlade.TryGetValue(victimUnit.Order, out var azureVictim) &&
+            _statuses.HasStatus(victimUnit.Order, azureVictim.Marker))
+            _baJianStacks[victimUnit.Order] = _baJianStacks.GetValueOrDefault(victimUnit.Order) + 1;
+        // 催眠曲/枪术牵制: when a 幻梦/风牙 carrier takes damage, roll the package's removal chance.
+        if (hostile && hit && !guard && !immune && !reflect && victimUnit.Alive && damage[index] > 0)
+        {
+            foreach (var dispelRule in BattlePassiveEffects.OnDamagedDispelRules)
+            {
+                if (!dispelRule.Members.Any(id => _statuses.HasStatus(victimUnit.Order, id))) continue;
+                if (dispelRule.Chance < 100 && Rng.Next(100) >= dispelRule.Chance) continue;
+                foreach (var member in dispelRule.Members)
+                    landed.AddRange(_statuses.RemoveStatus(victimUnit.Order, member));
+            }
+        }
+        // 音乐才子 (162521-3): craft/art damage has 20/35/50% chance to stamp 幻梦 (9957+9958) 2 turns.
+        if (hostile && hit && !guard && !immune && !reflect && victimUnit.Alive &&
+            damage[index] > 0 && cast.Formula == 0 &&
+            _onHitDebuff.TryGetValue(source.Order, out var debuffRule) &&
+            debuffRule.SkillTypes.Contains(ClientSkillType(cast.SubType)) &&
+            (debuffRule.Chance >= 100 || Rng.Next(100) < debuffRule.Chance))
+        {
+            foreach (var grant in debuffRule.Statuses)
+            {
+                var appliedDebuff = _statuses.TryApply(victimUnit.Order,
+                    BuildStatus(grant.Id, grant.Params), source.Order, 0, Rng);
+                landed.AddRange(appliedDebuff.Replies);
+                if (appliedDebuff.Applied)
+                    landedHere.Add(BuildStatus(grant.Id, grant.Params));
+            }
+        }
         // Master quartz's on-hit pair, after the skill's own statuses: the heavy-wound
         // DEF-down and the crisis-armed instant death (an ailment, so it is resisted).
         if (hostile && hit && !guard && !immune && !reflect && victimUnit.Alive)
@@ -2442,6 +3092,563 @@ public sealed class OpeningBattleScript : IBattleScript
     }
 
     /// <summary>
+    /// 傀儡的守护 161271-4: damaging an enemy with an attack craft or taking enemy damage rolls the
+    /// listed chance to grant the carrier a 1-turn self buff each (statuses 9224-9226 + STR/DEF
+    /// 514/516 + the 9227/9228 on-damage / on-hurt markers). While a marker is live, each qualifying
+    /// hit banks CP (5 per damaged enemy, and 5 when hit); the loop runs per victim so hitting
+    /// several enemies repeats both the roll and the CP gain.
+    /// </summary>
+    private void ApplyProcBuffOnHit(Unit source, Unit victimUnit, BattleTiming.Skill cast, int index,
+        int dealt, bool hostile, List<SyncChannels.Reply> landed, int[] diffsCp)
+    {
+        if (!hostile || dealt <= 0) return;
+        if (source.Alive && _procBuff.TryGetValue(source.Order, out var sourceRule))
+        {
+            var hadBuff = sourceRule.DamageCpStatus > 0 &&
+                _statuses.HasStatus(source.Order, sourceRule.DamageCpStatus);
+            var triggerDamage = sourceRule.OnDamage ||
+                (sourceRule.OnAttackCraftDamage && cast.Formula == 0 &&
+                 ClientSkillType(cast.SubType) == 2);
+            if (triggerDamage && (sourceRule.Chance >= 100 || Rng.Next(100) < sourceRule.Chance))
+                // The owner's own turn closes right after the attack and ticks every 1-turn status
+                // once; defer the grant to CloseTurn (after TickOwner) so it lives for the next turn.
+                _procBuffPending.Add(source.Order);
+            if (sourceRule.DamageCp > 0 && hadBuff)
+                source.Cp = Math.Min(source.MaxCp, source.Cp + sourceRule.DamageCp);
+        }
+        if (victimUnit.Alive && _procBuff.TryGetValue(victimUnit.Order, out var victimRule))
+        {
+            var hadBuff = victimRule.HurtCpStatus > 0 &&
+                _statuses.HasStatus(victimUnit.Order, victimRule.HurtCpStatus);
+            if (victimRule.OnHurt &&
+                (victimRule.Chance >= 100 || Rng.Next(100) < victimRule.Chance))
+                GrantProcBuff(victimUnit, victimRule, landed);
+            if (victimRule.HurtCp > 0 && hadBuff)
+            {
+                var before = victimUnit.Cp;
+                victimUnit.Cp = Math.Min(victimUnit.MaxCp, victimUnit.Cp + victimRule.HurtCp);
+                diffsCp[index] += victimUnit.Cp - before;
+            }
+        }
+    }
+
+    private void GrantProcBuff(Unit owner, BattlePassiveEffects.ProcBuff rule,
+        List<SyncChannels.Reply> landed)
+    {
+        foreach (var grant in rule.Statuses)
+            landed.AddRange(_statuses.Apply(owner.Order, BuildStatus(grant.Id, grant.Params),
+                owner.Order));
+    }
+
+    /// <summary>
+    /// 黄金罗刹 164671-3: using a craft refreshes 罗刹 2 turns and, if it was active, rolls
+    /// 30/40/50% to gain 黄金罗刹 1 turn (statuses 11642-11644).
+    /// </summary>
+    private IReadOnlyList<SyncChannels.Reply> ApplyRakshasaUse(Unit unit, BattleTiming.Skill skill)
+    {
+        var frames = new List<SyncChannels.Reply>();
+        if (!unit.Alive || !_rakshasa.TryGetValue(unit.Order, out var rule)) return frames;
+        if (ClientSkillType(skill.SubType) != 2) return frames;
+        var active = _statuses.HasStatus(unit.Order, 11634);
+        foreach (var grant in rule.RakshasaStatuses)
+            frames.AddRange(_statuses.Apply(unit.Order,
+                BuildStatus(grant.Id, grant.Params), unit.Order));
+        if (active && (rule.ProcChance >= 100 || Rng.Next(100) < rule.ProcChance))
+            // A 1-turn form gained on the owner's own action is applied after its turn countdown.
+            _goldenRakshasaPending.Add(unit.Order);
+        return frames;
+    }
+
+    /// <summary>罗刹: an attack craft that damages an enemy strips its death ward and shields.</summary>
+    private void StripRakshasaProtections(Unit unit, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage, List<SyncChannels.Reply> landed)
+    {
+        if (!_statuses.HasStatus(unit.Order, 11634)) return;
+        for (var i = 0; i < victims.Count; i++)
+        {
+            if (!hitFlags[i] || damage[i] <= 0 || !IsHostile(unit, victims[i])) continue;
+            landed.AddRange(_statuses.RemoveCases(victims[i].Order,
+                BattleStatuses.Case.ImmuneDeath,
+                BattleStatuses.Case.ImmuneAnyDamage,
+                BattleStatuses.Case.ReflectAnyDamage,
+                BattleStatuses.Case.ImmunePhysicalDamage,
+                BattleStatuses.Case.ReflectPhysicalDamage,
+                BattleStatuses.Case.ImmuneMagicalDamage,
+                BattleStatuses.Case.ReflectMagicalDamage));
+        }
+    }
+
+    /// <summary>
+    /// 菲 追击 (160491-3): while the 1-turn pursuit state (200010010) is active, an attack that
+    /// reaches an enemy triggers one extra wind hit at 60/70/80% common-attack damage; CP is gained
+    /// normally and the enemy loses 10 CP. The pursuit state is consumed by the trigger.
+    /// </summary>
+    private IReadOnlyList<object> FiePursuitHits(Unit caster, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> hitFlags, BattleTiming.Skill skill, List<SyncChannels.Reply> landed)
+    {
+        if (!caster.Alive || skill.Formula != 0 ||
+            !_fiePassive.TryGetValue(caster.Order, out var rule) ||
+            !_statuses.HasStatus(caster.Order, rule.PursuitStatus))
+            return [];
+        var targets = Enumerable.Range(0, victims.Count)
+            .Where(i => hitFlags[i] && victims[i].Alive && IsHostile(caster, victims[i]))
+            .ToList();
+        if (targets.Count == 0) return [];
+        landed.AddRange(_statuses.RemoveStatus(caster.Order, rule.PursuitStatus));
+        var strike = BattleTiming.SkillOf(caster.Stats.CommonAtk) ?? skill;
+        var windStrike = strike with { Element = rule.WindElement };
+        var magic = windStrike.AtkType == 1;
+        var frames = new List<object>();
+        var resources = new List<object>();
+        foreach (var index in targets)
+        {
+            var victim = victims[index];
+            var wasAlive = victim.Alive;
+            var shield = ShieldAgainst(caster, victim, windStrike, magic, false, false);
+            landed.AddRange(shield.Breaks);
+            var dealt = 0;
+            BattleStatuses.DeathWardSave? ward = null;
+            if (!shield.Immune && !shield.Reflect)
+            {
+                dealt = DamageOf(caster, victim, windStrike) * rule.PursuitPower / 100;
+                if (dealt > 0)
+                {
+                    var before = victim.Hp;
+                    ward = SurviveLethal(victim, dealt, landed);
+                    if (ward is null) victim.Hp = Math.Max(0, before - dealt);
+                    if (victim.Enemy) DamageDealt += before - victim.Hp;
+                    victim.Cp = Math.Max(0, victim.Cp - rule.EnemyCpLoss);
+                    caster.Gains(CpPerHit);
+                    landed.AddRange(_statuses.RemoveCases(victim.Order, BattleStatuses.Case.Sleep));
+                    if (ward is not null)
+                    {
+                        RefreshRoyalOrderWardsOnTrigger(victim, landed);
+                        RefreshValkyrieOnWardTrigger(victim, landed);
+                    }
+                    if (ward is not null || !victim.Alive)
+                        StripEnemyDeathWardsOnAngelicaEvent(victim, landed);
+                }
+            }
+            MasterQuartzKillRewards(caster, [victim], [wasAlive], windStrike, resources);
+            var cancels = new bool[1];
+            var diffs = new int[1];
+            var diffsEp = new int[1];
+            var diffsCp = new int[1];
+            var showMobInfo = new bool[1];
+            var landedStatuses = new List<BattleTiming.Status>[1];
+            landedStatuses[0] = [];
+            if (ward is { } save) landedStatuses[0].AddRange(save.Statuses);
+            if (shield.Fx is { } flash) landedStatuses[0].Add(flash);
+            frames.Add(Hit(caster, [victim], [dealt], windStrike, false, [false], [true],
+                cancels, diffs, diffsEp, diffsCp, [null], showMobInfo, [shield.Immune],
+                [shield.Reflect], ResourceUpdate(caster), false, false, landedStatuses,
+                mainSkill: false, score: dealt));
+            if (shield.Reflect)
+                frames.AddRange(ReflectHits(caster, [victim], windStrike, [true],
+                    [shield.Reflected], dealt, landed));
+        }
+        ApplyThresholdFormPassives(landed);
+        frames.AddRange(MasterQuartzHpTriggers(landed));
+        frames.AddRange(resources);
+        return frames;
+    }
+
+    /// <summary>
+    /// 剑闪 (164641-3): while status 11623 is live, an attack craft that damages enemies triggers
+    /// 4 fixed STR×5000% combo hits on the first victim and 1 pursuit hit on up to 3 other victims,
+    /// each ignoring damage reduction and draining enemy CP-30.
+    /// </summary>
+    private IReadOnlyList<object> BladeFlashHits(Unit caster, IReadOnlyList<Unit> victims,
+        IReadOnlyList<int> damage, IReadOnlyList<bool> hitFlags, BattleTiming.Skill skill,
+        List<SyncChannels.Reply> landed)
+    {
+        if (!caster.Alive || skill.AtkType == 1 || skill.Formula != 0 ||
+            ClientSkillType(skill.SubType) != 2 || !_statuses.HasStatus(caster.Order, 11623))
+            return [];
+        var targets = Enumerable.Range(0, victims.Count)
+            .Where(i => hitFlags[i] && damage[i] > 0 && victims[i].Alive && IsHostile(caster, victims[i]))
+            .ToList();
+        if (targets.Count == 0) return [];
+        var oppress = BattlePassiveEffects.OppressRule;
+        var reduceCombo = oppress is not null && _statuses.HasStatus(caster.Order, oppress.Marker);
+        var firstHits = (oppress is not null && reduceCombo ? 3 : 4);
+        var frames = new List<object>();
+        var strike = BattleTiming.SkillOf(caster.Stats.CommonAtk) ?? skill;
+        for (var t = 0; t < targets.Count && t < 4; t++)
+        {
+            var index = targets[t];
+            var victim = victims[index];
+            var hits = t == 0 ? Math.Max(1, firstHits) : 1;
+            for (var n = 0; n < hits && victim.Alive; n++)
+            {
+                var wasAlive = victim.Alive;
+                var shield = ShieldAgainst(caster, victim, skill, magic: false);
+                landed.AddRange(shield.Breaks);
+                var dealt = 0;
+                BattleStatuses.DeathWardSave? ward = null;
+                if (!shield.Immune && !shield.Reflect)
+                {
+                    dealt = FixedDamage(caster, [6, 5000]);
+                    if (dealt > 0)
+                    {
+                        var before = victim.Hp;
+                        ward = SurviveLethal(victim, dealt, landed, false);
+                        if (ward is null) victim.Hp = Math.Max(0, before - dealt);
+                        if (victim.Enemy) DamageDealt += before - victim.Hp;
+                        victim.Cp = Math.Max(0, victim.Cp - 30);
+                        caster.Gains(CpPerHit);
+                        landed.AddRange(_statuses.RemoveCases(victim.Order, BattleStatuses.Case.Sleep));
+                        if (ward is not null)
+                        {
+                            RefreshRoyalOrderWardsOnTrigger(victim, landed);
+                            RefreshValkyrieOnWardTrigger(victim, landed);
+                        }
+                    }
+                }
+                var landedStatuses = new List<BattleTiming.Status>[1];
+                landedStatuses[0] = [];
+                if (ward is { } save) landedStatuses[0].AddRange(save.Statuses);
+                if (shield.Fx is { } flash) landedStatuses[0].Add(flash);
+                frames.Add(Hit(caster, [victim], [dealt], strike, false, [false], [true],
+                    new bool[1], new int[1], new int[1], new int[1], [null], new bool[1],
+                    [shield.Immune], [shield.Reflect], ResourceUpdate(caster), false, false,
+                    landedStatuses, mainSkill: false, score: dealt));
+                if (shield.Reflect)
+                    frames.AddRange(ReflectHits(caster, [victim], strike, [true],
+                        [shield.Reflected], dealt, landed));
+                if (ward is null && !victim.Alive)
+                    StripEnemyDeathWardsOnAngelicaEvent(victim, landed);
+            }
+        }
+        return frames;
+    }
+
+    /// <summary>战场女武神 164681-3: CP at/above the tier threshold grants the multi-charge ward.</summary>
+    private void SyncValkyrieState(Unit unit, List<SyncChannels.Reply> frames)
+    {
+        if (!unit.Alive || !_valkyrie.TryGetValue(unit.Order, out var rule)) return;
+        if (unit.Cp < rule.Threshold) return;
+        frames.AddRange(_statuses.Apply(unit.Order,
+            BuildStatus(rule.WardStatus, [rule.Charges]), unit.Order));
+    }
+
+    /// <summary>Arrow: enemy attack triggering Aurelia's ward refreshes its 4/5/6 charges.</summary>
+    private void RefreshValkyrieOnWardTrigger(Unit victim, List<SyncChannels.Reply> frames)
+    {
+        if (!victim.Alive || !_valkyrie.TryGetValue(victim.Order, out var rule) ||
+            !_statuses.HasStatus(victim.Order, rule.TriggerMarker)) return;
+        frames.AddRange(_statuses.Apply(victim.Order,
+            BuildStatus(rule.WardStatus, [rule.Charges]), victim.Order));
+    }
+
+    /// <summary>威圧 (JP 164701-2 / 164681-3): at a carrier's action end, all units of its side
+    /// lose CP gain for 2 turns; 战场女武神 also applies 威圧 to all enemies for 1/2 turns.</summary>
+    private void ApplyOppressAtActionEnd(Unit unit, List<SyncChannels.Reply> frames)
+    {
+        if (BattlePassiveEffects.OppressRule is { } oppress &&
+            _statuses.HasStatus(unit.Order, oppress.Marker))
+        {
+            foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
+            {
+                _cpBanTurns[ally.Order] = oppress.CpForbidTurns;
+                ally.CpGainBlocked = true;
+            }
+        }
+        if (_valkyrie.TryGetValue(unit.Order, out var rule) && unit.Alive)
+        {
+            foreach (var enemy in _units.Where(other => other.Alive && other.Enemy != unit.Enemy))
+                foreach (var grant in rule.OppressStatuses)
+                {
+                    var parameters = grant.Params.ToList();
+                    if (parameters.Count == 0) parameters.Add(rule.OppressDuration);
+                    else parameters[0] = rule.OppressDuration;
+                    frames.AddRange(_statuses.Apply(enemy.Order,
+                        BuildStatus(grant.Id, parameters), unit.Order));
+                }
+        }
+    }
+
+    /// <summary>
+    /// 学姊的风格 163671-3: using a craft or item rolls 30/40/50% to grant 龙之武术 3 turns to the
+    /// party; if it is already active the carrier also has a 50% chance to refresh it for 2 turns.
+    /// </summary>
+    private IReadOnlyList<SyncChannels.Reply> ApplyDragonArtsUse(Unit unit, BattleTiming.Skill skill,
+        bool itemUse)
+    {
+        var frames = new List<SyncChannels.Reply>();
+        if (!unit.Alive || !_dragonArts.TryGetValue(unit.Order, out var rule)) return frames;
+        if (!itemUse && ClientSkillType(skill.SubType) != 2) return frames;
+        var active = _statuses.HasStatus(unit.Order, 11312);
+        var duration = 0;
+        if (rule.Chance >= 100 || Rng.Next(100) < rule.Chance)
+            duration = rule.Duration;
+        else if (active && (rule.ActiveRefreshChance >= 100 || Rng.Next(100) < rule.ActiveRefreshChance))
+            duration = rule.ActiveDuration;
+        if (duration <= 0) return frames;
+        foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
+            foreach (var grant in rule.Statuses)
+            {
+                var parameters = grant.Params.ToList();
+                if (parameters.Count == 0) parameters.Add(duration);
+                else parameters[0] = duration;
+                frames.AddRange(_statuses.Apply(ally.Order,
+                    BuildStatus(grant.Id, parameters), unit.Order));
+            }
+        return frames;
+    }
+
+    /// <summary>
+    /// 統制 (Rufus 163871-3 / 163881-3): enemy craft triggering a ward on a 统制 carrier cleanses
+    /// all party status ailments/debuffs and grants AT DOWN immunity 1 turn + 2-charge ward 6 turns.
+    /// </summary>
+    private void RefreshGovernanceOnWardTrigger(Unit victim, List<SyncChannels.Reply> frames)
+    {
+        if (!victim.Alive || !_statuses.HasStatus(victim.Order, 11595)) return;
+        foreach (var ally in _units.Where(other => other.Alive && other.Enemy == victim.Enemy))
+        {
+            frames.AddRange(_statuses.RemoveCases(ally.Order,
+                [.. BattleTiming.CleanseCasesOf("all")]));
+            frames.AddRange(_statuses.Apply(ally.Order, BuildStatus(11408, [1]), victim.Order));
+            frames.AddRange(_statuses.Apply(ally.Order, BuildStatus(11603, [6]), victim.Order));
+        }
+    }
+
+    /// <summary>
+    /// 龙之连击 clause 3 (163681-3): when an enemy attack triggers Angelica's death ward or kills
+    /// her, every death-ward row (case 1058) on the opposing side is cleared.
+    /// </summary>
+    private void StripEnemyDeathWardsOnAngelicaEvent(Unit victim, List<SyncChannels.Reply> frames)
+    {
+        if (!victim.Member.PassiveSkills.Any(id => id is 163681 or 163682 or 163683)) return;
+        foreach (var enemy in _units.Where(other => other.Enemy != victim.Enemy))
+            frames.AddRange(_statuses.RemoveCases(enemy.Order, BattleStatuses.Case.ImmuneDeath));
+    }
+
+    /// <summary>
+    /// 帝国皇女 / 皇族守护 (163471-3 / 163481-3): using a craft, art or item heals the party 20%
+    /// (帝国皇女) and grants 天声 (crit damage +50 / crit +25 / hit +25) for 3 / 2 turns. Rules are
+    /// applied shortest-duration first so the longer 3-turn package wins when both passives ride.
+    /// </summary>
+    private IReadOnlyList<object> ApplyAfterUseParty(Unit unit, BattleTiming.Skill skill,
+        bool itemUse, List<SyncChannels.Reply> landed)
+    {
+        var resources = new List<object>();
+        if (!unit.Alive || !_afterUseParty.TryGetValue(unit.Order, out var rules)) return resources;
+        var actual = ClientSkillType(skill.SubType);
+        foreach (var rule in rules.OrderBy(candidate => candidate.Duration))
+        {
+            if (!itemUse && !rule.SkillTypes.Contains(actual)) continue;
+            foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
+            {
+                foreach (var grant in rule.Grants)
+                    landed.AddRange(_statuses.Apply(ally.Order,
+                        BuildStatus(grant.Id, grant.Params), unit.Order));
+                if (rule.HealPercent > 0)
+                {
+                    var maxHp = MaxHpOf(ally);
+                    var heal = Math.Min(maxHp - ally.Hp, maxHp * rule.HealPercent / 100);
+                    if (heal > 0)
+                    {
+                        ally.Hp += heal;
+                        resources.Add(ResourceInfo(ally, AtBonusSkill, heal, 0, 0));
+                    }
+                }
+            }
+        }
+        return resources;
+    }
+
+    /// <summary>
+    /// 冰之加护 / 冰之少女: using a craft or item re-applies the ice package (duration from the
+    /// owning passive) to every living ally. Status 9765 carries the 寒霜 exclusion group.
+    /// </summary>
+    private IReadOnlyList<SyncChannels.Reply> ApplyIceProtection(Unit owner,
+        BattlePassiveEffects.IceProtectionRule rule)
+    {
+        var frames = new List<SyncChannels.Reply>();
+        foreach (var ally in _units.Where(other => other.Alive && other.Enemy == owner.Enemy))
+            foreach (var grant in rule.Statuses)
+            {
+                var parameters = grant.Params.ToList();
+                if (parameters.Count == 0) parameters.Add(rule.Duration);
+                else parameters[0] = rule.Duration;
+                frames.AddRange(_statuses.Apply(ally.Order,
+                    BuildStatus(grant.Id, parameters), owner.Order));
+            }
+        return frames;
+    }
+
+    /// <summary>王国军的精英: apply / refresh the command's 3-charge death ward to every living ally.</summary>
+    private void ApplyRoyalOrderWard(Unit owner, BattlePassiveEffects.RoyalOrder rule,
+        List<SyncChannels.Reply> frames)
+    {
+        foreach (var ally in _units.Where(other => other.Alive && other.Enemy == owner.Enemy))
+            frames.AddRange(_statuses.Apply(ally.Order,
+                BuildStatus(rule.Ward, [rule.Turns]), owner.Order));
+    }
+
+    /// <summary>Clause 3: an enemy normal attack / craft / pursuit triggered a death ward on an ally.</summary>
+    private void RefreshRoyalOrderWardsOnTrigger(Unit victim, List<SyncChannels.Reply> frames)
+    {
+        if (!victim.Alive) return;
+        foreach (var owner in _units.Where(unit => unit.Alive && unit.Enemy == victim.Enemy &&
+                     _royalOrder.ContainsKey(unit.Order)))
+        {
+            ApplyRoyalOrderWard(owner, _royalOrder[owner.Order], frames);
+            break;
+        }
+    }
+
+    /// <summary>无想棍 clause 8: at the owner's action end apply 战略分析 to every living enemy.</summary>
+    private void ApplyStrategyAnalysisToEnemies(Unit owner, int turns, List<SyncChannels.Reply> frames)
+    {
+        if (BattlePassiveEffects.StrategyAnalysisRule is not { } analysis) return;
+        foreach (var enemy in _units.Where(other => other.Alive && other.Enemy != owner.Enemy))
+            foreach (var grant in analysis.Package)
+            {
+                var parameters = grant.Params.ToList();
+                if (parameters.Count == 0) parameters.Add(turns);
+                else parameters[0] = turns;
+                frames.AddRange(_statuses.Apply(enemy.Order,
+                    BuildStatus(grant.Id, parameters), owner.Order));
+            }
+    }
+
+    /// <summary>
+    /// 银臂的守护 163311-3: 白银的守护 is active while CP is at/above the tier threshold.
+    /// Crossing up applies the 3 persistent statuses and cleanses ailments; falling below removes
+    /// them. The caller owns the frame list so start/turn hooks append into the right beat.
+    /// </summary>
+    private void SyncBailianState(Unit unit, List<SyncChannels.Reply> frames)
+    {
+        if (!_bailian.TryGetValue(unit.Order, out var rule) || !unit.Alive) return;
+        if (unit.Cp >= rule.Threshold)
+        {
+            if (_bailianActive.Add(unit.Order))
+            {
+                foreach (var grant in rule.Statuses)
+                    frames.AddRange(_statuses.Apply(unit.Order,
+                        BuildStatus(grant.Id, grant.Params), unit.Order));
+                frames.AddRange(_statuses.RemoveCases(unit.Order,
+                    [.. BattleTiming.CleanseCasesOf("ailments")]));
+            }
+        }
+        else if (_bailianActive.Remove(unit.Order))
+        {
+            foreach (var grant in rule.Statuses)
+                frames.AddRange(_statuses.RemoveStatus(unit.Order, grant.Id));
+        }
+    }
+
+    /// <summary>击伤敌人时 CP+10 / AT+5, once per action while 白银的守护 is active.</summary>
+    private void ApplyBailianDamageTrigger(Unit unit, IReadOnlyList<Unit> victims,
+        IReadOnlyList<int> damage, IReadOnlyList<bool> hitFlags)
+    {
+        if (!unit.Alive || !_bailian.TryGetValue(unit.Order, out var rule) ||
+            !_bailianActive.Contains(unit.Order)) return;
+        var landed = false;
+        for (var i = 0; i < victims.Count; i++)
+            if (hitFlags[i] && damage[i] > 0 && IsHostile(unit, victims[i])) { landed = true; break; }
+        if (!landed) return;
+        if (rule.DamageCp > 0) unit.Cp = Math.Min(unit.MaxCp, unit.Cp + rule.DamageCp);
+        if (rule.DamageAt > 0 &&
+            !(BattlePassiveEffects.OppressRule is { } oppressRule &&
+              _statuses.HasStatus(unit.Order, oppressRule.Marker)))
+            _timeline.ChangeDelay([unit.Order], -rule.DamageAt, unit.Order);
+    }
+
+    /// <summary>
+    /// 无慈悲之刃 161871-3: once HP drops to the tier's threshold, apply the 丽刃 package
+    /// (SPD+25 / ATS+50 / damage reduction 25 / attack-craft damage +50 / each-turn CP+10) until
+    /// the battle ends. Called after every HP-writing beat beside the master-quartz crisis check.
+    /// </summary>
+    private void ApplyThresholdFormPassives(List<SyncChannels.Reply> frames)
+    {
+        if (_thresholdForm.Count == 0) return;
+        foreach (var unit in _units.Where(candidate => candidate.Alive))
+        {
+            if (!_thresholdForm.TryGetValue(unit.Order, out var form) || form.HpBelow <= 0 ||
+                _thresholdFormActive.Contains(unit.Order)) continue;
+            if ((long)unit.Hp * 100 > (long)MaxHpOf(unit) * form.HpBelow) continue;
+            _thresholdFormActive.Add(unit.Order);
+            foreach (var grant in form.Statuses)
+                frames.AddRange(_statuses.Apply(unit.Order,
+                    BuildStatus(grant.Id, grant.Params), unit.Order));
+        }
+    }
+
+    /// <summary>
+    /// 再生 I (133081): 「受到伤害时，HP回复30/60/90」 -- every surviving party member carrying the
+    /// passive's marker heals after a hostile hit that dealt damage. The heal rides a second
+    /// BattleAttackInfo in the same polling (the absorb-recovery shape), so the main hit still
+    /// shows its own damage number and the bar rises afterwards.
+    /// </summary>
+    private List<object> OnHurtHealHits(IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> wasAlive, IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage)
+    {
+        var resources = new List<object>();
+        if (_onHurtHeal.Count == 0 && _onHurtHealPercent.Count == 0) return resources;
+        for (var i = 0; i < victims.Count; i++)
+        {
+            var victim = victims[i];
+            if (!wasAlive[i] || !hitFlags[i] || damage[i] <= 0 || !victim.Alive) continue;
+            var flat = _onHurtHeal.TryGetValue(victim.Order, out var amount) ? amount : 0;
+            var percent = _onHurtHealPercent.GetValueOrDefault(victim.Order);
+            if (flat <= 0 && percent <= 0) continue;
+            var maxHp = MaxHpOf(victim);
+            var heal = Math.Min(maxHp - victim.Hp,
+                flat + (percent > 0 ? maxHp * percent / 100 : 0));
+            if (heal <= 0) continue;
+            victim.Hp += heal;
+            resources.Add(ResourceInfo(victim, AbsorbRecoverySkill, heal, 0, 0));
+        }
+        return resources;
+    }
+
+    /// <summary>
+    /// 碧的斗志 (228211/228212/228213): 「受到伤害时，给予我方全体效果：HP+10%、CP+10、SPD+10%
+    /// 持续5回合」. The carrier taking damage triggers one party-wide status pair (MaxHp+10%, Spd+10%
+    /// for 5 turns) and an immediate +10 CP for every living ally; the status frames land in the
+    /// same polling tail, and each changed CP bar rides its own resource update.
+    /// </summary>
+    private List<object> OnHurtPartyBuffHits(IReadOnlyList<Unit> victims, IReadOnlyList<bool> wasAlive,
+        IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage, List<SyncChannels.Reply> landed)
+    {
+        var resources = new List<object>();
+        if (_onHurtPartyBuff.Count == 0) return resources;
+        var triggered = new HashSet<int>();
+        for (var i = 0; i < victims.Count; i++)
+        {
+            var victim = victims[i];
+            if (!wasAlive[i] || !hitFlags[i] || damage[i] <= 0 || !victim.Alive) continue;
+            if (!_onHurtPartyBuff.TryGetValue(victim.Order, out var buff)) continue;
+            if (!triggered.Add(victim.Order)) continue;
+            foreach (var ally in _units.Where(unit => unit.Alive && unit.Enemy == victim.Enemy))
+            {
+                var cpBefore = ally.Cp;
+                if (buff.Cp > 0) ally.Cp = Math.Min(ally.MaxCp, ally.Cp + buff.Cp);
+                foreach (var grant in buff.Statuses)
+                {
+                    if (BattleTiming.StatusOf(grant.Id) is not { } row) continue;
+                    var parameters = row.Params.ToArray();
+                    for (var j = 0; j < grant.Params.Count && j < parameters.Length; j++)
+                        parameters[j] = grant.Params[j];
+                    var status = new BattleTiming.Status(row.Id, row.Case, parameters, row.Flags, row.Attr)
+                    {
+                        Icon = row.Icon,
+                        EventCounterCap = row.EventCounterCap,
+                        EventCounterVisible = row.EventCounterVisible,
+                    };
+                    landed.AddRange(_statuses.Apply(ally.Order, status, victim.Order));
+                }
+                if (ally.Cp != cpBefore)
+                    resources.Add(ResourceInfo(ally, AtBonusSkill, 0, 0, ally.Cp - cpBefore));
+            }
+        }
+        return resources;
+    }
+
+    /// <summary>
     /// One victim's own guard bits for one incoming hit. 完全防御 (768/770/772) nullifies the blow,
     /// 反射 (769/771/773) returns it to whoever threw it; both are all-or-nothing and both belong to
     /// the unit being hit, so every path that lands damage has to ask the same question.
@@ -2457,10 +3664,14 @@ public sealed class OpeningBattleScript : IBattleScript
         bool critical = false, bool instantDeath = false)
     {
         var ignoreShield = _statuses.IgnoreShieldChance(caster.Order, ClientSkillType(skill.SubType));
+        if (!magic && ClientSkillType(skill.SubType) == 2 &&
+            _fineFight.TryGetValue(caster.Order, out var fineFight))
+            ignoreShield = Math.Max(ignoreShield, fineFight.ShieldPierceChance);
         var passesShield = ignoreShield > 0 && Rng.Next(100) < ignoreShield;
         if (!passesShield && _statuses.ImmuneTo(victim.Order, magic))
             return new Shield(true, false, 0, null, _statuses.ConsumeImmune(victim.Order, magic));
-        if (!_statuses.Reflects(victim.Order, magic))
+        // 1090 IgnoreShield 无视反射/无效: a passed roll bypasses both immunity and reflect.
+        if (passesShield || !_statuses.Reflects(victim.Order, magic))
             return new Shield(false, false, 0, null, []);
         var reflected = DamageOf(caster, victim, skill, critical);
         if (instantDeath) reflected = caster.Hp;
@@ -2539,6 +3750,7 @@ public sealed class OpeningBattleScript : IBattleScript
         {
             returned.Add(bomb);
         }
+        ApplyThresholdFormPassives(landed);
         return returned;
     }
 
@@ -2599,7 +3811,9 @@ public sealed class OpeningBattleScript : IBattleScript
             // beat, and a counter happens on somebody else's beat.
             var wasAlive = attacker.Alive;
             var critRate = Effective(defender, "CriticalExtraRate") +
-                           _statuses.CritRate(defender.Order);
+                           _statuses.CritRate(defender.Order) +
+                           WuxiangCritBonus(defender) +
+                           BattlePassiveEffects.CounterCritAmong(defender.Member.PassiveSkills);
             if (ClientSkillType(counter.SubType) == 3)
                 critRate += defender.Member.MasterQuartzEffects
                     .Where(effect => effect.Kind == MasterQuartzTables.EffectKind.ArtsCrit)
@@ -2655,6 +3869,13 @@ public sealed class OpeningBattleScript : IBattleScript
             ApplyVictimEffects(defender, attacker, counter, 0, true, false, immune, reflects,
                 true, damage, cancels, diffs, diffsEp, diffsCp, showMobInfo, landedStatuses,
                 landed, [], warded: counterWard is not null);
+            ApplyBailianDamageTrigger(defender, [attacker], damage, [true]);
+            if (counterWard is not null && ClientSkillType(counter.SubType) is 1 or 2)
+                RefreshRoyalOrderWardsOnTrigger(attacker, landed);
+            if (counterWard is not null)
+                RefreshValkyrieOnWardTrigger(attacker, landed);
+            if (counterWard is not null || !attacker.Alive)
+                StripEnemyDeathWardsOnAngelicaEvent(attacker, landed);
             // The 反射 row is the client's flash, and it has to ride an attackee's status list.
             // The reflector is the counter's own attackee, so it belongs on this frame.
             if (reflectFx is { } flash) landedStatuses[0].Add(flash);
@@ -2690,6 +3911,7 @@ public sealed class OpeningBattleScript : IBattleScript
                 ConvertPool(attacker, AttrHp, damage[0], BattleStatuses.Case.HurtConvertToHp);
             // The counter's own kill has to pay the kill passives and arm the victim-side crisis
             // buffs, the same two checks the main cast runs after its HP changes.
+            ApplyThresholdFormPassives(landed);
             var resources = MasterQuartzHpTriggers(landed);
             MasterQuartzKillRewards(defender, [attacker], [wasAlive], counter, resources);
             // A returned counter reports the damage it put on the board, so the challenge counter
@@ -2747,6 +3969,138 @@ public sealed class OpeningBattleScript : IBattleScript
     /// own adds are not applied (8054 has none) and the passive's icons stay in the pool where the
     /// opening pass gave them.
     /// </summary>
+    /// <summary>
+    /// ファインファイト (165321-3): a physical attack craft that damaged an enemy triggers up to
+    /// four pursuit hits on each damaged enemy. Each hit ignores DEF/element/damage reduction and
+    /// deals STR×5000% fixed damage plus CP-30; it still respects immunity/reflect shields.
+    /// </summary>
+    private IReadOnlyList<object> FineFightPursuitHits(Unit caster, IReadOnlyList<Unit> victims,
+        IReadOnlyList<int> damage, IReadOnlyList<bool> hits, BattleTiming.Skill skill,
+        List<SyncChannels.Reply> landed)
+    {
+        if (!caster.Alive || skill.AtkType == 1 || skill.Formula != 0 ||
+            ClientSkillType(skill.SubType) != 2 ||
+            !_fineFight.TryGetValue(caster.Order, out var effect) || effect.PursuitCount <= 0)
+            return [];
+        var targets = Enumerable.Range(0, victims.Count)
+            .Where(i => hits[i] && damage[i] > 0 && victims[i].Alive && IsHostile(caster, victims[i]))
+            .ToList();
+        if (targets.Count == 0) return [];
+        if (effect.PursuitMaxTargets > 0 && targets.Count > effect.PursuitMaxTargets)
+            targets = targets.Take(effect.PursuitMaxTargets).ToList();
+        var strike = BattleTiming.SkillOf(caster.Stats.CommonAtk) ?? skill;
+        var frames = new List<object>();
+        foreach (var index in targets)
+        {
+            var victim = victims[index];
+            var pursuitHits = effect.PursuitCount;
+            if (BattlePassiveEffects.OppressRule is { } oppressRule &&
+                _statuses.HasStatus(caster.Order, oppressRule.Marker))
+                pursuitHits = Math.Max(0, pursuitHits - 1);
+            for (var n = 0; n < pursuitHits && victim.Alive; n++)
+            {
+                var wasAlive = victim.Alive;
+                var shield = ShieldAgainst(caster, victim, skill, magic: false);
+                landed.AddRange(shield.Breaks);
+                var dealt = 0;
+                BattleStatuses.DeathWardSave? ward = null;
+                if (!shield.Immune && !shield.Reflect)
+                {
+                    dealt = FixedDamage(caster, [6, effect.PursuitPower]);
+                    if (dealt > 0)
+                    {
+                        var before = victim.Hp;
+                        ward = SurviveLethal(victim, dealt, landed, false);
+                        if (ward is null) victim.Hp = Math.Max(0, before - dealt);
+                        if (victim.Enemy) DamageDealt += before - victim.Hp;
+                        if (effect.PursuitEnemyCpLoss > 0)
+                            victim.Cp = Math.Max(0, victim.Cp - effect.PursuitEnemyCpLoss);
+                        caster.Gains(CpPerHit);
+                        landed.AddRange(_statuses.RemoveCases(victim.Order, BattleStatuses.Case.Sleep));
+                        if (ward is not null)
+                        {
+                            RefreshRoyalOrderWardsOnTrigger(victim, landed);
+                            RefreshValkyrieOnWardTrigger(victim, landed);
+                        }
+                        if (ward is not null || !victim.Alive)
+                            StripEnemyDeathWardsOnAngelicaEvent(victim, landed);
+                    }
+                }
+                var landedStatuses = new List<BattleTiming.Status>[1];
+                landedStatuses[0] = [];
+                if (ward is { } save) landedStatuses[0].AddRange(save.Statuses);
+                if (shield.Fx is { } flash) landedStatuses[0].Add(flash);
+                frames.Add(Hit(caster, [victim], [dealt], strike, false, [false], [true],
+                    new bool[1], new int[1], new int[1], new int[1], [null], new bool[1],
+                    [shield.Immune], [shield.Reflect], ResourceUpdate(caster), false, false,
+                    landedStatuses, mainSkill: false, score: dealt));
+                if (shield.Reflect)
+                    frames.AddRange(ReflectHits(caster, [victim], strike, [true],
+                        [shield.Reflected], dealt, landed));
+            }
+        }
+        return frames;
+    }
+
+    /// <summary>
+    /// バーニングスピリット (165311-3): when フレアネスハート is used, every other living ally
+    /// receives the same STR/DEF +25/35/50%, attack-craft damage +50/70/100% (5 turns) and CP
+    /// +25/35/50. The CP changes ride resource frames; the status frames join the polling tail.
+    /// </summary>
+    private IReadOnlyList<object> AfterSkillPartyResources(Unit unit, BattleTiming.Skill skill,
+        List<SyncChannels.Reply> landed)
+    {
+        var effect = BattlePassiveEffects.BurningSpiritAmong(unit.Member.PassiveSkills);
+        if (effect is null || !unit.Alive || !effect.PartyAfterSkills.Contains(skill.Id)) return [];
+        var resources = new List<object>();
+        foreach (var ally in _units.Where(other => other.Alive && other.Order != unit.Order &&
+                     other.Enemy == unit.Enemy))
+        {
+            var before = ally.Cp;
+            foreach (var grant in effect.Grants)
+                landed.AddRange(_statuses.Apply(ally.Order,
+                    BuildStatus(grant.Id, grant.Params), unit.Order));
+            if (effect.Cp > 0) ally.Cp = Math.Min(ally.MaxCp, ally.Cp + effect.Cp);
+            if (ally.Cp != before)
+                resources.Add(ResourceInfo(ally, AtBonusSkill, 0, 0, ally.Cp - before));
+        }
+        return resources;
+    }
+
+    private void ApplyOnAttackHit(Unit unit, IReadOnlyList<Unit> victims,
+        IReadOnlyList<int> damage, IReadOnlyList<bool> hits)
+    {
+        if (!unit.Alive || !_onAttackHit.TryGetValue(unit.Order, out var rule)) return;
+        var landedHit = false;
+        for (var i = 0; i < victims.Count; i++)
+        {
+            if (hits[i] && damage[i] > 0 && IsHostile(unit, victims[i])) { landedHit = true; break; }
+        }
+        if (!landedHit) return;
+        if (rule.Cp > 0) unit.Cp = Math.Min(unit.MaxCp, unit.Cp + rule.Cp);
+        if (rule.Delay > 0 && (rule.Chance >= 100 || Rng.Next(100) < rule.Chance) &&
+            !(BattlePassiveEffects.OppressRule is { } oppressRule &&
+              _statuses.HasStatus(unit.Order, oppressRule.Marker)))
+            _timeline.ChangeDelay([unit.Order], -rule.Delay, unit.Order);
+    }
+
+    private IReadOnlyList<object> MajuanLegacyHealHits(Unit unit, BattleTiming.Skill skill)
+    {
+        if (!unit.Alive || !_majuanLegacy.TryGetValue(unit.Order, out var rule) ||
+            !rule.SkillTypes.Contains(ClientSkillType(skill.SubType)))
+            return [];
+        var resources = new List<object>();
+        foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
+        {
+            var maxHp = MaxHpOf(ally);
+            var heal = Math.Min(maxHp - ally.Hp, Math.Max(1, maxHp * rule.HealPercent / 100));
+            if (heal <= 0) continue;
+            ally.Hp += heal;
+            resources.Add(ResourceInfo(ally, AbsorbRecoverySkill, heal, 0, 0));
+        }
+        return resources;
+    }
+
     private IReadOnlyList<object> PursuitHits(Unit caster, IReadOnlyList<Unit> victims,
         IReadOnlyList<int> damage, IReadOnlyList<bool> hits, BattleTiming.Skill skill,
         List<SyncChannels.Reply> landed)
@@ -2767,50 +4121,62 @@ public sealed class OpeningBattleScript : IBattleScript
         foreach (var index in targets)
         {
             var victim = victims[index];
-            var wasAlive = victim.Alive;
-            var shield = ShieldAgainst(caster, victim, strike, magic, false, false);
-            landed.AddRange(shield.Breaks);
-            var dealt = 0;
-            BattleStatuses.DeathWardSave? ward = null;
-            if (!shield.Immune && !shield.Reflect)
+            var comboCount = Math.Max(1, effect.Count);
+            if (BattlePassiveEffects.OppressRule is { } oppressRule &&
+                _statuses.HasStatus(caster.Order, oppressRule.Marker))
+                comboCount = Math.Max(0, comboCount - 1);
+            for (var n = 0; n < comboCount && victim.Alive; n++)
             {
-                dealt = DamageOf(caster, victim, strike) * effect.Power / 100;
+                var wasAlive = victim.Alive;
+                var shield = ShieldAgainst(caster, victim, strike, magic, false, false);
+                landed.AddRange(shield.Breaks);
+                var dealt = 0;
+                BattleStatuses.DeathWardSave? ward = null;
+                if (!shield.Immune && !shield.Reflect)
+                {
+                    dealt = DamageOf(caster, victim, strike) * effect.Power / 100;
+                    if (dealt > 0)
+                    {
+                        var before = victim.Hp;
+                        ward = SurviveLethal(victim, dealt, landed);
+                        if (ward is null) victim.Hp = Math.Max(0, before - dealt);
+                        if (victim.Enemy) DamageDealt += before - victim.Hp;
+                        if (effect.EnemyCpLoss > 0)
+                            victim.Cp = Math.Max(0, victim.Cp - effect.EnemyCpLoss);
+                        if (ward is not null)
+                            RefreshRoyalOrderWardsOnTrigger(victim, landed);
+                        if (ward is not null || !victim.Alive)
+                            StripEnemyDeathWardsOnAngelicaEvent(victim, landed);
+                    }
+                }
                 if (dealt > 0)
                 {
-                    var before = victim.Hp;
-                    ward = SurviveLethal(victim, dealt, landed);
-                    if (ward is null) victim.Hp = Math.Max(0, before - dealt);
-                    if (victim.Enemy) DamageDealt += before - victim.Hp;
-                    if (effect.EnemyCpLoss > 0)
-                        victim.Cp = Math.Max(0, victim.Cp - effect.EnemyCpLoss);
+                    caster.Gains(CpPerHit);
+                    // A follow-up hit wakes Sleep exactly like any other damage (see the counter note).
+                    landed.AddRange(_statuses.RemoveCases(victim.Order, BattleStatuses.Case.Sleep));
                 }
+                MasterQuartzKillRewards(caster, [victim], [wasAlive], strike, resources);
+                var cancels = new bool[1];
+                var diffs = new int[1];
+                var diffsEp = new int[1];
+                var diffsCp = new int[1];
+                var showMobInfo = new bool[1];
+                var landedStatuses = new List<BattleTiming.Status>[1];
+                landedStatuses[0] = [];
+                if (ward is { } save) landedStatuses[0].AddRange(save.Statuses);
+                var reflectFx = shield.Fx is { } flash ? new[] { flash } : null;
+                if (reflectFx is not null) landedStatuses[0].AddRange(reflectFx);
+                frames.Add(Hit(caster, [victim], [dealt], strike, false, [false], [true], cancels,
+                    diffs, diffsEp, diffsCp, [null], showMobInfo, [shield.Immune], [shield.Reflect],
+                    ResourceUpdate(caster), false, false, landedStatuses, mainSkill: false, score: dealt));
+                if (shield.Reflect)
+                    frames.AddRange(ReflectHits(caster, [victim], strike, [true],
+                        [shield.Reflected], dealt, landed));
             }
-            if (dealt > 0)
-            {
-                caster.Gains(CpPerHit);
-                // A follow-up hit wakes Sleep exactly like any other damage (see the counter note).
-                landed.AddRange(_statuses.RemoveCases(victim.Order, BattleStatuses.Case.Sleep));
-            }
-            MasterQuartzKillRewards(caster, [victim], [wasAlive], strike, resources);
-            var cancels = new bool[1];
-            var diffs = new int[1];
-            var diffsEp = new int[1];
-            var diffsCp = new int[1];
-            var showMobInfo = new bool[1];
-            var landedStatuses = new List<BattleTiming.Status>[1];
-            landedStatuses[0] = [];
-            if (ward is { } save) landedStatuses[0].AddRange(save.Statuses);
-            var reflectFx = shield.Fx is { } flash ? new[] { flash } : null;
-            if (reflectFx is not null) landedStatuses[0].AddRange(reflectFx);
-            frames.Add(Hit(caster, [victim], [dealt], strike, false, [false], [true], cancels,
-                diffs, diffsEp, diffsCp, [null], showMobInfo, [shield.Immune], [shield.Reflect],
-                ResourceUpdate(caster), false, false, landedStatuses, mainSkill: false, score: dealt));
-            if (shield.Reflect)
-                frames.AddRange(ReflectHits(caster, [victim], strike, [true],
-                    [shield.Reflected], dealt, landed));
         }
         // The follow-up's own HP changes arm the crisis buffs and pay kill rewards, the same two
         // passes the main cast and the counter run after their writes.
+        ApplyThresholdFormPassives(landed);
         frames.AddRange(MasterQuartzHpTriggers(landed));
         frames.AddRange(resources);
         return frames;
@@ -3125,9 +4491,18 @@ public sealed class OpeningBattleScript : IBattleScript
         // them -- the server owns the whole hit -- so the sum lands here, in percent.
         var statusBonus = _statuses.ElementDamageRate(caster.Order, skill.Element) +
                           _statuses.ElementBeingDamagedRate(victim.Order, skill.Element) +
-                          SkillTypeDamageBonus(caster, skill, matchup > 100, critical, rollVariance);
+                          SkillTypeDamageBonus(caster, skill, matchup > 100, critical, rollVariance) +
+                          WuxiangDamageBonus(caster);
         if (statusBonus != 0)
             dealt = Math.Max(1, (int)MathF.Floor(dealt * (100 + statusBonus) / 100f));
+        // 火之刻/水之刻/...: RoleData.FireAdd..MirageAdd sits on the victim as a negative
+        // percentage (add=false), so 所受X属性伤害减免N% is dealt * (100 + Add) / 100. Element 0
+        // normal attacks use the attacker's own role element, the same element MatchupPercent reads.
+        var reduction = ElementReductionPercent(victim, skill.Element > 0
+            ? skill.Element
+            : BattleTiming.RoleElement(caster.RoleId));
+        if (reduction != 0)
+            dealt = Math.Max(1, (int)MathF.Floor(dealt * Math.Clamp(100 + reduction, 1, 1000) / 100f));
         // RoleAttribute 24/25 and 26/27: the attacker's TotalDamage pair and the victim's
         // FinalAtkReduce pair. The reference applies the attacker's rate/point before rounding,
         // then scales by max(0, 100 - receiveRate)/100 and subtracts receivePoint.
@@ -3137,6 +4512,31 @@ public sealed class OpeningBattleScript : IBattleScript
             dealt = Math.Max(1, (int)MathF.Floor(dealt * totalRate / 100f + totalPoint));
         var reduceRate = Effective(victim, "FinalAtkReduceRate");
         var reducePoint = Effective(victim, "FinalAtkReducePoint");
+        // ファインファイト (165321-3): a physical attack craft ignores N% of the victim's damage
+        // reduction (FinalAtkReduce rate and point) before it is applied.
+        if (skill.AtkType != 1 && ClientSkillType(skill.SubType) == 2 &&
+            _fineFight.TryGetValue(caster.Order, out var fineFight) &&
+            fineFight.IgnoreReductionPercent > 0)
+        {
+            var keep = Math.Max(0, 100 - fineFight.IgnoreReductionPercent);
+            reduceRate = reduceRate * keep / 100;
+            reducePoint = reducePoint * keep / 100;
+        }
+        // 統制 (Rufus 163871-3 / 163881-3): attack arts ignore 75% of the victim's damage reduction.
+        if (ClientSkillType(skill.SubType) == 3 && _statuses.HasStatus(caster.Order, 11595))
+        {
+            reduceRate = reduceRate * 25 / 100;
+            reducePoint = reducePoint * 25 / 100;
+        }
+        // 罗刹 / 黄金罗刹 (164671-3): attack crafts ignore 100% (golden: additional 50%) reduction.
+        if (skill.AtkType != 1 && ClientSkillType(skill.SubType) == 2 && skill.Formula == 0 &&
+            _statuses.HasStatus(caster.Order, 11634))
+        {
+            var ignore = _statuses.HasStatus(caster.Order, 11642) ? 150 : 100;
+            var keep = Math.Max(0, 100 - ignore);
+            reduceRate = reduceRate * keep / 100;
+            reducePoint = reducePoint * keep / 100;
+        }
         if (reduceRate != 0 || reducePoint != 0)
             dealt = Math.Max(1, (int)MathF.Floor(
                 dealt * Math.Max(0, 100 - reduceRate) / 100f - reducePoint));
@@ -3167,6 +4567,40 @@ public sealed class OpeningBattleScript : IBattleScript
         {
             if (!DamageTypeMatches(damageType, magic) || !SkillTypeMatches(wanted, actual)) continue;
             bonus += max > min ? (roll ? Rng.Next(min, max + 1) : (min + max) / 2) : min;
+        }
+        if (_struggleResult.Contains(caster.Order) &&
+            _struggle.TryGetValue(caster.Order, out var struggle) &&
+            ClientSkillType(skill.SubType) == 2)
+            bonus += struggle.ResultCraftDamage;
+        if (_azureBlade.TryGetValue(caster.Order, out var azureBlade) &&
+            ClientSkillType(skill.SubType) == 2 &&
+            _baJianStacks.GetValueOrDefault(caster.Order) is var baJian && baJian > 0)
+            bonus += baJian * azureBlade.BajianDamage;
+        if (_ensemble.TryGetValue(caster.Order, out var ensemble) &&
+            skill.SubType == 3 && skill.Element is >= 1 and <= 7 &&
+            skill.Power >= BattleTiming.TopArtPower(skill.Element))
+            bonus += ensemble.TopArtBonus;
+        if (_thresholdDamage.TryGetValue(caster.Order, out var thresholdRules))
+        {
+            foreach (var rule in thresholdRules)
+            {
+                if (rule.SkillType != actual) continue;
+                var metric = rule.Resource switch
+                {
+                    "Cp" => caster.Cp,
+                    "EpPercent" => MaxEpOf(caster) > 0
+                        ? caster.Ep * 100 / MaxEpOf(caster) : 0,
+                    _ => 0,
+                };
+                foreach (var tier in rule.Tiers)
+                {
+                    if (tier.Max is not { } max || metric < max)
+                    {
+                        bonus += tier.Rate;
+                        break;
+                    }
+                }
+            }
         }
         var maxHp = MaxHpOf(caster);
         var hpPercent = maxHp > 0 ? caster.Hp * 100 / maxHp : 0;
@@ -3292,12 +4726,52 @@ public sealed class OpeningBattleScript : IBattleScript
                 BattleTiming.RoleElement(victim.RoleId))
             : 100;
 
+    private static readonly string[] ElementAddAttributes =
+    [
+        "", "EarthAdd", "WaterAdd", "FireAdd", "WindAdd", "TimeAdd", "SpaceAdd", "MirageAdd",
+    ];
+
+    /// <summary>
+    /// The victim's composed elemental reduction for one element, in percent. 指挥 skills such as
+    /// 艾丝蒂尔's 火之刻 write FireAdd through status 8603 with add=false, so 5% reduction is -5
+    /// and the damage formula multiplies by 95/100.
+    /// </summary>
+    private int ElementReductionPercent(Unit victim, int element)
+    {
+        if (element is < 1 or > 7) return 0;
+        var attribute = ElementAddAttributes[element];
+        var baseValue = BattleTiming.Limits.DefaultOf(attribute) ?? 0;
+        var total = 0f;
+        foreach (var entry in _statuses.AttrEffects(victim.Order))
+        {
+            if (entry.Attr!.Attribute != attribute) continue;
+            if (entry.Attr.DeltaOf(entry.CaseParams, baseValue) is float delta) total += delta;
+        }
+        total += _statuses.AllElementAddPercent(victim.Order);
+        return (int)MathF.Floor(total);
+    }
+
     /// <summary>
     /// What the attribute is worth with the unit's own statuses counted. Both sides of a damage
     /// subtraction read this, so the number the panel is handed and the number the fight spends are the
     /// same one -- RoleAttributes.Compose is where the client's caps, rounding and floors live.
     /// </summary>
-    private int Effective(Unit unit, string attribute) => Composed(unit, attribute) ?? 0;
+    private int Effective(Unit unit, string attribute)
+    {
+        var value = Composed(unit, attribute) ?? 0;
+        if (attribute == "Agl" && _wuxiang.TryGetValue(unit.Order, out var rule) &&
+            _wuxiangStacks.GetValueOrDefault(unit.Order) is var stacks && stacks > 0)
+        {
+            var baseValue = RoleAttributes.BaseOf(unit.Stats, "Agl") ?? 0;
+            value += (int)MathF.Ceiling(baseValue * rule.AglPerStack * stacks / 100f);
+        }
+        if (_struggleResult.Contains(unit.Order) && _struggle.TryGetValue(unit.Order, out var struggle))
+        {
+            if (attribute == "HitExtraRate") value += struggle.ResultHit;
+            else if (attribute == "MissExtraRate") value += struggle.ResultEvade;
+        }
+        return value;
+    }
 
     /// <summary>
     /// The ceiling a pool is measured against, with the statuses' own MaxHp/MaxEp writes included.
@@ -3367,6 +4841,21 @@ public sealed class OpeningBattleScript : IBattleScript
         _timeline.Resurrect(unit.Order,
             BattleTiming.CalcDelay(20f, Effective(unit, "Spd")));
         return unit.Hp;
+    }
+
+    /// <summary>
+    /// 极光之雨's 「最大CP时完全回复」: at max CP its Resurrect row's HP pair becomes 100%, for
+    /// both a dead ally (revive full) and a living ally (heal to full).
+    /// </summary>
+    private static IReadOnlyList<int> ResurrectParamsFor(BattleTiming.Skill cast, Unit source,
+        BattleTiming.Status status)
+    {
+        if (!cast.MaxCpFullHeal || !source.CastAtMaxCp || status.Params.Count < 2)
+            return status.Params;
+        var parameters = status.Params.ToArray();
+        parameters[0] = 2;
+        parameters[1] = 100;
+        return parameters;
     }
 
     /// <summary>Resurrect.GetCaseParam: 1/3 are flat values, 2/4 are shares of the maximum.</summary>
@@ -3465,7 +4954,12 @@ public sealed class OpeningBattleScript : IBattleScript
             if (victim is null && !hasPick)
                 victim = skill.Formula != 0
                     ? pool.OrderBy(unit => (float)unit.Hp / Math.Max(1, MaxHpOf(unit))).FirstOrDefault()
-                    : pool[0];
+                    : HostileOf(skill)
+                        ? VisibleOnly(pool.Where(unit => IsHostile(caster, unit)).ToList()).FirstOrDefault()
+                        : pool[0];
+            // A picked victim is never re-checked against invisibility here: if it goes invisible
+            // during a chant, the stored target is still hit when the art releases. Selection-time
+            // lock-on filtering happens in ManualPickIsHidden / the AI target pickers.
             return victim is null || hasPick && !TargetAllowed(caster, skill, victim)
                 ? [] : [victim];
         }
@@ -3518,6 +5012,52 @@ public sealed class OpeningBattleScript : IBattleScript
         _statuses.TaunterOf(caster.Order) is int order
             ? _units.FirstOrDefault(unit => unit.Order == order && unit.Alive && IsEnemyOf(caster, unit))
             : null;
+
+    /// <summary>Hidden by case 1049. The client removes these from unit-select enemy lists.</summary>
+    private bool IsInvisible(Unit unit) =>
+        _statuses.HasCase(unit.Order, BattleStatuses.Case.Invisible);
+
+    /// <summary>
+    /// A non-map skill whose cursor names the enemy side is a lock-on pick: the client's
+    /// SelectUnit.FilterSelectUnits removes invisible enemies from exactly this list. Select-map
+    /// rows and self/ally picks are area or support casts and keep every unit.
+    /// </summary>
+    private static bool IsUnitLockOn(BattleTiming.Skill skill) =>
+        !skill.SelectMap &&
+        (skill.SelectTargets & (BattleTiming.TargetEnemyTeam |
+            BattleTiming.TargetEnemyTeamSubstitute)) != 0;
+
+    /// <summary>
+    /// Invisible units are hidden from AI: they are removed from the candidate pool, never used as
+    /// a fallback. With no visible target an AI beat waits instead of swinging at empty air.
+    /// </summary>
+    private List<Unit> VisibleOnly(List<Unit> pool) =>
+        pool.Where(unit => !IsInvisible(unit)).ToList();
+
+    /// <summary>
+    /// The hostile units an AI or auto-pick may name: only visible ones. A hidden unit is invisible
+    /// to the AI even when every opponent is hidden (AI then waits).
+    /// </summary>
+    private List<Unit> AiHostileTargets(Unit caster, BattleTiming.Skill skill) =>
+        VisibleOnly(TargetPool(caster, skill)
+            .Where(target => target.Alive && IsHostile(caster, target)).ToList());
+
+    /// <summary>
+    /// Whether a client-supplied target names an invisible enemy on a lock-on skill. The client
+    /// never offers one (SelectUnit filters it), so such a stale/forged pick is refused before the
+    /// turn is spent; area casts still resolve their full area after a valid anchor.
+    /// </summary>
+    private bool ManualPickIsHidden(Unit caster, BattleTiming.Skill skill,
+        IReadOnlyList<int>? targetOrders, int? targetX, int? targetY)
+    {
+        if (!IsUnitLockOn(skill)) return false;
+        var clicked = UnitAt(targetX, targetY);
+        var primary = clicked ?? (targetOrders is { Count: > 0 }
+            ? _units.FirstOrDefault(unit => unit.Order == targetOrders[0] - 1)
+            : null);
+        return primary is not null && primary.Alive && IsHostile(caster, primary) &&
+               IsInvisible(primary);
+    }
 
     /// <summary>
     /// Every unit the skill's cast side may name. A skill_target row names its side through
@@ -3975,6 +5515,14 @@ public sealed class OpeningBattleScript : IBattleScript
         {
             unit.NextInstantDeath = true;
         }
+        if (_bailian.TryGetValue(unit.Order, out var bailianRule))
+        {
+            _bailianStartedHigh[unit.Order] = unit.Cp >= bailianRule.Threshold;
+            SyncBailianState(unit, frames);
+        }
+        unit.CpGainBlocked = _cpBanTurns.TryGetValue(unit.Order, out var banTurns) &&
+            banTurns > 0;
+        if (_valkyrie.TryGetValue(unit.Order, out _)) SyncValkyrieState(unit, frames);
         return frames;
     }
 
@@ -4017,9 +5565,9 @@ public sealed class OpeningBattleScript : IBattleScript
         var same = _units
             .Where(other => other.Alive && other.Order != unit.Order && !IsEnemyOf(unit, other))
             .ToList();
-        var otherSide = _units
+        var otherSide = VisibleOnly(_units
             .Where(other => other.Alive && IsEnemyOf(unit, other))
-            .ToList();
+            .ToList());
         var kinds = new List<int> { 0 };
         if (same.Count > 0) kinds.Add(1);
         if (otherSide.Count > 0) kinds.Add(2);
@@ -4101,9 +5649,16 @@ public sealed class OpeningBattleScript : IBattleScript
     /// </summary>
     private void Pay(Unit unit, BattleTiming.Skill skill)
     {
+        unit.CastAtMaxCp = unit.Alive && unit.Cp >= unit.MaxCp;
         var cost = CostOf(unit, skill);
         if (skill.Expend == BattleTiming.ExpendEp) unit.Ep = Math.Max(0, unit.Ep - cost);
         else if (skill.Expend == BattleTiming.ExpendCp) unit.Cp = Math.Max(0, unit.Cp - cost);
+        // EnExpend.HP (3): 黄金琼液 161841-3 / 军服·兰迪 128851 cost 30% max HP, never self-KO.
+        if (skill.Expend == BattleTiming.ExpendHp && unit.Alive)
+        {
+            var hpCost = BattleTiming.CostOf(skill, unit.Hp, MaxHpOf(unit));
+            if (hpCost > 0) unit.Hp = Math.Max(1, unit.Hp - hpCost);
+        }
     }
 
     /// <summary>
@@ -4151,6 +5706,15 @@ public sealed class OpeningBattleScript : IBattleScript
             return [];
         }
         unit.TurnClosed = true;
+        if (_cpBanTurns.TryGetValue(order, out var banBefore))
+        {
+            if (banBefore <= 1)
+            {
+                _cpBanTurns.Remove(order);
+                unit.CpGainBlocked = false;
+            }
+            else _cpBanTurns[order] = banBefore - 1;
+        }
 
         var frames = new List<SyncChannels.Reply>();
         if (unit.Alive)
@@ -4178,6 +5742,7 @@ public sealed class OpeningBattleScript : IBattleScript
                     tickInfos.Add(bomb);
             }
             // Crisis/heavy-wound checks see the DoT loss and run before the periodic heal below.
+            ApplyThresholdFormPassives(frames);
             tickInfos.AddRange(MasterQuartzHpTriggers(frames));
             if (tickInfos.Count > 0)
             {
@@ -4207,9 +5772,119 @@ public sealed class OpeningBattleScript : IBattleScript
             // same close the bar reached 0.
             if (unit.Alive) frames.AddRange(PeriodicStatusTick(unit, mergeHits));
             frames.AddRange(wardFrames);
+            // 战略分析: a carrier's action end drains CP-10 from every unit on its own side.
+            if (BattlePassiveEffects.StrategyAnalysisRule is { } analysis && unit.Alive &&
+                analysis.DrainCp > 0 &&
+                analysis.DrainMarkers.Any(marker => _statuses.HasStatus(order, marker)))
+            {
+                var drainInfos = new List<object>();
+                foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
+                {
+                    var before = ally.Cp;
+                    ally.Cp = Math.Max(0, ally.Cp - analysis.DrainCp);
+                    if (ally.Cp != before)
+                        drainInfos.Add(ResourceInfo(ally, AtBonusSkill, 0, 0, ally.Cp - before));
+                }
+                if (drainInfos.Count > 0)
+                {
+                    if (mergeHits is not null) mergeHits.AddRange(drainInfos);
+                    else
+                    {
+                        frames.Add(new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CAttack,
+                            Json: [JsonSerializer.Serialize(TileOf(unit))]));
+                        frames.Add(new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CSkillPolling,
+                            SintArgs: [4],
+                            Json: [JsonSerializer.Serialize(drainInfos), "[]"]));
+                    }
+                }
+            }
         }
         if (!unit.Alive && _timeline.Holds(order)) _timeline.Remove(order);
+        var hadStruggle = unit.Alive && _struggle.TryGetValue(order, out var struggleRule) &&
+            _statuses.HasStatus(order, struggleRule.PeriodMarker);
         frames.AddRange(_statuses.TickOwner(order));
+        if (unit.Alive)
+        {
+            // 傀儡的守护: a buff proc'd during this unit's own action is applied after its countdown
+            // so the 1-turn package survives into the next owner turn (same shape as 武之至極).
+            if (_procBuffPending.Remove(order) && _procBuff.TryGetValue(order, out var procBuff))
+                GrantProcBuff(unit, procBuff, frames);
+            if (_goldenRakshasaPending.Remove(order) &&
+                _rakshasa.TryGetValue(order, out var goldenRule))
+                foreach (var grant in goldenRule.GoldenStatuses)
+                    frames.AddRange(_statuses.Apply(unit.Order,
+                        BuildStatus(grant.Id, grant.Params), unit.Order));
+            if (_fiePursuitPending.Remove(order) &&
+                _fiePassive.TryGetValue(order, out var fiePending))
+                frames.AddRange(_statuses.Apply(unit.Order,
+                    BuildStatus(fiePending.PursuitStatus, [fiePending.PursuitDuration]), unit.Order));
+            SyncBailianState(unit, frames);
+            SyncValkyrieState(unit, frames);
+            ApplyOppressAtActionEnd(unit, frames);
+            if (_analysisApply.TryGetValue(order, out var analysisTurns))
+                ApplyStrategyAnalysisToEnemies(unit, analysisTurns, frames);
+            if (_royalOrder.TryGetValue(order, out var royal))
+                ApplyRoyalOrderWard(unit, royal, frames);
+            if (hadStruggle && _struggle.TryGetValue(order, out var activeStruggle))
+            {
+                // 奋斗行动: 奋斗期间 each turn end AT+10 (advance by 10).
+                if (activeStruggle.TurnEndAt > 0 &&
+                    !(BattlePassiveEffects.OppressRule is { } oppressRule &&
+                      _statuses.HasStatus(order, oppressRule.Marker)))
+                    _timeline.ChangeDelay([order], -activeStruggle.TurnEndAt, order);
+                if (!_statuses.HasStatus(order, activeStruggle.PeriodMarker))
+                    _struggleResult.Add(order);
+            }
+            // 武之至極: the 30% next-turn buffs land after this turn's countdown, so they survive
+            // into the next owner turn (1 turn each).
+            if (_tieqiPending.Remove(order) && _tieqi.TryGetValue(order, out var tieqi))
+                foreach (var grant in tieqi.NextTurnBuffs)
+                    frames.AddRange(_statuses.Apply(order,
+                        BuildStatus(grant.Id, grant.Params), order));
+            // 妹の務め III (164493): turn end grants 2 charges of 战斗不能回避 / 3 turns.
+            if (_statuses.HasStatus(order, 11409))
+                frames.AddRange(_statuses.Apply(order, BuildStatus(11406, [3]), order));
+            // エリアドミネーション (165331-3): at action end roll 30/50/100% to gain 空の領域
+            // (11807, three damage-immunity charges). The tier marker itself names the chance.
+            if (BattlePassiveEffects.AreaDominationRule is { } domination)
+            {
+                foreach (var pair in domination.TurnEndChanceByMarker)
+                {
+                    if (!int.TryParse(pair.Key, out var marker) ||
+                        !_statuses.HasStatus(order, marker)) continue;
+                    if (pair.Value >= 100 || Rng.Next(100) < pair.Value)
+                        frames.AddRange(_statuses.Apply(order,
+                            BuildStatus(domination.GuardStatus), order));
+                    break;
+                }
+            }
+            // バーニングスピリット (165311-3): at Juna's action end every living enemy loses
+            // 25/35/50 CP.
+            var spirit = BattlePassiveEffects.BurningSpiritAmong(unit.Member.PassiveSkills);
+            if (spirit is not null && spirit.TurnEndEnemyCpDrain > 0)
+            {
+                var drainInfos = new List<object>();
+                foreach (var enemy in _units.Where(other => other.Alive && other.Enemy != unit.Enemy))
+                {
+                    var before = enemy.Cp;
+                    enemy.Cp = Math.Max(0, enemy.Cp - spirit.TurnEndEnemyCpDrain);
+                    if (enemy.Cp != before)
+                        drainInfos.Add(ResourceInfo(enemy, AtBonusSkill, 0, 0, enemy.Cp - before));
+                }
+                if (drainInfos.Count > 0)
+                {
+                    if (mergeHits is not null) mergeHits.AddRange(drainInfos);
+                    else
+                    {
+                        frames.Add(new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CAttack,
+                            Json: [JsonSerializer.Serialize(TileOf(unit))]));
+                        frames.Add(new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CSkillPolling,
+                            SintArgs: [4],
+                            Json: [JsonSerializer.Serialize(drainInfos), "[]"]));
+                    }
+                }
+            }
+        }
         frames.AddRange(AuraFrames());
         RemoveDeadFromTimeline();
         return frames;
@@ -4247,22 +5922,38 @@ public sealed class OpeningBattleScript : IBattleScript
                     continue;
             }
         }
+        // 银臂的守护: CP <= threshold at action end pays CP+20, unless 白银的守护 was up this
+        // turn or the unit started the turn at/above the threshold (the crossing turn is skipped).
+        if (_bailian.TryGetValue(unit.Order, out var bailianLow) && bailianLow.LowCp > 0 &&
+            unit.Cp <= bailianLow.Threshold && !_bailianActive.Contains(unit.Order) &&
+            !(_bailianStartedHigh.TryGetValue(unit.Order, out var startedHigh) && startedHigh))
+            cp += bailianLow.LowCp;
         // The stage's CP-drain rule settles when the player's own action closes, alongside the
         // periodic resource rows. It is a loss after the action's own gain, so waiting or being
         // unable to act still pays it (the wiki comment: 「何もしなくてもCPが低下する」).
         var cpDrain = !unit.Enemy && unit.Alive ? _cast.Rules?.CpDrain?.ActionLoss ?? 0 : 0;
-        if (hp <= 0 && ep <= 0 && cp <= 0 && cpDrain <= 0) return [];
+        if (hp == 0 && ep == 0 && cp == 0 && cpDrain <= 0) return [];
 
         var beforeHp = unit.Hp;
         var beforeEp = unit.Ep;
         var beforeCp = unit.Cp;
-        unit.Hp = Math.Min(MaxHpOf(unit), unit.Hp + hp);
+        var periodicFrames = new List<SyncChannels.Reply>();
+        if (hp < 0)
+        {
+            // Bleed/negative periodic damage: clamp at 0 and let death wards answer a lethal tick.
+            if (unit.Alive && unit.Hp + hp <= 0)
+            {
+                if (ApplyDeathWard(unit, periodicFrames) is null) unit.Hp = 0;
+            }
+            else unit.Hp = Math.Clamp(unit.Hp + hp, 0, MaxHpOf(unit));
+        }
+        else unit.Hp = Math.Min(MaxHpOf(unit), unit.Hp + hp);
         unit.Ep = Math.Min(MaxEpOf(unit), unit.Ep + ep);
         unit.Cp = Math.Max(0, Math.Min(unit.MaxCp, unit.Cp + cp) - cpDrain);
         var diffHp = unit.Hp - beforeHp;
         var diffEp = unit.Ep - beforeEp;
         var diffCp = unit.Cp - beforeCp;
-        if (diffHp == 0 && diffEp == 0 && diffCp == 0) return [];
+        if (diffHp == 0 && diffEp == 0 && diffCp == 0) return periodicFrames;
 
         // The restore rides a BattleAttackInfo for the same reason the AT-bonus restore does: a bare
         // AttrUpdate changes RoleData but never refreshes the HUD (only AttackPerformCmd.OnDataUpdate
@@ -4273,10 +5964,11 @@ public sealed class OpeningBattleScript : IBattleScript
             // This runs from CloseTurn right after an attack: the attack's 225 is still the client's
             // live BattleCmd. A second 203 here would replace it and drop the swing's whole payload.
             mergeHits.Add(info);
-            return [];
+            return periodicFrames;
         }
         return
         [
+            ..periodicFrames,
             new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CAttack,
                 Json: [JsonSerializer.Serialize(TileOf(unit))]),
             new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CSkillPolling,
@@ -4334,6 +6026,129 @@ public sealed class OpeningBattleScript : IBattleScript
     }
 
     /// <summary>
+    /// Registers the non-status half of a passive at battle start: immunity clauses (概率免疫X /
+    /// 所有状态无效) and 受到伤害时回复 HP markers. The passive's own cast side decides which units
+    /// receive it (Self / SelfTeam), so a party-wide passive protects every ally and a self passive
+    /// only its carrier. The same skill id is registered once per recipient.
+    /// </summary>
+    private void RegisterPassiveMechanics(Unit source, int skillId)
+    {
+        if (BattleTiming.SkillOf(skillId) is not { } passive) return;
+        var rule = BattlePassiveEffects.ImmunityOf(skillId);
+        // 再生 I's marker (8044/8045/8046) carries the on-hurt heal amount; the passive itself
+        // grants that marker to every ally through its cast side.
+        var heal = passive.Statuses
+            .Select(status => BattlePassiveEffects.OnHurtHealOf(status.Id))
+            .DefaultIfEmpty(0).Max();
+        var partyBuff = BattlePassiveEffects.OnHurtPartyBuffOf(skillId);
+        var fineFight = BattlePassiveEffects.FineFightOf(skillId);
+        var featherChance = BattlePassiveEffects.FeatherOnHitOf(skillId);
+        var wuxiang = BattlePassiveEffects.WuxiangOf(skillId);
+        var tieqi = BattlePassiveEffects.TieqiOf(skillId);
+        var onAttackHit = BattlePassiveEffects.OnAttackHitOf(skillId);
+        var aegisEye = BattlePassiveEffects.AegisEyeOf(skillId);
+        var majuan = BattlePassiveEffects.MajuanLegacyOf(skillId);
+        var threshold = BattlePassiveEffects.ThresholdDamageOf(skillId);
+        var struggle = BattlePassiveEffects.StruggleOf(skillId);
+        var zeroDrive = BattlePassiveEffects.ZeroDriveOf(skillId);
+        var ensemble = BattlePassiveEffects.EnsembleOf(skillId);
+        var onHitDebuff = BattlePassiveEffects.OnHitDebuffOf(skillId);
+        var windFang = BattlePassiveEffects.WindFangOf(skillId);
+        var namedAfter = BattlePassiveEffects.NamedAfterSkillOf(skillId);
+        var azureBlade = BattlePassiveEffects.AzureBladeOf(skillId);
+        var namedAfterParty = BattlePassiveEffects.NamedAfterPartyOf(skillId);
+        var procBuff = BattlePassiveEffects.ProcBuffOf(skillId);
+        var thresholdForm = BattlePassiveEffects.ThresholdFormOf(skillId);
+        var bailian = BattlePassiveEffects.BailianGuardOf(skillId);
+        var openingGrants = BattlePassiveEffects.OpeningGrantsOf(skillId);
+        var analysisAfter = BattlePassiveEffects.StrategyAnalysisAfterActionOf(skillId);
+        var royalOrder = BattlePassiveEffects.RoyalOrderOf(skillId);
+        var healPercent = BattlePassiveEffects.OnHurtHealPercentOf(skillId);
+        var iceProtection = BattlePassiveEffects.IceProtectionOf(skillId);
+        var afterUse = BattlePassiveEffects.AfterUsePartyOf(skillId);
+        var dragonArts = BattlePassiveEffects.DragonArtsOf(skillId);
+        var rakshasa = BattlePassiveEffects.RakshasaOf(skillId);
+        var valkyrie = BattlePassiveEffects.ValkyrieOf(skillId);
+        var fiePassive = BattlePassiveEffects.FiePassiveOf(skillId);
+        if (rule is null && heal <= 0 && partyBuff is null && fineFight is null &&
+            featherChance <= 0 && wuxiang is null && tieqi is null && onAttackHit is null &&
+            aegisEye is null && majuan is null && threshold is null && struggle is null &&
+            zeroDrive is null && ensemble is null && onHitDebuff is null && windFang is null &&
+            namedAfter is null && azureBlade is null && namedAfterParty is null &&
+            procBuff is null && thresholdForm is null && bailian is null &&
+            openingGrants is null && analysisAfter <= 0 && royalOrder is null &&
+            healPercent <= 0 && iceProtection is null && afterUse is null &&
+            dragonArts is null && rakshasa is null && valkyrie is null && fiePassive is null)
+            return;
+        foreach (var recipient in PassiveTargets(source, passive))
+        {
+            if (!_registeredPassiveMechanics.Add((recipient.Order, skillId))) continue;
+            if (rule is not null)
+                _statuses.AddImmunity(recipient.Order, rule.Cases, rule.Statuses, rule.Chance);
+            if (heal > 0)
+                _onHurtHeal[recipient.Order] = _onHurtHeal.GetValueOrDefault(recipient.Order) + heal;
+            if (partyBuff is not null)
+                _onHurtPartyBuff[recipient.Order] = partyBuff;
+            if (fineFight is not null)
+                _fineFight[recipient.Order] = fineFight;
+            if (featherChance > 0)
+                _featherOnHit[recipient.Order] =
+                    Math.Max(_featherOnHit.GetValueOrDefault(recipient.Order), featherChance);
+            if (wuxiang is not null) _wuxiang[recipient.Order] = wuxiang;
+            if (tieqi is not null) _tieqi[recipient.Order] = tieqi;
+            if (onAttackHit is not null) _onAttackHit[recipient.Order] = onAttackHit;
+            if (aegisEye is not null) _aegisEye[recipient.Order] = aegisEye;
+            if (majuan is not null) _majuanLegacy[recipient.Order] = majuan;
+            if (threshold is not null)
+            {
+                if (!_thresholdDamage.TryGetValue(recipient.Order, out var list))
+                    _thresholdDamage[recipient.Order] = list = [];
+                list.Add(threshold);
+            }
+            if (struggle is not null) _struggle[recipient.Order] = struggle;
+            if (zeroDrive is not null) _zeroDrive[recipient.Order] = zeroDrive;
+            if (ensemble is not null) _ensemble[recipient.Order] = ensemble;
+            if (onHitDebuff is not null) _onHitDebuff[recipient.Order] = onHitDebuff;
+            if (windFang is not null) _windFang[source.Order] = windFang;
+            if (namedAfter is not null) _namedAfterSkill[recipient.Order] = namedAfter;
+            if (azureBlade is not null) _azureBlade[recipient.Order] = azureBlade;
+            if (namedAfterParty is not null) _namedAfterParty[recipient.Order] = namedAfterParty;
+            if (procBuff is not null) _procBuff[recipient.Order] = procBuff;
+            if (thresholdForm is not null)
+            {
+                _thresholdForm[recipient.Order] = thresholdForm;
+                foreach (var grant in thresholdForm.OpeningStatuses)
+                    _opening.AddRange(_statuses.Apply(recipient.Order,
+                        BuildStatus(grant.Id, grant.Params), recipient.Order));
+            }
+            if (bailian is not null) _bailian[recipient.Order] = bailian;
+            if (openingGrants is not null)
+                foreach (var grant in openingGrants)
+                    _opening.AddRange(_statuses.Apply(recipient.Order,
+                        BuildStatus(grant.Id, grant.Params), recipient.Order));
+            if (analysisAfter > 0) _analysisApply[recipient.Order] = analysisAfter;
+            if (royalOrder is not null) _royalOrder[source.Order] = royalOrder;
+            if (healPercent > 0)
+                _onHurtHealPercent[recipient.Order] =
+                    Math.Max(_onHurtHealPercent.GetValueOrDefault(recipient.Order), healPercent);
+            if (iceProtection is not null &&
+                (!_iceProtection.TryGetValue(recipient.Order, out var existingIce) ||
+                 iceProtection.Duration > existingIce.Duration))
+                _iceProtection[recipient.Order] = iceProtection;
+            if (afterUse is not null)
+            {
+                if (!_afterUseParty.TryGetValue(recipient.Order, out var afterUseList))
+                    _afterUseParty[recipient.Order] = afterUseList = [];
+                afterUseList.Add(afterUse);
+            }
+            if (dragonArts is not null) _dragonArts[recipient.Order] = dragonArts;
+            if (rakshasa is not null) _rakshasa[recipient.Order] = rakshasa;
+            if (valkyrie is not null) _valkyrie[recipient.Order] = valkyrie;
+            if (fiePassive is not null) _fiePassive[recipient.Order] = fiePassive;
+        }
+    }
+
+    /// <summary>
     /// The 追击 passive this unit carries, or null. Read from its learned skill rows because the
     /// shipped table carries no case for it: 必杀之破 adds 9195/9201/9207/8267, all
     /// <c>StatusCase.Basic</c> with zero params, and the client's assembly never names those ids --
@@ -4345,6 +6160,42 @@ public sealed class OpeningBattleScript : IBattleScript
         var found = BattlePassiveEffects.PursuitAmong(unit.Member.PassiveSkills);
         _pursuit[unit.Order] = found;
         return found;
+    }
+
+    /// <summary>The after-skill status passive this unit carries, or null.</summary>
+    private BattlePassiveEffects.AfterSkill? AfterSkillOf(Unit unit)
+    {
+        if (_afterSkill.TryGetValue(unit.Order, out var cached)) return cached;
+        var found = BattlePassiveEffects.AfterSkillAmong(unit.Member.PassiveSkills);
+        _afterSkill[unit.Order] = found;
+        return found;
+    }
+
+    /// <summary>
+    /// Applies the statuses a 「使用「X」后」 passive grants when this unit uses one of its trigger
+    /// skills. The status rows come from the exported passive table; each grant overrides the row's
+    /// duration/value parameters (隐身 3 回合、暴击率 +20%、暴击伤害 +30%).
+    /// </summary>
+    private IReadOnlyList<SyncChannels.Reply> AfterSkillPassive(Unit unit, BattleTiming.Skill skill)
+    {
+        var effect = AfterSkillOf(unit);
+        if (effect is null || !unit.Alive || !effect.TriggerSkills.Contains(skill.Id)) return [];
+        var frames = new List<SyncChannels.Reply>();
+        foreach (var grant in effect.Statuses)
+        {
+            if (BattleTiming.StatusOf(grant.Id) is not { } row) continue;
+            var parameters = row.Params.ToArray();
+            for (var i = 0; i < grant.Params.Count && i < parameters.Length; i++)
+                parameters[i] = grant.Params[i];
+            var status = new BattleTiming.Status(row.Id, row.Case, parameters, row.Flags, row.Attr)
+            {
+                Icon = row.Icon,
+                EventCounterCap = row.EventCounterCap,
+                EventCounterVisible = row.EventCounterVisible,
+            };
+            frames.AddRange(_statuses.Apply(unit.Order, status, unit.Order));
+        }
+        return frames;
     }
 
     /// <summary>The units a passive skill reaches, read off its own cast-side SkillTarget bits.</summary>
@@ -5050,6 +6901,12 @@ public sealed class OpeningBattleScript : IBattleScript
 
         public bool NextCritical { get; set; }
         /// <summary>
+        /// True when the action's cost was paid while CP sat at the bar's ceiling. 星杯领域's
+        /// 「最大CP时两次」完全防御 and 极光之雨's 「最大CP时完全回复」 read this after Pay has
+        /// already emptied the bar, so the flag has to be captured before the deduction.
+        /// </summary>
+        public bool CastAtMaxCp { get; set; }
+        /// <summary>
         /// AT case 13: this unit's own attacks are guarded (deal nothing) for the turn. The
         /// reference stores it as at_guard[order] and reads it off the caster, not the victim.
         /// </summary>
@@ -5072,9 +6929,11 @@ public sealed class OpeningBattleScript : IBattleScript
         public bool Alive => Hp > 0;
 
         /// <summary>CP stops at the bar the client draws, and the S BREAK gate is one below it.</summary>
+        public bool CpGainBlocked { get; set; }
+
         public void Gains(int amount)
         {
-            if (!Alive) return;
+            if (!Alive || CpGainBlocked) return;
             Cp = Math.Min(MaxCp, Cp + amount);
         }
     }

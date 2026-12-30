@@ -141,12 +141,13 @@ public sealed class BattleStatuses
     public sealed class Entry(int id, int @case, IReadOnlyList<int> caseParams, int flags,
         BattleTiming.AttrEffect? attr, int? sourceOrder = null, int tickCounter = 0,
         bool sticky = false, int eventCounter = 0, int eventCounterCap = 0,
-        bool eventCounterVisible = false)
+        bool eventCounterVisible = false, int excludingGroup = 0)
     {
         public int Id { get; } = id;
         public int Case { get; } = @case;
         public IReadOnlyList<int> CaseParams { get; } = caseParams;
         public int Flags { get; } = flags;
+        public int ExcludingGroup { get; } = excludingGroup;
 
         /// <summary>The attribute this case rewrites, or null when it only gates behaviour.</summary>
         public BattleTiming.AttrEffect? Attr { get; } = attr;
@@ -267,9 +268,74 @@ public sealed class BattleStatuses
                     ? new BattleTiming.AttrEffect(attr.Attribute, attr.Add, attr.TypeAt, attr.ValueAt)
                     : null,
                 entry.SourceOrder, entry.TickCounter, entry.Sticky,
-                entry.EventCounter, entry.EventCounterCap, entry.EventCounterVisible)).ToList();
+                entry.EventCounter, entry.EventCounterCap, entry.EventCounterVisible,
+                BattleTiming.StatusOf(entry.Id)?.ExcludingGroup ?? 0)).ToList();
             _pools[pool.Order] = new Holder(pool.Uid, entries);
         }
+    }
+
+    /// <summary>Exact-id presence check for marker statuses.</summary>
+    public bool HasStatus(int order, int statusId) =>
+        _pools[order].Entries.Any(entry => entry.Id == statusId);
+
+    /// <summary>
+    /// 1064/1065 IncreaseOrDecreaseAllElementSkillTarry: case_params = [duration, SkillType, rate].
+    /// Positive rate slows, negative speeds; SkillType follows the client enum (0 Any, 1 Attack,
+    /// 2 Craft, 3 Art, 4 AttackOrCraft, 5 AttackOrArt, 6 CraftOrArt).
+    /// </summary>
+    public int SkillTarryRate(int order, int skillType)
+    {
+        var rate = 0;
+        foreach (var entry in _pools[order].Entries)
+        {
+            if (entry.Case is not (1064 or 1065) || entry.CaseParams.Count < 3) continue;
+            var wanted = entry.CaseParams[1];
+            var matches = wanted switch
+            {
+                0 => true,
+                1 => skillType == 1,
+                2 => skillType == 2,
+                3 => skillType == 3,
+                4 => skillType is 1 or 2,
+                5 => skillType is 1 or 3,
+                6 => skillType is 2 or 3,
+                _ => false,
+            };
+            if (!matches) continue;
+            rate += entry.Case == 1064 ? entry.CaseParams[2] : -entry.CaseParams[2];
+        }
+        return rate;
+    }
+
+    /// <summary>
+    /// 1072/1073 (element-specific) and 1074/1075 (all-element) spell-tarry modifiers. Params:
+    /// 1072/3 [duration, element, rate], 1074/5 [duration, rate]. Positive slows, negative speeds.
+    /// </summary>
+    public int SpellTarryRate(int order, int element)
+    {
+        var rate = 0;
+        foreach (var entry in _pools[order].Entries)
+        {
+            if (entry.Case is 1074 or 1075 && entry.CaseParams.Count >= 2)
+                rate += entry.Case == 1074 ? entry.CaseParams[1] : -entry.CaseParams[1];
+            else if (entry.Case is 1072 or 1073 && entry.CaseParams.Count >= 3 &&
+                     entry.CaseParams[1] == element)
+                rate += entry.Case == 1072 ? entry.CaseParams[2] : -entry.CaseParams[2];
+        }
+        return rate;
+    }
+
+    /// <summary>556/557 Increase/DecreaseAllElementAdd: signed all-element Add delta (percent points).</summary>
+    public int AllElementAddPercent(int order)
+    {
+        var total = 0;
+        foreach (var entry in _pools[order].Entries)
+        {
+            if (entry.Case is not (556 or 557) || entry.CaseParams.Count < 3) continue;
+            var sign = entry.Case == 556 ? 1 : -1;
+            total += sign * entry.CaseParams[2];
+        }
+        return total;
     }
 
     public IReadOnlyList<Entry> Of(int order) => _pools[order].Entries;
@@ -413,6 +479,23 @@ public sealed class BattleStatuses
         return replies;
     }
 
+    /// <summary>Remove every status id in a named-effect status_group (e.g. 612 可憐な羽).</summary>
+    public IReadOnlyList<SyncChannels.Reply> RemoveGroup(int order, int groupId)
+    {
+        var members = BattleTiming.StatusGroupMembers(groupId);
+        var holder = _pools[order];
+        var removed = holder.Entries.Where(entry => members.Contains(entry.Id)).ToList();
+        if (removed.Count == 0) return [];
+        var replies = new List<SyncChannels.Reply>();
+        foreach (var entry in removed)
+        {
+            holder.Entries.Remove(entry);
+            replies.Add(Remove(order, entry));
+        }
+        replies.Add(Flags(order));
+        return replies;
+    }
+
     /// <summary>
     /// Take every status of these cases off a unit and tell the client. Damage breaks Sleep and
     /// Freeze; the caller decides which cases a hit wakes, so the rule stays next to the hit.
@@ -463,20 +546,80 @@ public sealed class BattleStatuses
     /// </summary>
     public sealed record ApplyResult(bool Applied, IReadOnlyList<SyncChannels.Reply> Replies);
 
+    /// <summary>One passive immunity clause: a chance roll against a set of status cases/ids.</summary>
+    public sealed record ImmunityRule(int Chance, IReadOnlySet<int> Cases, IReadOnlySet<int> Statuses);
+
+    private readonly Dictionary<int, List<ImmunityRule>> _immunities = [];
+    private readonly List<(int Marker, HashSet<int> Cases)> _markerImmunities = [];
+
     /// <summary>
-    /// Apply one status after the target's own resistance roll. The client never rolls this: the
-    /// skill row's `hit` is copied and never read, and StatusCase handlers only hold data. The
-    /// resistance comes from R_DesignStatusGroupRow through
-    /// <see cref="BattleTiming.StatusResistChanceFor"/>; a chance of 0 means the row has no
-    /// resistance entry, so the status lands as before.
+    /// Registers a passive immunity on one board order. 无眠守护 immune to Sleep 30/50/100%,
+    /// 天堂之眼 to BanArts 30/50/100%, 天堂之愿 to 新月护罩's haste status 9061, 一心不乱 to Chaos,
+    /// 鋼の聖女 to all ailments and debuffs. Rules are deduplicated because a support passive reaches
+    /// every party member's skill list.
+    /// </summary>
+    public void AddImmunity(int order, IEnumerable<int> cases, IEnumerable<int> statuses, int chance)
+    {
+        if (chance <= 0) return;
+        var caseSet = cases.ToHashSet();
+        var statusSet = statuses.ToHashSet();
+        if (caseSet.Count == 0 && statusSet.Count == 0) return;
+        if (!_immunities.TryGetValue(order, out var rules))
+            _immunities[order] = rules = [];
+        if (rules.Any(rule => rule.Chance == chance && rule.Cases.SetEquals(caseSet) &&
+                              rule.Statuses.SetEquals(statusSet)))
+            return;
+        rules.Add(new ImmunityRule(chance, caseSet, statusSet));
+    }
+
+    /// <summary>A temporary immunity marker (e.g. 9894): while present, statuses of the listed cases are blocked.</summary>
+    public void AddMarkerImmunity(int marker, IEnumerable<int> cases)
+    {
+        if (marker <= 0) return;
+        _markerImmunities.Add((marker, cases.ToHashSet()));
+    }
+
+    private bool Immune(int order, BattleTiming.Status status, Random rng)
+    {
+        foreach (var (marker, cases) in _markerImmunities)
+        {
+            if (cases.Contains(status.Case) && _pools[order].Entries.Any(entry => entry.Id == marker))
+                return true;
+        }
+        if (!_immunities.TryGetValue(order, out var rules)) return false;
+        foreach (var rule in rules)
+        {
+            if (!rule.Cases.Contains(status.Case) && !rule.Statuses.Contains(status.Id)) continue;
+            if (rule.Chance >= 100 || rng.Next(100) < rule.Chance) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Apply one status after the target's own immunity and resistance rolls. The client never
+    /// rolls this: the skill row's `hit` is copied and never read, and StatusCase handlers only
+    /// hold data. Immunities (passive 「N%概率免疫X」) roll first; the resistance then comes from
+    /// R_DesignStatusGroupRow through <see cref="BattleTiming.StatusResistChanceFor"/>; a chance of 0
+    /// means the row has no resistance entry, so the status lands as before.
     /// </summary>
     public ApplyResult TryApply(int order, BattleTiming.Status status, int? sourceOrder,
         int resistChance, Random rng)
     {
+        if (Excluded(order, status.Id)) return new ApplyResult(false, []);
+        if (Immune(order, status, rng)) return new ApplyResult(false, []);
         if (resistChance > 0 && rng.Next(100) < resistChance)
             return new ApplyResult(false, []);
         return new ApplyResult(true, Apply(order, status, sourceOrder));
     }
+
+    /// <summary>
+    /// A status whose row names an excludingGroup blocks incoming members of that group (11399
+    /// 妹の務め excludes group 612 可憐な羽; 11408 AT DOWN无效 excludes group 463 AT DOWN rows).
+    /// </summary>
+    public bool Excluded(int order, int incomingStatusId) =>
+        _pools[order].Entries.Any(entry =>
+            entry.ExcludingGroup > 0 &&
+            BattleTiming.StatusGroupMembers(entry.ExcludingGroup).Contains(incomingStatusId));
 
     /// <summary>
     /// A hit's status arrives on the unit. Re-applying refreshes rather than stacks: HandleAppendCmd
@@ -487,11 +630,24 @@ public sealed class BattleStatuses
         int? sourceOrder = null, bool sticky = false)
     {
         var holder = _pools[order];
+        if (!sticky && Excluded(order, status.Id)) return [];
         var existing = holder.Entries.Find(entry => entry.Id == status.Id);
         var replies = new List<SyncChannels.Reply>();
+        // A newly applied excluding status clears the group it excludes (command immunity removes
+        // an already-landed 可憐な羽 package, AT DOWN immunity clears an existing delay row).
+        if (!sticky && status.ExcludingGroup > 0)
+        {
+            var members = BattleTiming.StatusGroupMembers(status.ExcludingGroup);
+            foreach (var gone in holder.Entries.Where(entry => members.Contains(entry.Id)).ToList())
+            {
+                holder.Entries.Remove(gone);
+                replies.Add(Remove(order, gone));
+            }
+        }
         var entry = new Entry(status.Id, status.Case, status.Params, status.Flags, status.Attr,
             sourceOrder, sticky: sticky, eventCounterCap: status.EventCounterCap,
-            eventCounterVisible: status.EventCounterVisible);
+            eventCounterVisible: status.EventCounterVisible,
+            excludingGroup: status.ExcludingGroup);
         if (existing is not null)
         {
             holder.Entries.Remove(existing);
@@ -832,7 +988,18 @@ public sealed class BattleStatuses
         {
             if (entry.Case != Case.IgnoreShield || entry.CaseParams.Count < 3) continue;
             var wanted = entry.CaseParams[1];
-            if (wanted != 0 && wanted != skillType) continue;
+            var matches = wanted switch
+            {
+                0 => true,
+                1 => skillType == 1,
+                2 => skillType == 2,
+                3 => skillType == 3,
+                4 => skillType is 1 or 2,
+                5 => skillType is 1 or 3,
+                6 => skillType is 2 or 3,
+                _ => false,
+            };
+            if (!matches) continue;
             chance = Math.Max(chance, entry.CaseParams[2]);
         }
         return Math.Clamp(chance, 0, 100);

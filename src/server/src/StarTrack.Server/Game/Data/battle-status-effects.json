@@ -42,6 +42,12 @@
    "percent": false,
    "source": "skill 131133 desc text 762133: 辅助技能（被动）：我方全体成员"
   },
+  "9771": {
+   "attribute": "Hp",
+   "amount": 15,
+   "percent": true,
+   "source": "CN text 162271: 冰之加护 回合结束时恢复HP15% (marker status 9771)"
+  },
   "10301": {
    "attribute": "Cp",
    "amount": 10,
@@ -72,6 +78,12 @@
    "amount": 10,
    "percent": false,
    "source": "skill 200160011 desc text 200790011: 辅助技能（被动）：我方全体·每回合CP+10、持续3回合"
+  },
+  "200010011": {
+   "attribute": "Hp",
+   "amount": -2000,
+   "percent": false,
+   "source": "用户指定设计（2026-12-30）：菲 流血状态固定每回合扣2000 HP；状态 200010011 图标 200000001/sprite ui_icon_state_blood，持续3回合"
   },
   "200010056": {
    "attribute": "Hp",
@@ -155,6 +167,30 @@
   "11303": {
    "hp": 1,
    "source": "skill 163691 desc text 793681: 3. 即将阵亡时紧急回复HP1（仅一次）时，获得AT DOWN 无效1回合，并且解除自身异常状态/能力下降。 (+2 variants)"
+  },
+  "11406": {
+   "hp": 1,
+   "source": "TW/JP 164473/164493 text + CN status 11406 (case 1058, event cap 2): 2次阵亡时紧急回复HP1/3回合"
+  },
+  "11603": {
+   "hp": 1,
+   "source": "CN status 11603 (case 1058, event cap 2) + JP text 163881-3/163871-3: 战斗不能回避2回/2-6回合"
+  },
+  "11653": {
+   "hp": 1,
+   "source": "CN status 11653 (case 1058, event cap 4) + JP text 164681: 战场女武神 战斗不能回避4回"
+  },
+  "11654": {
+   "hp": 1,
+   "source": "CN status 11654 (case 1058, event cap 5) + JP text 164682: 战场女武神 战斗不能回避5回"
+  },
+  "11655": {
+   "hp": 1,
+   "source": "CN status 11655 (case 1058, event cap 6) + JP text 164683: 战场女武神 战斗不能回避6回"
+  },
+  "11714": {
+   "hp": 1,
+   "source": "CN status 11714 (case 1058, event cap 3) + TW/JP 123691/123711: 战斗不能回避3回/1-3回合"
   }
  },
  "skipped": [

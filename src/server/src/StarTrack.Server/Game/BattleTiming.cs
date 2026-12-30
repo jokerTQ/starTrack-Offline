@@ -34,6 +34,7 @@ public static class BattleTiming
     /// <summary>EnExpend: what a skill spends. 0 spends nothing.</summary>
     public const int ExpendCp = 1;
     public const int ExpendEp = 2;
+    public const int ExpendHp = 3;
 
     /// <summary>EnCostType.Value / NowValuePercent / MaxValuePercent.</summary>
     public const int CostTypeValue = 0;
@@ -101,6 +102,16 @@ public static class BattleTiming
         // The export marks every row the client titles 自爆: it is a release-on-death blast, never
         // an AI action. Kept out of the AI pool, played off the killing blow (DeathBombHits).
         public bool death_trigger { get; init; }
+        // Description-only clauses the server owns: 千手悔拳's 「不给其反击机会」, 星杯领域's
+        // 「最大CP时两次」 and 极光之雨's 「最大CP时完全回复」.
+        public bool no_counter { get; init; }
+        public bool max_cp_double_guard { get; init; }
+        public bool max_cp_full_heal { get; init; }
+        public bool max_cp_def_up { get; init; }
+        public bool strip_magic_guards { get; init; }
+        public int max_cp_all_element_reduce { get; init; }
+        public bool strip_death_wards { get; init; }
+        public int max_cp_damage_reduce { get; init; }
     }
 
     private sealed class SkillAddRow
@@ -189,6 +200,7 @@ public static class BattleTiming
         // marks it visible, and each guarded hit raises the counter by one.
         public int event_counter_cap { get; init; }
         public bool event_counter_visible { get; init; }
+        public int excluding_group { get; init; }
     }
 
     /// <summary>
@@ -315,6 +327,8 @@ public static class BattleTiming
         public Dictionary<string, RoleRow> roles { get; init; } = new();
         public Dictionary<string, StatusRow> statuses { get; init; } = new();
         public Dictionary<string, List<StatusGroupRow>> status_groups { get; init; } = new();
+        [JsonPropertyName("status_group_members")]
+        public Dictionary<string, List<int>> status_group_members { get; init; } = new();
         public Dictionary<string, MobGroupRow> mob_groups { get; init; } = new();
         public Dictionary<string, SkillTargetRow> skill_targets { get; init; } = new();
         public Dictionary<string, RoleTargetRow> role_targets { get; init; } = new();
@@ -378,7 +392,10 @@ public static class BattleTiming
         float Rng, bool PlusRoleRng, bool SelectMap, int SelectTargets, int CastTargets,
         int KbOrder, int KbDirection, int KbDistance,
         IReadOnlyList<Status> Statuses,
-        bool? Heals = null, IReadOnlyList<int>? CleanseCases = null, bool DeathTrigger = false)
+        bool? Heals = null, IReadOnlyList<int>? CleanseCases = null, bool DeathTrigger = false,
+        bool NoCounter = false, bool MaxCpDoubleGuard = false, bool MaxCpFullHeal = false,
+        bool MaxCpDefUp = false, bool StripMagicGuards = false, int MaxCpAllElementReduce = 0,
+        bool StripDeathWards = false, int MaxCpDamageReduce = 0)
     {
         /// <summary>
         /// BattleUnit.CurrRng: a skill's own range, plus the role's RNG when its row says so. The
@@ -476,6 +493,7 @@ public static class BattleTiming
         // R_DesignStatusRow's event counter (int32_10 / boolean_11). 0 means the row has none.
         public int EventCounterCap { get; init; }
         public bool EventCounterVisible { get; init; }
+        public int ExcludingGroup { get; init; }
     }
 
     /// <summary>
@@ -615,7 +633,9 @@ public static class BattleTiming
             target?.area ?? row.area, row.rng, row.plus_role_rng,
             target?.select_map ?? row.select_map, select, cast,
             row.kb_order, row.kb_direction, row.kb_distance, StatusesOf(row),
-            row.heals, CleanseCasesOf(row.cleanse), row.death_trigger);
+            row.heals, CleanseCasesOf(row.cleanse), row.death_trigger,
+            row.no_counter, row.max_cp_double_guard, row.max_cp_full_heal, row.max_cp_def_up, row.strip_magic_guards, row.max_cp_all_element_reduce,
+            row.strip_death_wards, row.max_cp_damage_reduce);
     }
 
     /// <summary>
@@ -647,21 +667,27 @@ public static class BattleTiming
     /// attribute family (513-557) plus the hit/miss and critical-extra downs; cost and damage rows
     /// are a different family and stay.
     /// </summary>
+    private static readonly int[] AilmentCases =
+    [
+        BattleStatuses.Case.BanCrafts, BattleStatuses.Case.BanArts, BattleStatuses.Case.BanItems,
+        BattleStatuses.Case.Stun, BattleStatuses.Case.Petrify, BattleStatuses.Case.Chaos,
+        BattleStatuses.Case.Blind, BattleStatuses.Case.Flee, BattleStatuses.Case.Sleep,
+        BattleStatuses.Case.Toxic, BattleStatuses.Case.Burn, BattleStatuses.Case.Freeze,
+    ];
+
+    private static readonly int[] DebuffCases =
+    [
+        513, 515, 517, 519, 521, 523, 525, 527, 529, 531, 533, 535, 537, 539, 541,
+        543, 545, 547, 549, 551, 553, 555, 557, 673, 675, 677, 679,
+    ];
+
     public static IReadOnlyList<int> CleanseCasesOf(string? cleanse) => cleanse switch
     {
         "burn" => [BattleStatuses.Case.Burn],
-        "ailments" =>
-        [
-            BattleStatuses.Case.BanCrafts, BattleStatuses.Case.BanArts, BattleStatuses.Case.BanItems,
-            BattleStatuses.Case.Stun, BattleStatuses.Case.Petrify, BattleStatuses.Case.Chaos,
-            BattleStatuses.Case.Blind, BattleStatuses.Case.Flee, BattleStatuses.Case.Sleep,
-            BattleStatuses.Case.Toxic, BattleStatuses.Case.Burn, BattleStatuses.Case.Freeze,
-        ],
-        "debuffs" =>
-        [
-            513, 515, 517, 519, 521, 523, 525, 527, 529, 531, 533, 535, 537, 539, 541,
-            543, 545, 547, 549, 551, 553, 555, 557, 673, 675, 677, 679,
-        ],
+        "ailments" => AilmentCases,
+        "debuffs" => DebuffCases,
+        // 「解除全状态异常/能力低下」 clears both families, as its text promises.
+        "all" => [.. AilmentCases, .. DebuffCases],
         _ => [],
     };
 
@@ -673,6 +699,28 @@ public static class BattleTiming
     /// able to resolve -- anything outside is an id only a story guest can carry.
     /// </summary>
     public static readonly IReadOnlySet<int> ArtSkills = Document.art_skills.ToHashSet();
+
+    /// <summary>
+    /// Highest damaging-art power per element among the client-offerable art pool (協奏曲's
+    /// 「使用7种属性最高级导力魔法时」). Element 0 / absent returns 0.
+    /// </summary>
+    private static readonly Lazy<IReadOnlyDictionary<int, int>> TopArtPowerTable = new(() =>
+    {
+        var best = new Dictionary<int, int>();
+        foreach (var id in ArtSkills)
+        {
+            if (!Document.skills.TryGetValue(id.ToString(), out var row) ||
+                row.sub_type != 3 || row.formula != 0 || row.atk_type != 1 ||
+                row.element is < 1 or > 7) continue;
+            var power = (int)MathF.Round(row.power);
+            if (!best.TryGetValue(row.element, out var old) || power > old)
+                best[row.element] = power;
+        }
+        return best;
+    });
+
+    public static int TopArtPower(int element) =>
+        TopArtPowerTable.Value.TryGetValue(element, out var power) ? power : 0;
 
     /// <summary>
     /// What a cast pays from the pool its <c>expend</c> names. EnCostType decides whether the
@@ -737,6 +785,19 @@ public static class BattleTiming
     public static IReadOnlyList<int> StatusIds { get; } =
         Document.statuses.Keys.Select(int.Parse).OrderBy(id => id).ToArray();
 
+    /// <summary>Membership of a named-effect status_group (e.g. 612 可憐な羽, 463 AT DOWN).</summary>
+    public static IReadOnlySet<int> StatusGroupMembers(int groupId) =>
+        Document.status_group_members.TryGetValue(groupId.ToString(), out var ids)
+            ? ids.ToHashSet()
+            : new HashSet<int>();
+
+    /// <summary>True when the status's own row names an excluding group containing the given id.</summary>
+    public static bool StatusExcludes(int excludingStatusId, int incomingStatusId)
+    {
+        if (StatusOf(excludingStatusId) is not { ExcludingGroup: > 0 } status) return false;
+        return StatusGroupMembers(status.ExcludingGroup).Contains(incomingStatusId);
+    }
+
     /// <summary>The status row, or null when the export does not carry the id.</summary>
     public static Status? StatusOf(int id) =>
         Document.statuses.TryGetValue(id.ToString(), out var row)
@@ -745,6 +806,7 @@ public static class BattleTiming
                 Icon = row.icon,
                 EventCounterCap = row.event_counter_cap,
                 EventCounterVisible = row.event_counter_visible,
+                ExcludingGroup = row.excluding_group,
             }
             : null;
 
@@ -809,6 +871,7 @@ public static class BattleTiming
                     Icon = status.icon,
                     EventCounterCap = status.event_counter_cap,
                     EventCounterVisible = status.event_counter_visible,
+                    ExcludingGroup = status.excluding_group,
                 };
             }).ToList();
     }

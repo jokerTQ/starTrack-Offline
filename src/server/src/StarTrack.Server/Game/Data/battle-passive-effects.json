@@ -56,6 +56,6345 @@
     724
    ],
    "source": "skill 127936 desc text 758933: 1.使用“音速攻击·改”、“零·飞狼碎击拳·改”攻击敌人时，有100%概率额外触发一次追击效果。"
+  },
+  "163681": {
+   "chance": 100,
+   "power": 80,
+   "enemy_cp_loss": 10,
+   "scraft_chance": 0,
+   "scraft_cp": 0,
+   "damage_percent": 0,
+   "craft_sub_type": 2,
+   "scraft_sub_type": 1,
+   "statuses": [],
+   "count": 1,
+   "source": "CN text 163681: 攻击战技造成伤害时追加1次普通攻击80%连击(CP正常增加/敌CP-10)"
+  },
+  "163682": {
+   "chance": 100,
+   "power": 80,
+   "enemy_cp_loss": 10,
+   "scraft_chance": 0,
+   "scraft_cp": 0,
+   "damage_percent": 0,
+   "craft_sub_type": 2,
+   "scraft_sub_type": 1,
+   "statuses": [],
+   "count": 2,
+   "source": "CN text 163682: 攻击战技造成伤害时追加2次普通攻击80%连击(CP正常增加/敌CP-10)"
+  },
+  "163683": {
+   "chance": 100,
+   "power": 80,
+   "enemy_cp_loss": 10,
+   "scraft_chance": 0,
+   "scraft_cp": 0,
+   "damage_percent": 0,
+   "craft_sub_type": 2,
+   "scraft_sub_type": 1,
+   "statuses": [],
+   "count": 2,
+   "source": "CN text 163683: 攻击战技造成伤害时追加2次普通攻击80%连击(CP正常增加/敌CP-10)"
+  }
+ },
+ "after_skill": {
+  "121331": {
+   "trigger_skills": [
+    2125,
+    2229,
+    121261,
+    121262,
+    121271,
+    121272
+   ],
+   "statuses": [
+    {
+     "id": 200010049,
+     "params": [
+      3
+     ]
+    },
+    {
+     "id": 90083,
+     "params": [
+      3,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 200010050,
+     "params": [
+      3,
+      30
+     ]
+    }
+   ],
+   "source": "skill 121331 desc text 752296: 辅助技能（被动）：自己 1.SPD+8 2.伤害+20% 3.CP消耗-3 4.使用「漆黑之牙」后，进入隐身状态、爆击率+20%、爆击伤害+30%持续3回合"
+  },
+  "121332": {
+   "trigger_skills": [
+    2125,
+    2229,
+    121261,
+    121262,
+    121271,
+    121272
+   ],
+   "statuses": [
+    {
+     "id": 200010049,
+     "params": [
+      3
+     ]
+    },
+    {
+     "id": 90083,
+     "params": [
+      3,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 200010050,
+     "params": [
+      3,
+      30
+     ]
+    }
+   ],
+   "source": "skill 121332 desc text 752297: 辅助技能（被动）：自己 1.SPD+12 2.伤害+30% 3.CP消耗-5 4.使用「漆黑之牙」后，进入隐身状态、爆击率+20%、爆击伤害+30%持续3回合"
+  },
+  "121333": {
+   "trigger_skills": [
+    2125,
+    2229,
+    121261,
+    121262,
+    121271,
+    121272
+   ],
+   "statuses": [
+    {
+     "id": 200010049,
+     "params": [
+      3
+     ]
+    },
+    {
+     "id": 90083,
+     "params": [
+      3,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 200010050,
+     "params": [
+      3,
+      30
+     ]
+    }
+   ],
+   "source": "skill 121333 desc text 752298: 辅助技能（被动）：自己 1.SPD+16 2.伤害+40% 3.CP消耗-7 4.使用「漆黑之牙」后，进入隐身状态、爆击率+20%、爆击伤害+30%持续3回合"
+  },
+  "121401": {
+   "trigger_skills": [
+    121397,
+    121398,
+    121399,
+    121400
+   ],
+   "statuses": [
+    {
+     "id": 200010049,
+     "params": [
+      3
+     ]
+    },
+    {
+     "id": 200010050,
+     "params": [
+      3,
+      25
+     ]
+    }
+   ],
+   "source": "skill 121401 desc text 752371: 辅助技能（被动）：自己  1. SPD + 16  2.伤害 + 20%  3.CP消耗 – 7  4.使用「漆黑之牙‧改」后，进入隐身状态、爆击伤害+25%持续3回合  5.使用攻击战技给予"
+  },
+  "121402": {
+   "trigger_skills": [
+    121397,
+    121398,
+    121399,
+    121400
+   ],
+   "statuses": [
+    {
+     "id": 200010049,
+     "params": [
+      3
+     ]
+    },
+    {
+     "id": 200010050,
+     "params": [
+      3,
+      25
+     ]
+    }
+   ],
+   "source": "skill 121402 desc text 752372: 辅助技能（被动）：自己  1. SPD + 16  2.伤害 + 30%  3.CP消耗 – 7  4.使用「漆黑之牙‧改」后，进入隐身状态、爆击伤害+25%持续3回合  5.使用攻击战技给予"
+  },
+  "121403": {
+   "trigger_skills": [
+    121397,
+    121398,
+    121399,
+    121400
+   ],
+   "statuses": [
+    {
+     "id": 200010049,
+     "params": [
+      3
+     ]
+    },
+    {
+     "id": 200010050,
+     "params": [
+      3,
+      25
+     ]
+    }
+   ],
+   "source": "skill 121403 desc text 752373: 辅助技能（被动）：自己  1. SPD + 16  2.伤害 + 40%  3.CP消耗 – 7  4.使用「漆黑之牙‧改」后，进入隐身状态、爆击伤害+25%持续3回合  5.使用攻击战技给予"
+  }
+ },
+ "counter_crit": {
+  "12278": 5,
+  "123241": 5,
+  "123242": 10,
+  "123243": 15
+ },
+ "immunity": {
+  "12213": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12213: 30%概率冻结效果无效"
+  },
+  "12216": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 12216: 50%概率冻结效果无效"
+  },
+  "12253": {
+   "cases": [
+    1041
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12253: 30%概率免疫石化"
+  },
+  "12257": {
+   "cases": [
+    1025
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12257: 30%概率免疫封魔"
+  },
+  "12258": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "skill 12258: 不会受到『新月护罩』系列加速效果影响"
+  },
+  "12260": {
+   "cases": [
+    1025
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12260: 30%概率免疫封魔\n"
+  },
+  "12261": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "skill 12261: 不会受到『新月护罩』系列加速效果影响"
+  },
+  "12270": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12270: 30%概率免疫冻结、"
+  },
+  "12274": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12274: 30%概率免疫冻结、"
+  },
+  "12282": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 12282: 免疫即死效果"
+  },
+  "12311": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12311: 30%概率免疫封技、"
+  },
+  "12329": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12329: 30%概率即死效果无效"
+  },
+  "12342": {
+   "cases": [
+    1042
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 12342: 令自身免疫混乱效果"
+  },
+  "12345": {
+   "cases": [
+    1045
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12345: 30%概率免疫睡眠、"
+  },
+  "12362": {
+   "cases": [
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 12362: 全ての状態異常/能力低下を無効"
+  },
+  "12370": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12370: 30%概率免疫封技/"
+  },
+  "12380": {
+   "cases": [
+    1040
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12380: 30%概率免疫晕厥\n"
+  },
+  "12384": {
+   "cases": [
+    1040
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 12384: 30%概率免疫晕厥\n"
+  },
+  "12417": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 12417: 50%概率挑衅无效"
+  },
+  "120711": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 120711: 30%概率冻结效果无效"
+  },
+  "120712": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 40,
+   "source": "skill 120712: 40%概率冻结效果无效"
+  },
+  "120713": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 120713: 50%概率冻结效果无效"
+  },
+  "120731": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 120731: 50%概率冻结效果无效"
+  },
+  "120732": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 120732: 50%概率冻结效果无效"
+  },
+  "120733": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 120733: 50%概率冻结效果无效"
+  },
+  "120781": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 120781: 50%概率冻结效果无效"
+  },
+  "120782": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 120782: 50%概率冻结效果无效"
+  },
+  "120783": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 120783: 50%概率冻结效果无效"
+  },
+  "121491": {
+   "cases": [
+    1041
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 121491: 30%概率免疫石化"
+  },
+  "121492": {
+   "cases": [
+    1041
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 121492: 50%概率免疫石化"
+  },
+  "121493": {
+   "cases": [
+    1041
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 121493: 100%免疫石化"
+  },
+  "121871": {
+   "cases": [
+    1025
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 121871: 30%概率免疫封魔"
+  },
+  "121872": {
+   "cases": [
+    1025
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 121872: 50%概率免疫封魔"
+  },
+  "121873": {
+   "cases": [
+    1025
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 121873: 100%免疫封魔"
+  },
+  "121881": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "skill 121881: 不会受到『新月护罩』系列加速效果影响"
+  },
+  "121882": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "skill 121882: 不会受到『新月护罩』系列加速效果影响"
+  },
+  "121883": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "skill 121883: 不会受到『新月护罩』系列加速效果影响"
+  },
+  "121901": {
+   "cases": [
+    1025
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 121901: 30%概率免疫封魔\n"
+  },
+  "121902": {
+   "cases": [
+    1025
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 121902: 50%概率免疫封魔\n"
+  },
+  "121903": {
+   "cases": [
+    1025
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 121903: 100%概率免疫封魔\n"
+  },
+  "121911": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "skill 121911: 不会受到『新月护罩』系列加速效果影响"
+  },
+  "121912": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "skill 121912: 不会受到『新月护罩』系列加速效果影响"
+  },
+  "121913": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "skill 121913: 不会受到『新月护罩』系列加速效果影响"
+  },
+  "122641": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 122641: 30%概率免疫冻结、"
+  },
+  "122642": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 122642: 50%概率免疫冻结、"
+  },
+  "122643": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 122643: 100%免疫冻结、"
+  },
+  "122711": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 122711: 30%概率免疫冻结、"
+  },
+  "122712": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 122712: 50%概率免疫冻结、"
+  },
+  "122713": {
+   "cases": [
+    1048
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 122713: 100%免疫冻结、"
+  },
+  "123681": {
+   "cases": [
+    262,
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    680,
+    682,
+    684,
+    686,
+    688,
+    690,
+    692,
+    694,
+    696,
+    703,
+    705,
+    707,
+    709,
+    711,
+    712,
+    715,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048,
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "TW/JP 123681: 恐怖/祝福/AT DOWN/崩しを含む全ての状態異常・能力低下を無効"
+  },
+  "123682": {
+   "cases": [
+    262,
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    680,
+    682,
+    684,
+    686,
+    688,
+    690,
+    692,
+    694,
+    696,
+    703,
+    705,
+    707,
+    709,
+    711,
+    712,
+    715,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048,
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "TW/JP 123682: 恐怖/祝福/AT DOWN/崩しを含む全ての状態異常・能力低下を無効"
+  },
+  "123683": {
+   "cases": [
+    262,
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    680,
+    682,
+    684,
+    686,
+    688,
+    690,
+    692,
+    694,
+    696,
+    703,
+    705,
+    707,
+    709,
+    711,
+    712,
+    715,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048,
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "TW/JP 123683: 恐怖/祝福/AT DOWN/崩しを含む全ての状態異常・能力低下を無効"
+  },
+  "123691": {
+   "cases": [],
+   "statuses": [
+    11711,
+    11712,
+    11713
+   ],
+   "chance": 100,
+   "source": "TW/JP 123691: 战略分析无效"
+  },
+  "123692": {
+   "cases": [],
+   "statuses": [
+    11711,
+    11712,
+    11713
+   ],
+   "chance": 100,
+   "source": "TW/JP 123692: 战略分析无效"
+  },
+  "123693": {
+   "cases": [],
+   "statuses": [
+    11711,
+    11712,
+    11713
+   ],
+   "chance": 100,
+   "source": "TW/JP 123693: 战略分析无效"
+  },
+  "123711": {
+   "cases": [],
+   "statuses": [
+    11711,
+    11712,
+    11713
+   ],
+   "chance": 100,
+   "source": "TW/JP 123711: 战略分析无效"
+  },
+  "123712": {
+   "cases": [],
+   "statuses": [
+    11711,
+    11712,
+    11713
+   ],
+   "chance": 100,
+   "source": "TW/JP 123712: 战略分析无效"
+  },
+  "123713": {
+   "cases": [],
+   "statuses": [
+    11711,
+    11712,
+    11713
+   ],
+   "chance": 100,
+   "source": "TW/JP 123713: 战略分析无效"
+  },
+  "123881": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 123881: 免疫即死效果"
+  },
+  "123882": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 123882: 免疫即死效果"
+  },
+  "123883": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 123883: 免疫即死效果"
+  },
+  "123921": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 123921: 免疫即死效果"
+  },
+  "123922": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 123922: 免疫即死效果"
+  },
+  "123923": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 123923: 免疫即死效果"
+  },
+  "127525": {
+   "cases": [
+    1042
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 127525: 30%免疫混乱\n"
+  },
+  "127526": {
+   "cases": [
+    1042
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 127526: 50%免疫混乱\n"
+  },
+  "127527": {
+   "cases": [
+    1042
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 127527: 100%免疫混乱\n"
+  },
+  "128501": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 128501: 30%概率免疫封技、"
+  },
+  "128502": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 128502: 50%概率免疫封技、"
+  },
+  "128503": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 128503: 100%免疫封技、"
+  },
+  "129501": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 129501: 30%概率即死效果无效"
+  },
+  "129502": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 129502: 50%概率即死效果无效"
+  },
+  "129503": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 129503: 100%概率即死效果无效"
+  },
+  "129931": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 129931: 30%概率免疫封技"
+  },
+  "129932": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 129932: 50%概率免疫封技"
+  },
+  "129933": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 129933: 100%概率免疫封技"
+  },
+  "129956": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 129956: 100%概率免疫封技"
+  },
+  "129957": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 129957: 100%概率免疫封技"
+  },
+  "129958": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 129958: 100%概率免疫封技"
+  },
+  "130481": {
+   "cases": [
+    1042
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 130481: 令自身免疫混乱效果"
+  },
+  "130482": {
+   "cases": [
+    1042
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 130482: 令自身免疫混乱效果"
+  },
+  "130483": {
+   "cases": [
+    1042
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 130483: 令自身免疫混乱效果"
+  },
+  "131091": {
+   "cases": [
+    1045
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 131091: 30%概率免疫睡眠、"
+  },
+  "131092": {
+   "cases": [
+    1045
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 131092: 50%概率免疫睡眠、"
+  },
+  "131093": {
+   "cases": [
+    1045
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 131093: 100%免疫睡眠、"
+  },
+  "132281": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 132281: 一击免疫即死"
+  },
+  "132282": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 132282: 一击免疫即死"
+  },
+  "132283": {
+   "cases": [
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 132283: 一击免疫即死"
+  },
+  "132871": {
+   "cases": [
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 132871: 全ての状態異常/能力低下を無効"
+  },
+  "132872": {
+   "cases": [
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 132872: 全ての状態異常/能力低下を無効"
+  },
+  "132873": {
+   "cases": [
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 132873: 全ての状態異常/能力低下を無効"
+  },
+  "133481": {
+   "cases": [
+    1024,
+    1047,
+    1048
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "CN text 133481: 30%概率免疫封技/烧伤/冻结"
+  },
+  "133482": {
+   "cases": [
+    1024,
+    1047,
+    1048
+   ],
+   "statuses": [],
+   "chance": 40,
+   "source": "CN text 133482: 40%概率免疫封技/烧伤/冻结"
+  },
+  "133483": {
+   "cases": [
+    1024,
+    1047,
+    1048
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "CN text 133483: 50%概率免疫封技/烧伤/冻结"
+  },
+  "133551": {
+   "cases": [
+    1047
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 133551: 30%概率免疫烧伤/"
+  },
+  "133552": {
+   "cases": [
+    1047
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 133552: 50%概率免疫烧伤/"
+  },
+  "133553": {
+   "cases": [
+    1047
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 133553: 100%概率免疫烧伤/"
+  },
+  "134081": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 134081: 免疫封技"
+  },
+  "134082": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 134082: 免疫封技"
+  },
+  "134083": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 134083: 免疫封技"
+  },
+  "134101": {
+   "cases": [
+    1040
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 134101: 30%概率免疫晕厥\n"
+  },
+  "134102": {
+   "cases": [
+    1040
+   ],
+   "statuses": [],
+   "chance": 40,
+   "source": "skill 134102: 40%概率免疫晕厥\n"
+  },
+  "134103": {
+   "cases": [
+    1040
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 134103: 50%概率免疫晕厥\n"
+  },
+  "134141": {
+   "cases": [
+    1040
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 134141: 30%概率免疫晕厥\n"
+  },
+  "134142": {
+   "cases": [
+    1040
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 134142: 50%概率免疫晕厥\n"
+  },
+  "134143": {
+   "cases": [
+    1040
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 134143: 免疫晕厥\n"
+  },
+  "143501": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 30,
+   "source": "skill 143501: 30%概率免疫封技、"
+  },
+  "143502": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 143502: 50%概率免疫封技、"
+  },
+  "143503": {
+   "cases": [
+    1024
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 143503: 100%免疫封技、"
+  },
+  "160091": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "CN text 160091: 50%概率挑拨无效"
+  },
+  "160092": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 75,
+   "source": "CN text 160092: 75%概率挑拨无效"
+  },
+  "160093": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 160093: 100%概率挑拨无效"
+  },
+  "160291": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "CN text 160291: 不会受到『天堂之吻』系列加速效果影响"
+  },
+  "160292": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "CN text 160292: 不会受到『天堂之吻』系列加速效果影响"
+  },
+  "160293": {
+   "cases": [],
+   "statuses": [
+    9061
+   ],
+   "chance": 100,
+   "source": "CN text 160293: 不会受到『天堂之吻』系列加速效果影响"
+  },
+  "160871": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 50,
+   "source": "skill 160871: 50%概率挑衅无效"
+  },
+  "160872": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 75,
+   "source": "skill 160872: 75%概率挑衅无效"
+  },
+  "160873": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 160873: 100%概率挑衅无效"
+  },
+  "160931": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 160931: 100%概率挑衅无效"
+  },
+  "160932": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 160932: 100%概率挑衅无效"
+  },
+  "160933": {
+   "cases": [
+    1088,
+    1089
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "skill 160933: 100%概率挑衅无效"
+  },
+  "162281": {
+   "cases": [
+    1048
+   ],
+   "statuses": [
+    9768,
+    9769
+   ],
+   "chance": 100,
+   "source": "CN text 162281: 免疫冻结状态、免疫寒霜状态"
+  },
+  "162282": {
+   "cases": [
+    1048
+   ],
+   "statuses": [
+    9768,
+    9769
+   ],
+   "chance": 100,
+   "source": "CN text 162282: 免疫冻结状态、免疫寒霜状态"
+  },
+  "162283": {
+   "cases": [
+    1048
+   ],
+   "statuses": [
+    9768,
+    9769
+   ],
+   "chance": 100,
+   "source": "CN text 162283: 免疫冻结状态、免疫寒霜状态"
+  },
+  "162501": {
+   "cases": [],
+   "statuses": [
+    9957,
+    9958
+   ],
+   "chance": 100,
+   "source": "CN text 162501: 免疫幻梦状态"
+  },
+  "162502": {
+   "cases": [],
+   "statuses": [
+    9957,
+    9958
+   ],
+   "chance": 100,
+   "source": "CN text 162502: 免疫幻梦状态"
+  },
+  "162503": {
+   "cases": [],
+   "statuses": [
+    9957,
+    9958
+   ],
+   "chance": 100,
+   "source": "CN text 162503: 免疫幻梦状态"
+  },
+  "162521": {
+   "cases": [
+    1059
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 162521: 免疫驱动解除状态"
+  },
+  "162522": {
+   "cases": [
+    1059
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 162522: 免疫驱动解除状态"
+  },
+  "162523": {
+   "cases": [
+    1059
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "CN text 162523: 免疫驱动解除状态"
+  },
+  "164681": {
+   "cases": [
+    262,
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    680,
+    682,
+    684,
+    686,
+    688,
+    690,
+    692,
+    694,
+    696,
+    703,
+    705,
+    707,
+    709,
+    711,
+    712,
+    715,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048,
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "JP text 164681: 恐怖/祝福/战略分析/断気/AT DOWN/崩し を含む全状態異常・能力低下無効 + CP消費上昇無効"
+  },
+  "164682": {
+   "cases": [
+    262,
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    680,
+    682,
+    684,
+    686,
+    688,
+    690,
+    692,
+    694,
+    696,
+    703,
+    705,
+    707,
+    709,
+    711,
+    712,
+    715,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048,
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "JP text 164682: 恐怖/祝福/战略分析/断気/AT DOWN/崩し を含む全状態異常・能力低下無効 + CP消費上昇無効"
+  },
+  "164683": {
+   "cases": [
+    262,
+    513,
+    515,
+    517,
+    519,
+    521,
+    523,
+    525,
+    527,
+    529,
+    531,
+    533,
+    535,
+    537,
+    539,
+    541,
+    543,
+    545,
+    547,
+    549,
+    551,
+    553,
+    555,
+    557,
+    673,
+    675,
+    677,
+    679,
+    680,
+    682,
+    684,
+    686,
+    688,
+    690,
+    692,
+    694,
+    696,
+    703,
+    705,
+    707,
+    709,
+    711,
+    712,
+    715,
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048,
+    1056
+   ],
+   "statuses": [],
+   "chance": 100,
+   "source": "JP text 164683: 恐怖/祝福/战略分析/断気/AT DOWN/崩し を含む全状態異常・能力低下無効 + CP消費上昇無効"
+  },
+  "164691": {
+   "cases": [],
+   "statuses": [
+    11662,
+    11663,
+    11664,
+    11668,
+    11942
+   ],
+   "chance": 100,
+   "source": "JP text 164691: 威圧無効"
+  },
+  "164692": {
+   "cases": [],
+   "statuses": [
+    11662,
+    11663,
+    11664,
+    11668,
+    11942
+   ],
+   "chance": 100,
+   "source": "JP text 164692: 威圧無効"
+  }
+ },
+ "on_hurt_heal": {
+  "8044": 30,
+  "8045": 60,
+  "8046": 90
+ },
+ "death_guard_below": {
+  "12362": 90,
+  "132871": 90,
+  "132872": 80,
+  "132873": 70
+ },
+ "on_hurt_party_buff": {
+  "228211": {
+   "statuses": [
+    {
+     "id": 200000010,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "cp": 10,
+   "source": "skill 228211: 受到伤害时，给予我方全体效果：\nHP+10%、CP+10、SPD+10%持续5回合"
+  },
+  "228212": {
+   "statuses": [
+    {
+     "id": 200000010,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "cp": 10,
+   "source": "skill 228212: 受到伤害时，给予我方全体效果：\nHP+10%、CP+10、SPD+10%持续5回合"
+  },
+  "228213": {
+   "statuses": [
+    {
+     "id": 200000010,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "cp": 10,
+   "source": "skill 228213: 受到伤害时，给予我方全体效果：\nHP+10%、CP+10、SPD+10%持续5回合"
+  }
+ },
+ "craft_delay_refresh": {
+  "164461": {
+   "status": 11379,
+   "params": [
+    1,
+    2,
+    100
+   ],
+   "skill_types": [
+    2
+   ],
+   "source": "skill 164461 + status 11379 (case 1065): TW/JP 凛々しき少女 「クラフト使用後ディレイ-100%/1ターン」"
+  },
+  "164462": {
+   "status": 11379,
+   "params": [
+    1,
+    2,
+    100
+   ],
+   "skill_types": [
+    2
+   ],
+   "source": "skill 164462 + status 11379 (case 1065): TW/JP 凛々しき少女 「クラフト使用後ディレイ-100%/1ターン」"
+  },
+  "164463": {
+   "status": 11379,
+   "params": [
+    1,
+    2,
+    100
+   ],
+   "skill_types": [
+    2
+   ],
+   "source": "skill 164463 + status 11379 (case 1065): TW/JP 凛々しき少女 「クラフト使用後ディレイ-100%/1ターン」"
+  }
+ },
+ "feather": {
+  "marker": 11398,
+  "reapply_turns": 2,
+  "cleanse_group": 612,
+  "on_hit": {
+   "164471": 20,
+   "164472": 35,
+   "164473": 50
+  },
+  "package": [
+   {
+    "status": 11391,
+    "params": [
+     2,
+     1,
+     25
+    ]
+   },
+   {
+    "status": 11392,
+    "params": [
+     2,
+     2,
+     25
+    ]
+   },
+   {
+    "status": 11393,
+    "params": [
+     2,
+     1,
+     25
+    ]
+   },
+   {
+    "status": 11394,
+    "params": [
+     2,
+     2,
+     10
+    ]
+   },
+   {
+    "status": 11395,
+    "params": [
+     2,
+     2,
+     10
+    ]
+   },
+   {
+    "status": 11396,
+    "params": [
+     2,
+     2,
+     10
+    ]
+   },
+   {
+    "status": 11397,
+    "params": [
+     2,
+     2,
+     10
+    ]
+   },
+   {
+    "status": 11398,
+    "params": [
+     2
+    ]
+   }
+  ],
+  "source": "skills 164471-3 / 164481-2 + status_group 612: 可憐な羽 package, 2-turn self refresh"
+ },
+ "death_guard_trigger": {
+  "164473": {
+   "marker": 11407,
+   "marker_params": [
+    3
+   ],
+   "guard": 11406,
+   "guard_params": [
+    3
+   ],
+   "at_down": 11408,
+   "at_down_params": [
+    1
+   ],
+   "cleanse": true,
+   "refresh_marker": true,
+   "magic_only": true,
+   "source": "TW/JP 164473: battle start 11406; magic-triggered ward grants 11408/1t + 11406/3t and refreshes 3-turn window"
+  },
+  "164493": {
+   "marker": 11409,
+   "marker_params": [],
+   "guard": 11406,
+   "guard_params": [
+    3
+   ],
+   "at_down": 11408,
+   "at_down_params": [
+    1
+   ],
+   "cleanse": true,
+   "refresh_marker": false,
+   "turn_end_guard": true,
+   "magic_only": true,
+   "source": "TW/JP 164493 command: turn-end 11406; magic-triggered ward grants 11408/1t + 11406/3t + cleanse"
+  },
+  "163691": {
+   "marker": 10112,
+   "marker_params": [],
+   "guard": 0,
+   "guard_params": [],
+   "at_down": 11408,
+   "at_down_params": [
+    1
+   ],
+   "cleanse": true,
+   "refresh_marker": false,
+   "turn_end_guard": false,
+   "magic_only": false,
+   "source": "CN text 163691: 龙之加护 即将阵亡时紧急回复HP1(仅一次)触发时，获得AT DOWN无效1回合并解除自身异常/能力下降"
+  }
+ },
+ "death_guard_strip": {
+  "164462": {
+   "trigger_skills": [
+    164411,
+    164412,
+    164413,
+    164414
+   ],
+   "condition": "damage_or_shield",
+   "source": "TW/JP 164462: 燕尾扫击 damage/shield success clears enemy 战斗不能回避"
+  },
+  "164463": {
+   "trigger_skills": [
+    164411,
+    164412,
+    164413,
+    164414,
+    164441,
+    164442,
+    164443
+   ],
+   "condition": "damage_or_shield",
+   "source": "TW/JP 164463: 燕尾扫击 or 鳳仙花 damage/shield success clears enemy 战斗不能回避"
+  },
+  "165311": {
+   "trigger_skills": [
+    165271,
+    165272,
+    165273
+   ],
+   "condition": "ward_triggered",
+   "source": "TW/JP 165311: 加速破坏炮 triggering enemy 战斗不能回避 clears its remaining effect"
+  },
+  "165312": {
+   "trigger_skills": [
+    165271,
+    165272,
+    165273
+   ],
+   "condition": "ward_triggered",
+   "source": "TW/JP 165312: 加速破坏炮 triggering enemy 战斗不能回避 clears its remaining effect"
+  },
+  "165313": {
+   "trigger_skills": [
+    165271,
+    165272,
+    165273
+   ],
+   "condition": "ward_triggered",
+   "source": "TW/JP 165313: 加速破坏炮 triggering enemy 战斗不能回避 clears its remaining effect"
+  }
+ },
+ "cp_cost_strip": {
+  "marker": 11400,
+  "cases": [
+   695,
+   697
+  ],
+  "source": "TW/JP 164492-3: 使用普攻/战技/导力魔法/道具 解除敌方 CP消耗减少/CP消耗0"
+ },
+ "burning_spirit": {
+  "165311": {
+   "party_after_skills": [
+    165261,
+    165262,
+    165263
+   ],
+   "grants": [
+    {
+     "id": 514,
+     "params": [
+      5,
+      2,
+      25
+     ]
+    },
+    {
+     "id": 516,
+     "params": [
+      5,
+      2,
+      25
+     ]
+    },
+    {
+     "id": 11782,
+     "params": [
+      5,
+      0,
+      2,
+      50,
+      50
+     ]
+    }
+   ],
+   "cp": 25,
+   "turn_end_enemy_cp_drain": 25,
+   "scraft_death_guard_strip": true,
+   "source": "JP offline text 165311 + CN status 165261"
+  },
+  "165312": {
+   "party_after_skills": [
+    165261,
+    165262,
+    165263
+   ],
+   "grants": [
+    {
+     "id": 514,
+     "params": [
+      5,
+      2,
+      35
+     ]
+    },
+    {
+     "id": 516,
+     "params": [
+      5,
+      2,
+      35
+     ]
+    },
+    {
+     "id": 11782,
+     "params": [
+      5,
+      0,
+      2,
+      70,
+      70
+     ]
+    }
+   ],
+   "cp": 35,
+   "turn_end_enemy_cp_drain": 35,
+   "scraft_death_guard_strip": true,
+   "source": "JP offline text 165312 + CN status 165262"
+  },
+  "165313": {
+   "party_after_skills": [
+    165261,
+    165262,
+    165263
+   ],
+   "grants": [
+    {
+     "id": 514,
+     "params": [
+      5,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 516,
+     "params": [
+      5,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 11782,
+     "params": [
+      5,
+      0,
+      2,
+      100,
+      100
+     ]
+    }
+   ],
+   "cp": 50,
+   "turn_end_enemy_cp_drain": 50,
+   "scraft_death_guard_strip": true,
+   "source": "JP offline text 165313 + CN status 165263"
+  }
+ },
+ "fine_fight": {
+  "165321": {
+   "ignore_reduction_percent": 30,
+   "shield_pierce_chance": 30,
+   "pursuit_count": 4,
+   "pursuit_power": 5000,
+   "pursuit_enemy_cp_loss": 30,
+   "source": "JP offline text 165321: 物理攻击战技 ignore reduction 30%, shield pierce 30%, up to 4x STR*5000% pursues CP-30"
+  },
+  "165322": {
+   "ignore_reduction_percent": 50,
+   "shield_pierce_chance": 50,
+   "pursuit_count": 4,
+   "pursuit_power": 5000,
+   "pursuit_enemy_cp_loss": 30,
+   "source": "JP offline text 165322: 物理攻击战技 ignore reduction 50%, shield pierce 50%, up to 4x STR*5000% pursues CP-30"
+  },
+  "165323": {
+   "ignore_reduction_percent": 100,
+   "shield_pierce_chance": 100,
+   "pursuit_count": 4,
+   "pursuit_power": 5000,
+   "pursuit_enemy_cp_loss": 30,
+   "source": "JP offline text 165323: 物理攻击战技 ignore reduction 100%, shield pierce 100%, up to 4x STR*5000% pursues CP-30"
+  },
+  "123681": {
+   "ignore_reduction_percent": 25,
+   "shield_pierce_chance": 0,
+   "pursuit_count": 2,
+   "pursuit_max_targets": 2,
+   "pursuit_power": 500,
+   "pursuit_enemy_cp_loss": 30,
+   "source": "TW/JP 123681: 攻击战技无视减伤25%, 最多2体各2次 STR*500% 连击(无视减伤) CP-30"
+  },
+  "123682": {
+   "ignore_reduction_percent": 50,
+   "shield_pierce_chance": 0,
+   "pursuit_count": 2,
+   "pursuit_max_targets": 2,
+   "pursuit_power": 500,
+   "pursuit_enemy_cp_loss": 30,
+   "source": "TW/JP 123682: 攻击战技无视减伤50%, 最多2体各2次 STR*500% 连击(无视减伤) CP-30"
+  },
+  "123683": {
+   "ignore_reduction_percent": 75,
+   "shield_pierce_chance": 0,
+   "pursuit_count": 2,
+   "pursuit_max_targets": 2,
+   "pursuit_power": 500,
+   "pursuit_enemy_cp_loss": 30,
+   "source": "TW/JP 123683: 攻击战技无视减伤75%, 最多2体各2次 STR*500% 连击(无视减伤) CP-30"
+  }
+ },
+ "area_domination": {
+  "guard_status": 11807,
+  "strip_marker": 11811,
+  "turn_end_chance_by_marker": {
+   "11808": 30,
+   "11809": 50,
+   "11810": 100
+  },
+  "source": "JP offline text 165331-3 + CN statuses 11807/11808-10/11811"
+ },
+ "wuxiang": {
+  "12341": {
+   "max_stacks": 1,
+   "damage_per_stack": 25,
+   "crit_per_stack": 15,
+   "agl_per_stack": 15,
+   "source": "skill 12341 desc: 无想 stack cap 1, “无想”：伤害+25%、爆击率+15%、AGL+15%"
+  },
+  "130301": {
+   "max_stacks": 1,
+   "damage_per_stack": 25,
+   "crit_per_stack": 15,
+   "agl_per_stack": 15,
+   "source": "skill 130301 desc: 无想 stack cap 1, “无想”：伤害+25%、爆击率+15%、AGL+15%"
+  },
+  "130302": {
+   "max_stacks": 2,
+   "damage_per_stack": 25,
+   "crit_per_stack": 15,
+   "agl_per_stack": 15,
+   "source": "skill 130302 desc: 无想 stack cap 2, “无想”：伤害+25%、爆击率+15%、AGL+15%"
+  },
+  "130303": {
+   "max_stacks": 3,
+   "damage_per_stack": 25,
+   "crit_per_stack": 15,
+   "agl_per_stack": 15,
+   "source": "skill 130303 desc: 无想 stack cap 3, “无想”：伤害+25%、爆击率+15%、AGL+15%"
+  },
+  "300000551": {
+   "max_stacks": 1,
+   "damage_per_stack": 25,
+   "crit_per_stack": 15,
+   "agl_per_stack": 15,
+   "source": "skill 300000551 desc: 无想 stack cap 1, “无想”：伤害+25%、爆击率+15%、AGL+15%"
+  },
+  "300000552": {
+   "max_stacks": 2,
+   "damage_per_stack": 25,
+   "crit_per_stack": 15,
+   "agl_per_stack": 15,
+   "source": "skill 300000552 desc: 无想 stack cap 2, “无想”：伤害+25%、爆击率+15%、AGL+15%"
+  },
+  "300000553": {
+   "max_stacks": 3,
+   "damage_per_stack": 25,
+   "crit_per_stack": 15,
+   "agl_per_stack": 15,
+   "source": "skill 300000553 desc: 无想 stack cap 3, “无想”：伤害+25%、爆击率+15%、AGL+15%"
+  }
+ },
+ "tieqi": {
+  "132881": {
+   "refresh_statuses": [
+    {
+     "id": 9591,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9592,
+     "params": [
+      1,
+      2,
+      25
+     ]
+    },
+    {
+     "id": 9593,
+     "params": [
+      1,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9594,
+     "params": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": 9595,
+     "params": [
+      1,
+      0,
+      2,
+      100,
+      100
+     ]
+    },
+    {
+     "id": 9596,
+     "params": [
+      1,
+      1,
+      50
+     ]
+    },
+    {
+     "id": 9597,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "chance": 30,
+   "trigger_marker": 9597,
+   "next_turn_buffs": [
+    {
+     "id": 223,
+     "params": [
+      1,
+      2,
+      100
+     ]
+    },
+    {
+     "id": 9595,
+     "params": [
+      1,
+      0,
+      2,
+      100,
+      100
+     ]
+    },
+    {
+     "id": 9594,
+     "params": [
+      1,
+      100
+     ]
+    }
+   ],
+   "source": "CN text 132881-2: 战斗开始/使用战技发动铁骑；铁骑中30%获得下回合延迟-100%/战技伤害+100%/暴击伤害+100%"
+  },
+  "132882": {
+   "refresh_statuses": [
+    {
+     "id": 9591,
+     "params": [
+      2,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9592,
+     "params": [
+      2,
+      2,
+      25
+     ]
+    },
+    {
+     "id": 9593,
+     "params": [
+      2,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9594,
+     "params": [
+      2,
+      100
+     ]
+    },
+    {
+     "id": 9595,
+     "params": [
+      2,
+      0,
+      2,
+      100,
+      100
+     ]
+    },
+    {
+     "id": 9596,
+     "params": [
+      2,
+      1,
+      50
+     ]
+    },
+    {
+     "id": 9597,
+     "params": [
+      2
+     ]
+    }
+   ],
+   "chance": 30,
+   "trigger_marker": 9597,
+   "next_turn_buffs": [
+    {
+     "id": 223,
+     "params": [
+      1,
+      2,
+      100
+     ]
+    },
+    {
+     "id": 9595,
+     "params": [
+      1,
+      0,
+      2,
+      100,
+      100
+     ]
+    },
+    {
+     "id": 9594,
+     "params": [
+      1,
+      100
+     ]
+    }
+   ],
+   "source": "CN text 132881-2: 战斗开始/使用战技发动铁骑；铁骑中30%获得下回合延迟-100%/战技伤害+100%/暴击伤害+100%"
+  }
+ },
+ "on_attack_hit": {
+  "160091": {
+   "cp": 3,
+   "chance": 15,
+   "delay": 15,
+   "source": "CN text 160091: 攻击造成伤害时 CP+3、15%概率AT-15"
+  },
+  "160092": {
+   "cp": 4,
+   "chance": 20,
+   "delay": 15,
+   "source": "CN text 160092: 攻击造成伤害时 CP+4、20%概率AT-15"
+  },
+  "160093": {
+   "cp": 5,
+   "chance": 25,
+   "delay": 15,
+   "source": "CN text 160093: 攻击造成伤害时 CP+5、25%概率AT-15"
+  }
+ },
+ "aegis_eye": {
+  "160691": {
+   "hit": 5,
+   "evade": 5,
+   "crit": 10,
+   "crit_damage": 10,
+   "cp_cost": 1,
+   "duration": 3,
+   "source": "CN text 160691"
+  },
+  "160692": {
+   "hit": 15,
+   "evade": 15,
+   "crit": 20,
+   "crit_damage": 20,
+   "cp_cost": 3,
+   "duration": 3,
+   "source": "CN text 160692"
+  },
+  "160693": {
+   "hit": 25,
+   "evade": 25,
+   "crit": 30,
+   "crit_damage": 30,
+   "cp_cost": 5,
+   "duration": 3,
+   "source": "CN text 160693"
+  }
+ },
+ "majuan_legacy": {
+  "160291": {
+   "heal_percent": 5,
+   "skill_types": [
+    2,
+    3
+   ],
+   "source": "CN text 160291: 使用导力魔法/战技时我方全员恢复HP5%"
+  },
+  "160292": {
+   "heal_percent": 10,
+   "skill_types": [
+    2,
+    3
+   ],
+   "source": "CN text 160292: 使用导力魔法/战技时我方全员恢复HP10%"
+  },
+  "160293": {
+   "heal_percent": 15,
+   "skill_types": [
+    2,
+    3
+   ],
+   "source": "CN text 160293: 使用导力魔法/战技时我方全员恢复HP15%"
+  }
+ },
+ "threshold_damage": {
+  "161071": {
+   "resource": "Cp",
+   "skill_type": 2,
+   "tiers": [
+    {
+     "max": 100,
+     "rate": 15
+    },
+    {
+     "max": 150,
+     "rate": 25
+    },
+    {
+     "max": null,
+     "rate": 30
+    }
+   ],
+   "source": "CN text 161071: CP<100/+15%, <150/+25%, else +30% craft damage"
+  },
+  "161072": {
+   "resource": "Cp",
+   "skill_type": 2,
+   "tiers": [
+    {
+     "max": 100,
+     "rate": 20
+    },
+    {
+     "max": 150,
+     "rate": 30
+    },
+    {
+     "max": null,
+     "rate": 40
+    }
+   ],
+   "source": "CN text 161072: CP<100/+20%, <150/+30%, else +40% craft damage"
+  },
+  "161073": {
+   "resource": "Cp",
+   "skill_type": 2,
+   "tiers": [
+    {
+     "max": 100,
+     "rate": 25
+    },
+    {
+     "max": 150,
+     "rate": 35
+    },
+    {
+     "max": null,
+     "rate": 50
+    }
+   ],
+   "source": "CN text 161073: CP<100/+25%, <150/+35%, else +50% craft damage"
+  },
+  "161081": {
+   "resource": "EpPercent",
+   "skill_type": 3,
+   "tiers": [
+    {
+     "max": 50,
+     "rate": 30
+    },
+    {
+     "max": 75,
+     "rate": 50
+    },
+    {
+     "max": null,
+     "rate": 60
+    }
+   ],
+   "source": "CN text 161081: EP<50%/+30%, <75%/+50%, else +60% art damage"
+  },
+  "161082": {
+   "resource": "EpPercent",
+   "skill_type": 3,
+   "tiers": [
+    {
+     "max": 50,
+     "rate": 40
+    },
+    {
+     "max": 75,
+     "rate": 60
+    },
+    {
+     "max": null,
+     "rate": 80
+    }
+   ],
+   "source": "CN text 161082: EP<50%/+40%, <75%/+60%, else +80% art damage"
+  },
+  "161083": {
+   "resource": "EpPercent",
+   "skill_type": 3,
+   "tiers": [
+    {
+     "max": 50,
+     "rate": 50
+    },
+    {
+     "max": 75,
+     "rate": 70
+    },
+    {
+     "max": null,
+     "rate": 100
+    }
+   ],
+   "source": "CN text 161083: EP<50%/+50%, <75%/+70%, else +100% art damage"
+  }
+ },
+ "struggle": {
+  "162901": {
+   "period_marker": 11090,
+   "turn_end_at": 10,
+   "result_craft_damage": 30,
+   "result_hit": 20,
+   "result_evade": 20,
+   "result_ignore_reduction": 30,
+   "source": "CN text 162901: 奋斗期间结束获得奋斗成果，战技伤害+30%、命中/回避+20%、战技无视减伤30%"
+  },
+  "162902": {
+   "period_marker": 11090,
+   "turn_end_at": 10,
+   "result_craft_damage": 50,
+   "result_hit": 20,
+   "result_evade": 20,
+   "result_ignore_reduction": 30,
+   "source": "CN text 162902: 奋斗期间结束获得奋斗成果，战技伤害+50%、命中/回避+20%、战技无视减伤30%"
+  },
+  "162903": {
+   "period_marker": 11090,
+   "turn_end_at": 10,
+   "result_craft_damage": 70,
+   "result_hit": 20,
+   "result_evade": 20,
+   "result_ignore_reduction": 30,
+   "source": "CN text 162903: 奋斗期间结束获得奋斗成果，战技伤害+70%、命中/回避+20%、战技无视减伤30%"
+  }
+ },
+ "zero_drive": {
+  "162071": {
+   "refresh_statuses": [
+    {
+     "id": 9645,
+     "params": []
+    },
+    {
+     "id": 9648,
+     "params": [
+      3,
+      50
+     ]
+    },
+    {
+     "id": 9650,
+     "params": [
+      3,
+      2,
+      30
+     ]
+    },
+    {
+     "id": 9651,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9652,
+     "params": [
+      3,
+      1,
+      50
+     ]
+    }
+   ],
+   "skill_types": [
+    3
+   ],
+   "source": "CN text 162071: 战斗开始及使用导力魔法攻击时获得零驱动持续3回合"
+  },
+  "162072": {
+   "refresh_statuses": [
+    {
+     "id": 9646,
+     "params": []
+    },
+    {
+     "id": 9648,
+     "params": [
+      3,
+      75
+     ]
+    },
+    {
+     "id": 9650,
+     "params": [
+      3,
+      2,
+      40
+     ]
+    },
+    {
+     "id": 9651,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9652,
+     "params": [
+      3,
+      1,
+      50
+     ]
+    }
+   ],
+   "skill_types": [
+    3
+   ],
+   "source": "CN text 162072: 战斗开始及使用导力魔法攻击时获得零驱动持续3回合"
+  },
+  "162073": {
+   "refresh_statuses": [
+    {
+     "id": 9647,
+     "params": []
+    },
+    {
+     "id": 9648,
+     "params": [
+      3,
+      100
+     ]
+    },
+    {
+     "id": 9650,
+     "params": [
+      3,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9651,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9652,
+     "params": [
+      3,
+      1,
+      50
+     ]
+    }
+   ],
+   "skill_types": [
+    3
+   ],
+   "source": "CN text 162073: 战斗开始及使用导力魔法攻击时获得零驱动持续3回合"
+  }
+ },
+ "ensemble": {
+  "162501": {
+   "top_art_bonus": 100,
+   "source": "CN text 162501: 使用7种属性最高级导力魔法时导力魔法伤害+100%"
+  },
+  "162502": {
+   "top_art_bonus": 100,
+   "source": "CN text 162502: 使用7种属性最高级导力魔法时导力魔法伤害+100%"
+  },
+  "162503": {
+   "top_art_bonus": 100,
+   "source": "CN text 162503: 使用7种属性最高级导力魔法时导力魔法伤害+100%"
+  }
+ },
+ "on_hit_debuff": {
+  "162521": {
+   "chance": 20,
+   "skill_types": [
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 9957,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9958,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 162521: 20%概率给予幻梦持续2回合"
+  },
+  "162522": {
+   "chance": 35,
+   "skill_types": [
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 9957,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9958,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 162522: 35%概率给予幻梦持续2回合"
+  },
+  "162523": {
+   "chance": 50,
+   "skill_types": [
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 9957,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9958,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 162523: 50%概率给予幻梦持续2回合"
+  },
+  "162281": {
+   "chance": 20,
+   "skill_types": [
+    2
+   ],
+   "statuses": [
+    {
+     "id": 9768,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9769,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 162281: 使用战技击伤敌人20%概率给予寒霜2回合"
+  },
+  "162282": {
+   "chance": 35,
+   "skill_types": [
+    2
+   ],
+   "statuses": [
+    {
+     "id": 9768,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9769,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 162282: 使用战技击伤敌人35%概率给予寒霜2回合"
+  },
+  "162283": {
+   "chance": 50,
+   "skill_types": [
+    2
+   ],
+   "statuses": [
+    {
+     "id": 9768,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9769,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 162283: 使用战技击伤敌人50%概率给予寒霜2回合"
+  }
+ },
+ "on_damaged_dispel": [
+  {
+   "members": [
+    9957,
+    9958
+   ],
+   "chance": 50,
+   "source": "CN text 162511-3: 受到伤害时50%概率解除幻梦状态"
+  },
+  {
+   "members": [
+    11135,
+    11136,
+    11137
+   ],
+   "chance": 100,
+   "source": "CN text 163121-2: 受到伤害时有100%机率解除风牙"
+  },
+  {
+   "members": [
+    9768,
+    9769
+   ],
+   "chance": 50,
+   "source": "CN text 162291: 寒霜 受到伤害时50%概率解除"
+  }
+ ],
+ "wind_fang": {
+  "163121": {
+   "refresh_statuses": [
+    {
+     "id": 11135,
+     "params": [
+      1,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 11136,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 11137,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "source": "CN text 163121: CP200发动S战技可再触发风牙"
+  },
+  "163122": {
+   "refresh_statuses": [
+    {
+     "id": 11135,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 11136,
+     "params": [
+      2
+     ]
+    },
+    {
+     "id": 11137,
+     "params": [
+      2
+     ]
+    }
+   ],
+   "source": "CN text 163122: CP200发动S战技可再触发风牙"
+  }
+ },
+ "named_after_skill": {
+  "161691": [
+   {
+    "trigger_skills": [
+     161611,
+     161612,
+     161613,
+     161614,
+     161621,
+     161622,
+     161623,
+     161624
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       6,
+       2,
+       30
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       30
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161691: 使用鸣神获得紫电·鸣 6 回合"
+   },
+   {
+    "trigger_skills": [
+     161631,
+     161632,
+     161633,
+     161634
+    ],
+    "statuses": [
+     {
+      "id": 522,
+      "params": [
+       6,
+       2,
+       30
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       30
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161691: 使用电光石火获得紫电·光 6 回合"
+   },
+   {
+    "trigger_skills": [
+     161651,
+     161652,
+     161653,
+     161661,
+     161662,
+     161663
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       6,
+       2,
+       30
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       30
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       6,
+       2,
+       30
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       30
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161691: 使用紫电终结获得紫电·鸣与紫电·光 6 回合"
+   }
+  ],
+  "161692": [
+   {
+    "trigger_skills": [
+     161611,
+     161612,
+     161613,
+     161614,
+     161621,
+     161622,
+     161623,
+     161624
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       6,
+       2,
+       40
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       40
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161692: 使用鸣神获得紫电·鸣 6 回合"
+   },
+   {
+    "trigger_skills": [
+     161631,
+     161632,
+     161633,
+     161634
+    ],
+    "statuses": [
+     {
+      "id": 522,
+      "params": [
+       6,
+       2,
+       40
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       40
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161692: 使用电光石火获得紫电·光 6 回合"
+   },
+   {
+    "trigger_skills": [
+     161651,
+     161652,
+     161653,
+     161661,
+     161662,
+     161663
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       6,
+       2,
+       40
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       40
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       6,
+       2,
+       40
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       40
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161692: 使用紫电终结获得紫电·鸣与紫电·光 6 回合"
+   }
+  ],
+  "161693": [
+   {
+    "trigger_skills": [
+     161611,
+     161612,
+     161613,
+     161614,
+     161621,
+     161622,
+     161623,
+     161624
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       6,
+       2,
+       50
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       50
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161693: 使用鸣神获得紫电·鸣 6 回合"
+   },
+   {
+    "trigger_skills": [
+     161631,
+     161632,
+     161633,
+     161634
+    ],
+    "statuses": [
+     {
+      "id": 522,
+      "params": [
+       6,
+       2,
+       50
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       50
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161693: 使用电光石火获得紫电·光 6 回合"
+   },
+   {
+    "trigger_skills": [
+     161651,
+     161652,
+     161653,
+     161661,
+     161662,
+     161663
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       6,
+       2,
+       50
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       50
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       6,
+       2,
+       50
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       6,
+       50
+      ]
+     },
+     {
+      "id": 221,
+      "params": [
+       6,
+       1,
+       5
+      ]
+     },
+     {
+      "id": 547,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161693: 使用紫电终结获得紫电·鸣与紫电·光 6 回合"
+   }
+  ]
+ },
+ "azure_blade": {
+  "162711": {
+   "refresh_statuses": [
+    {
+     "id": 9470,
+     "params": [
+      3,
+      2,
+      30
+     ]
+    },
+    {
+     "id": 9471,
+     "params": [
+      3,
+      1,
+      30
+     ]
+    },
+    {
+     "id": 9472,
+     "params": [
+      3,
+      0,
+      2,
+      30,
+      30
+     ]
+    },
+    {
+     "id": 9477,
+     "params": [
+      3
+     ]
+    }
+   ],
+   "ally_craft_damage": 15,
+   "ally_duration": 3,
+   "bajian_damage": 30,
+   "marker": 9477,
+   "source": "CN text 162711: 苍刃刷新/队友战技伤害+15% 3回合/霸剑每层战技伤害+30%"
+  },
+  "162712": {
+   "refresh_statuses": [
+    {
+     "id": 9470,
+     "params": [
+      3,
+      2,
+      40
+     ]
+    },
+    {
+     "id": 9471,
+     "params": [
+      3,
+      1,
+      40
+     ]
+    },
+    {
+     "id": 9472,
+     "params": [
+      3,
+      0,
+      2,
+      40,
+      40
+     ]
+    },
+    {
+     "id": 9477,
+     "params": [
+      3
+     ]
+    }
+   ],
+   "ally_craft_damage": 20,
+   "ally_duration": 3,
+   "bajian_damage": 40,
+   "marker": 9477,
+   "source": "CN text 162712: 苍刃刷新/队友战技伤害+20% 3回合/霸剑每层战技伤害+40%"
+  },
+  "162713": {
+   "refresh_statuses": [
+    {
+     "id": 9470,
+     "params": [
+      3,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9471,
+     "params": [
+      3,
+      1,
+      50
+     ]
+    },
+    {
+     "id": 9472,
+     "params": [
+      3,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9477,
+     "params": [
+      3
+     ]
+    }
+   ],
+   "ally_craft_damage": 25,
+   "ally_duration": 3,
+   "bajian_damage": 50,
+   "marker": 9477,
+   "source": "CN text 162713: 苍刃刷新/队友战技伤害+25% 3回合/霸剑每层战技伤害+50%"
+  }
+ },
+ "named_after_party": {
+  "161491": [
+   {
+    "trigger_skills": [
+     161411,
+     161412,
+     161413,
+     161414,
+     161421,
+     161422,
+     161423,
+     161424
+    ],
+    "statuses": [
+     {
+      "id": 547,
+      "params": [
+       3,
+       1,
+       10
+      ]
+     }
+    ],
+    "source": "CN text 161491: 快速突刺 -> 全队暴击+10% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161431,
+     161432,
+     161433,
+     161434
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       3,
+       2,
+       15
+      ]
+     },
+     {
+      "id": 518,
+      "params": [
+       3,
+       2,
+       15
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       3,
+       2,
+       15
+      ]
+     }
+    ],
+    "source": "CN text 161491: 符文锐锋 -> 全队STR/ATS/SPD+15% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161441,
+     161442,
+     161443,
+     161444
+    ],
+    "statuses": [
+     {
+      "id": 9594,
+      "params": [
+       3,
+       15
+      ]
+     }
+    ],
+    "source": "CN text 161491: 名贵剑击 -> 全队暴伤+15% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161471,
+     161472,
+     161473,
+     161481,
+     161482,
+     161483
+    ],
+    "statuses": [
+     {
+      "id": 547,
+      "params": [
+       3,
+       1,
+       10
+      ]
+     },
+     {
+      "id": 514,
+      "params": [
+       3,
+       2,
+       15
+      ]
+     },
+     {
+      "id": 518,
+      "params": [
+       3,
+       2,
+       15
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       3,
+       2,
+       15
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       3,
+       15
+      ]
+     }
+    ],
+    "source": "CN text 161491: 百炼铁骑 -> 全队获得全部效果"
+   }
+  ],
+  "161492": [
+   {
+    "trigger_skills": [
+     161411,
+     161412,
+     161413,
+     161414,
+     161421,
+     161422,
+     161423,
+     161424
+    ],
+    "statuses": [
+     {
+      "id": 547,
+      "params": [
+       3,
+       1,
+       15
+      ]
+     }
+    ],
+    "source": "CN text 161492: 快速突刺 -> 全队暴击+15% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161431,
+     161432,
+     161433,
+     161434
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       3,
+       2,
+       20
+      ]
+     },
+     {
+      "id": 518,
+      "params": [
+       3,
+       2,
+       20
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       3,
+       2,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161492: 符文锐锋 -> 全队STR/ATS/SPD+20% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161441,
+     161442,
+     161443,
+     161444
+    ],
+    "statuses": [
+     {
+      "id": 9594,
+      "params": [
+       3,
+       25
+      ]
+     }
+    ],
+    "source": "CN text 161492: 名贵剑击 -> 全队暴伤+25% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161471,
+     161472,
+     161473,
+     161481,
+     161482,
+     161483
+    ],
+    "statuses": [
+     {
+      "id": 547,
+      "params": [
+       3,
+       1,
+       15
+      ]
+     },
+     {
+      "id": 514,
+      "params": [
+       3,
+       2,
+       20
+      ]
+     },
+     {
+      "id": 518,
+      "params": [
+       3,
+       2,
+       20
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       3,
+       2,
+       20
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       3,
+       25
+      ]
+     }
+    ],
+    "source": "CN text 161492: 百炼铁骑 -> 全队获得全部效果"
+   }
+  ],
+  "161493": [
+   {
+    "trigger_skills": [
+     161411,
+     161412,
+     161413,
+     161414,
+     161421,
+     161422,
+     161423,
+     161424
+    ],
+    "statuses": [
+     {
+      "id": 547,
+      "params": [
+       3,
+       1,
+       20
+      ]
+     }
+    ],
+    "source": "CN text 161493: 快速突刺 -> 全队暴击+20% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161431,
+     161432,
+     161433,
+     161434
+    ],
+    "statuses": [
+     {
+      "id": 514,
+      "params": [
+       3,
+       2,
+       25
+      ]
+     },
+     {
+      "id": 518,
+      "params": [
+       3,
+       2,
+       25
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       3,
+       2,
+       25
+      ]
+     }
+    ],
+    "source": "CN text 161493: 符文锐锋 -> 全队STR/ATS/SPD+25% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161441,
+     161442,
+     161443,
+     161444
+    ],
+    "statuses": [
+     {
+      "id": 9594,
+      "params": [
+       3,
+       35
+      ]
+     }
+    ],
+    "source": "CN text 161493: 名贵剑击 -> 全队暴伤+35% 3回合"
+   },
+   {
+    "trigger_skills": [
+     161471,
+     161472,
+     161473,
+     161481,
+     161482,
+     161483
+    ],
+    "statuses": [
+     {
+      "id": 547,
+      "params": [
+       3,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 514,
+      "params": [
+       3,
+       2,
+       25
+      ]
+     },
+     {
+      "id": 518,
+      "params": [
+       3,
+       2,
+       25
+      ]
+     },
+     {
+      "id": 522,
+      "params": [
+       3,
+       2,
+       25
+      ]
+     },
+     {
+      "id": 9594,
+      "params": [
+       3,
+       35
+      ]
+     }
+    ],
+    "source": "CN text 161493: 百炼铁骑 -> 全队获得全部效果"
+   }
+  ],
+  "163871": [
+   {
+    "trigger_skills": [
+     163811,
+     163812,
+     163813,
+     163814
+    ],
+    "statuses": [
+     {
+      "id": 11595,
+      "params": [
+       2,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 11596,
+      "params": [
+       2,
+       0,
+       0,
+       230,
+       230
+      ]
+     },
+     {
+      "id": 11597,
+      "params": [
+       2
+      ]
+     },
+     {
+      "id": 11598,
+      "params": [
+       2
+      ]
+     },
+     {
+      "id": 11599,
+      "params": [
+       2
+      ]
+     }
+    ],
+    "source": "JP text 163871: 灵魂切割者 -> 我方全体统制 2 回合"
+   },
+   {
+    "trigger_skills": [
+     163831,
+     163832,
+     163833,
+     163834
+    ],
+    "statuses": [
+     {
+      "id": 11603,
+      "params": [
+       2
+      ]
+     }
+    ],
+    "source": "JP text 163871: 圣柜锐峰 -> 我方全体战斗不能回避2回 2 回合"
+   },
+   {
+    "trigger_skills": [
+     163851,
+     163852,
+     163853
+    ],
+    "statuses": [
+     {
+      "id": 11595,
+      "params": [
+       2,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 11596,
+      "params": [
+       2,
+       0,
+       0,
+       230,
+       230
+      ]
+     },
+     {
+      "id": 11597,
+      "params": [
+       2
+      ]
+     },
+     {
+      "id": 11598,
+      "params": [
+       2
+      ]
+     },
+     {
+      "id": 11599,
+      "params": [
+       2
+      ]
+     },
+     {
+      "id": 11603,
+      "params": [
+       2
+      ]
+     }
+    ],
+    "source": "JP text 163871: 无尽毁灭 -> 我方全体统制与战斗不能回避2回 2 回合"
+   }
+  ],
+  "163872": [
+   {
+    "trigger_skills": [
+     163811,
+     163812,
+     163813,
+     163814
+    ],
+    "statuses": [
+     {
+      "id": 11595,
+      "params": [
+       4,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 11596,
+      "params": [
+       4,
+       0,
+       0,
+       230,
+       230
+      ]
+     },
+     {
+      "id": 11597,
+      "params": [
+       4
+      ]
+     },
+     {
+      "id": 11598,
+      "params": [
+       4
+      ]
+     },
+     {
+      "id": 11599,
+      "params": [
+       4
+      ]
+     }
+    ],
+    "source": "JP text 163872: 灵魂切割者 -> 我方全体统制 4 回合"
+   },
+   {
+    "trigger_skills": [
+     163831,
+     163832,
+     163833,
+     163834
+    ],
+    "statuses": [
+     {
+      "id": 11603,
+      "params": [
+       4
+      ]
+     }
+    ],
+    "source": "JP text 163872: 圣柜锐峰 -> 我方全体战斗不能回避2回 4 回合"
+   },
+   {
+    "trigger_skills": [
+     163851,
+     163852,
+     163853
+    ],
+    "statuses": [
+     {
+      "id": 11595,
+      "params": [
+       4,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 11596,
+      "params": [
+       4,
+       0,
+       0,
+       230,
+       230
+      ]
+     },
+     {
+      "id": 11597,
+      "params": [
+       4
+      ]
+     },
+     {
+      "id": 11598,
+      "params": [
+       4
+      ]
+     },
+     {
+      "id": 11599,
+      "params": [
+       4
+      ]
+     },
+     {
+      "id": 11603,
+      "params": [
+       4
+      ]
+     }
+    ],
+    "source": "JP text 163872: 无尽毁灭 -> 我方全体统制与战斗不能回避2回 4 回合"
+   }
+  ],
+  "163873": [
+   {
+    "trigger_skills": [
+     163811,
+     163812,
+     163813,
+     163814
+    ],
+    "statuses": [
+     {
+      "id": 11595,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 11596,
+      "params": [
+       6,
+       0,
+       0,
+       230,
+       230
+      ]
+     },
+     {
+      "id": 11597,
+      "params": [
+       6
+      ]
+     },
+     {
+      "id": 11598,
+      "params": [
+       6
+      ]
+     },
+     {
+      "id": 11599,
+      "params": [
+       6
+      ]
+     }
+    ],
+    "source": "JP text 163873: 灵魂切割者 -> 我方全体统制 6 回合"
+   },
+   {
+    "trigger_skills": [
+     163831,
+     163832,
+     163833,
+     163834
+    ],
+    "statuses": [
+     {
+      "id": 11603,
+      "params": [
+       6
+      ]
+     }
+    ],
+    "source": "JP text 163873: 圣柜锐峰 -> 我方全体战斗不能回避2回 6 回合"
+   },
+   {
+    "trigger_skills": [
+     163851,
+     163852,
+     163853
+    ],
+    "statuses": [
+     {
+      "id": 11595,
+      "params": [
+       6,
+       1,
+       20
+      ]
+     },
+     {
+      "id": 11596,
+      "params": [
+       6,
+       0,
+       0,
+       230,
+       230
+      ]
+     },
+     {
+      "id": 11597,
+      "params": [
+       6
+      ]
+     },
+     {
+      "id": 11598,
+      "params": [
+       6
+      ]
+     },
+     {
+      "id": 11599,
+      "params": [
+       6
+      ]
+     },
+     {
+      "id": 11603,
+      "params": [
+       6
+      ]
+     }
+    ],
+    "source": "JP text 163873: 无尽毁灭 -> 我方全体统制与战斗不能回避2回 6 回合"
+   }
+  ]
+ },
+ "proc_buff": {
+  "161271": {
+   "chance": 40,
+   "on_damage": false,
+   "on_attack_craft_damage": true,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 9224,
+     "params": [
+      1,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9225,
+     "params": [
+      1,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9226,
+     "params": [
+      1,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 514,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 516,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9227,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 9228,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "damage_cp_status": 9227,
+   "damage_cp": 5,
+   "hurt_cp_status": 9228,
+   "hurt_cp": 5,
+   "source": "CN text 161271: 40% 攻击战技伤害/受伤获得傀儡的守护1回合"
+  },
+  "161272": {
+   "chance": 60,
+   "on_damage": false,
+   "on_attack_craft_damage": true,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 9224,
+     "params": [
+      1,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9225,
+     "params": [
+      1,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9226,
+     "params": [
+      1,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 514,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 516,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9227,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 9228,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "damage_cp_status": 9227,
+   "damage_cp": 5,
+   "hurt_cp_status": 9228,
+   "hurt_cp": 5,
+   "source": "CN text 161272: 60% 攻击战技伤害/受伤获得傀儡的守护1回合"
+  },
+  "161273": {
+   "chance": 80,
+   "on_damage": false,
+   "on_attack_craft_damage": true,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 9224,
+     "params": [
+      1,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9225,
+     "params": [
+      1,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9226,
+     "params": [
+      1,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 514,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 516,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9227,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 9228,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "damage_cp_status": 9227,
+   "damage_cp": 5,
+   "hurt_cp_status": 9228,
+   "hurt_cp": 5,
+   "source": "CN text 161273: 80% 攻击战技伤害/受伤获得傀儡的守护1回合"
+  },
+  "161274": {
+   "chance": 100,
+   "on_damage": false,
+   "on_attack_craft_damage": true,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 9224,
+     "params": [
+      1,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9225,
+     "params": [
+      1,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9226,
+     "params": [
+      1,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 514,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 516,
+     "params": [
+      1,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9227,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 9228,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "damage_cp_status": 9227,
+   "damage_cp": 5,
+   "hurt_cp_status": 9228,
+   "hurt_cp": 5,
+   "source": "CN text 161274: 100% 攻击战技伤害/受伤获得傀儡的守护1回合"
+  },
+  "160881": {
+   "chance": 20,
+   "on_damage": true,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 9471,
+     "params": [
+      1,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9472,
+     "params": [
+      1,
+      0,
+      2,
+      25,
+      25
+     ]
+    },
+    {
+     "id": 8901,
+     "params": [
+      1,
+      4,
+      20
+     ]
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 160881: 20% 造成/受到伤害获得修罗1回合"
+  },
+  "160882": {
+   "chance": 30,
+   "on_damage": true,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 9471,
+     "params": [
+      1,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9472,
+     "params": [
+      1,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 8901,
+     "params": [
+      1,
+      4,
+      25
+     ]
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 160882: 30% 造成/受到伤害获得修罗1回合"
+  },
+  "160883": {
+   "chance": 40,
+   "on_damage": true,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 9471,
+     "params": [
+      1,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9472,
+     "params": [
+      1,
+      0,
+      2,
+      75,
+      75
+     ]
+    },
+    {
+     "id": 8901,
+     "params": [
+      1,
+      4,
+      35
+     ]
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 160883: 40% 造成/受到伤害获得修罗1回合"
+  },
+  "160884": {
+   "chance": 50,
+   "on_damage": true,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 9471,
+     "params": [
+      1,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9472,
+     "params": [
+      1,
+      0,
+      2,
+      100,
+      100
+     ]
+    },
+    {
+     "id": 8901,
+     "params": [
+      1,
+      4,
+      50
+     ]
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 160884: 50% 造成/受到伤害获得修罗1回合"
+  }
+ },
+ "threshold_form": {
+  "161871": {
+   "opening_statuses": [
+    {
+     "id": 200000531,
+     "params": [
+      0,
+      1,
+      1
+     ]
+    }
+   ],
+   "no_knockback": true,
+   "hp_below": 25,
+   "statuses": [
+    {
+     "id": 9172,
+     "params": [
+      0,
+      2,
+      25
+     ]
+    },
+    {
+     "id": 9173,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9174,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9175,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9005,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 161871: HP25%以下发动丽刃(ATS+50/SPD+25/减伤25/每回合CP+10/攻击战技伤害+50)至战斗结束；开场MOV+1；普攻/战技不击退"
+  },
+  "161872": {
+   "opening_statuses": [
+    {
+     "id": 200000531,
+     "params": [
+      0,
+      1,
+      1
+     ]
+    }
+   ],
+   "no_knockback": true,
+   "hp_below": 50,
+   "statuses": [
+    {
+     "id": 9172,
+     "params": [
+      0,
+      2,
+      25
+     ]
+    },
+    {
+     "id": 9173,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9174,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9175,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9005,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 161872: HP50%以下发动丽刃(ATS+50/SPD+25/减伤25/每回合CP+10/攻击战技伤害+50)至战斗结束；开场MOV+1；普攻/战技不击退"
+  },
+  "161873": {
+   "opening_statuses": [
+    {
+     "id": 200000531,
+     "params": [
+      0,
+      1,
+      1
+     ]
+    }
+   ],
+   "no_knockback": true,
+   "hp_below": 75,
+   "statuses": [
+    {
+     "id": 9172,
+     "params": [
+      0,
+      2,
+      25
+     ]
+    },
+    {
+     "id": 9173,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9174,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9175,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9005,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 161873: HP75%以下发动丽刃(ATS+50/SPD+25/减伤25/每回合CP+10/攻击战技伤害+50)至战斗结束；开场MOV+1；普攻/战技不击退"
+  }
+ },
+ "bailian_guard": {
+  "163311": {
+   "threshold": 70,
+   "low_cp": 20,
+   "damage_cp": 10,
+   "damage_at": 5,
+   "cleanse_on_hurt": true,
+   "statuses": [
+    {
+     "id": 9411,
+     "params": [
+      0,
+      50
+     ]
+    },
+    {
+     "id": 9412,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9413,
+     "params": [
+      0,
+      1,
+      10
+     ]
+    }
+   ],
+   "source": "CN text 163311: CP70+获得白银的守护(暴伤+50/战技伤害表值+50/减伤+10/击伤CP+10 AT+5/受伤解异常)；CP70以下回合结束CP+20"
+  },
+  "163312": {
+   "threshold": 60,
+   "low_cp": 20,
+   "damage_cp": 10,
+   "damage_at": 5,
+   "cleanse_on_hurt": true,
+   "statuses": [
+    {
+     "id": 9411,
+     "params": [
+      0,
+      50
+     ]
+    },
+    {
+     "id": 9412,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9413,
+     "params": [
+      0,
+      1,
+      10
+     ]
+    }
+   ],
+   "source": "CN text 163312: CP60+获得白银的守护(暴伤+50/战技伤害表值+50/减伤+10/击伤CP+10 AT+5/受伤解异常)；CP60以下回合结束CP+20"
+  },
+  "163313": {
+   "threshold": 50,
+   "low_cp": 20,
+   "damage_cp": 10,
+   "damage_at": 5,
+   "cleanse_on_hurt": true,
+   "statuses": [
+    {
+     "id": 9411,
+     "params": [
+      0,
+      50
+     ]
+    },
+    {
+     "id": 9412,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9413,
+     "params": [
+      0,
+      1,
+      10
+     ]
+    }
+   ],
+   "source": "CN text 163313: CP50+获得白银的守护(暴伤+50/战技伤害表值+50/减伤+10/击伤CP+10 AT+5/受伤解异常)；CP50以下回合结束CP+20"
+  }
+ },
+ "opening_grants": {
+  "123691": [
+   {
+    "id": 200010049,
+    "params": [
+     1
+    ]
+   }
+  ],
+  "123692": [
+   {
+    "id": 200010049,
+    "params": [
+     2
+    ]
+   }
+  ],
+  "123693": [
+   {
+    "id": 200010049,
+    "params": [
+     3
+    ]
+   }
+  ]
+ },
+ "strategy_analysis": {
+  "drain_cp": 10,
+  "drain_markers": [
+   11712,
+   11713
+  ],
+  "package": [
+   {
+    "id": 11711,
+    "params": [
+     1,
+     6,
+     50
+    ]
+   },
+   {
+    "id": 11712,
+    "params": [
+     1
+    ]
+   },
+   {
+    "id": 11713,
+    "params": [
+     1
+    ]
+   }
+  ],
+  "apply_after_action": {
+   "123681": 1,
+   "123682": 1,
+   "123683": 2
+  },
+  "source": "TW/JP 123701-2 + 123681-3: 战略分析 craft/art delay (status 11711 table +50), carrier turn end all side CP-10; 无想棍 action end applies it to all enemies 1/1/2 turns"
+ },
+ "royal_order": {
+  "123711": {
+   "turns": 1,
+   "ward": 11714,
+   "source": "TW/JP 123711: action end / death-ward trigger -> party 战斗不能回避3回/1回合"
+  },
+  "123712": {
+   "turns": 2,
+   "ward": 11714,
+   "source": "TW/JP 123712: action end / death-ward trigger -> party 战斗不能回避3回/2回合"
+  },
+  "123713": {
+   "turns": 3,
+   "ward": 11714,
+   "source": "TW/JP 123713: action end / death-ward trigger -> party 战斗不能回避3回/3回合"
+  }
+ },
+ "ice_protection": {
+  "162271": {
+   "duration": 2,
+   "statuses": [
+    {
+     "id": 9761,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9762,
+     "params": [
+      0,
+      0,
+      0,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9763,
+     "params": [
+      0,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9765,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 9771,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 162271: 使用战技/道具时给予我方全体冰之加护持续2回合"
+  },
+  "162272": {
+   "duration": 2,
+   "statuses": [
+    {
+     "id": 9761,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9762,
+     "params": [
+      0,
+      0,
+      0,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9763,
+     "params": [
+      0,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9765,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 9771,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 162272: 使用战技/道具时给予我方全体冰之加护持续2回合"
+  },
+  "162273": {
+   "duration": 2,
+   "statuses": [
+    {
+     "id": 9761,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9762,
+     "params": [
+      0,
+      0,
+      0,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9763,
+     "params": [
+      0,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9765,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 9771,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 162273: 使用战技/道具时给予我方全体冰之加护持续2回合"
+  },
+  "162281": {
+   "duration": 3,
+   "statuses": [
+    {
+     "id": 9761,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9762,
+     "params": [
+      0,
+      0,
+      0,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9763,
+     "params": [
+      0,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9765,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 9771,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 162281: 使用战技/道具时给予我方全体冰之加护持续3回合"
+  },
+  "162282": {
+   "duration": 3,
+   "statuses": [
+    {
+     "id": 9761,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9762,
+     "params": [
+      0,
+      0,
+      0,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9763,
+     "params": [
+      0,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9765,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 9771,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 162282: 使用战技/道具时给予我方全体冰之加护持续3回合"
+  },
+  "162283": {
+   "duration": 3,
+   "statuses": [
+    {
+     "id": 9761,
+     "params": [
+      0,
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9762,
+     "params": [
+      0,
+      0,
+      0,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 9763,
+     "params": [
+      0,
+      1,
+      20
+     ]
+    },
+    {
+     "id": 9765,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 9771,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 162283: 使用战技/道具时给予我方全体冰之加护持续3回合"
+  }
+ },
+ "on_hurt_heal_percent": {
+  "162281": 10,
+  "162282": 15,
+  "162283": 20
+ },
+ "after_use_party": {
+  "163471": {
+   "heal_percent": 20,
+   "skill_types": [
+    2,
+    3
+   ],
+   "duration": 3,
+   "grants": [
+    {
+     "id": 9888,
+     "params": [
+      3,
+      50
+     ]
+    },
+    {
+     "id": 9889,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9890,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9891,
+     "params": [
+      3
+     ]
+    }
+   ],
+   "source": "CN text 163471: 启动天声时使用战技/魔法/道具，我方全体获得天声3回合并回复HP20%"
+  },
+  "163472": {
+   "heal_percent": 20,
+   "skill_types": [
+    2,
+    3
+   ],
+   "duration": 3,
+   "grants": [
+    {
+     "id": 9888,
+     "params": [
+      3,
+      50
+     ]
+    },
+    {
+     "id": 9889,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9890,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9891,
+     "params": [
+      3
+     ]
+    }
+   ],
+   "source": "CN text 163472: 启动天声时使用战技/魔法/道具，我方全体获得天声3回合并回复HP20%"
+  },
+  "163473": {
+   "heal_percent": 20,
+   "skill_types": [
+    2,
+    3
+   ],
+   "duration": 3,
+   "grants": [
+    {
+     "id": 9888,
+     "params": [
+      3,
+      50
+     ]
+    },
+    {
+     "id": 9889,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9890,
+     "params": [
+      3,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9891,
+     "params": [
+      3
+     ]
+    }
+   ],
+   "source": "CN text 163473: 启动天声时使用战技/魔法/道具，我方全体获得天声3回合并回复HP20%"
+  },
+  "163481": {
+   "heal_percent": 0,
+   "skill_types": [
+    2,
+    3
+   ],
+   "duration": 2,
+   "grants": [
+    {
+     "id": 9888,
+     "params": [
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9889,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9890,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9891,
+     "params": [
+      2
+     ]
+    }
+   ],
+   "source": "CN text 163481: 使用战技/魔法/道具，我方全体获得天声2回合"
+  },
+  "163482": {
+   "heal_percent": 0,
+   "skill_types": [
+    2,
+    3
+   ],
+   "duration": 2,
+   "grants": [
+    {
+     "id": 9888,
+     "params": [
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9889,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9890,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9891,
+     "params": [
+      2
+     ]
+    }
+   ],
+   "source": "CN text 163482: 使用战技/魔法/道具，我方全体获得天声2回合"
+  },
+  "163483": {
+   "heal_percent": 0,
+   "skill_types": [
+    2,
+    3
+   ],
+   "duration": 2,
+   "grants": [
+    {
+     "id": 9888,
+     "params": [
+      2,
+      50
+     ]
+    },
+    {
+     "id": 9889,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9890,
+     "params": [
+      2,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9891,
+     "params": [
+      2
+     ]
+    }
+   ],
+   "source": "CN text 163483: 使用战技/魔法/道具，我方全体获得天声2回合"
+  }
+ },
+ "marker_immunity": [
+  {
+   "marker": 9894,
+   "cases": [
+    1024,
+    1025,
+    1026,
+    1040,
+    1041,
+    1042,
+    1043,
+    1044,
+    1045,
+    1046,
+    1047,
+    1048
+   ],
+   "source": "CN text 163471-3: 战斗开始至N回合，异常状态无效 (status 9894)"
+  }
+ ],
+ "dragon_arts": {
+  "163671": {
+   "chance": 30,
+   "active_refresh_chance": 50,
+   "duration": 3,
+   "active_duration": 2,
+   "enemy_cp_loss": 15,
+   "statuses": [
+    {
+     "id": 11312,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 11314,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 11315,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 11316,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11317,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 163671: 使用战技/道具时我方全体30%获得龙之武术3回合；龙之武术中使用者50%刷新2回合；受伤时目标敌人CP-15"
+  },
+  "163672": {
+   "chance": 40,
+   "active_refresh_chance": 50,
+   "duration": 3,
+   "active_duration": 2,
+   "enemy_cp_loss": 15,
+   "statuses": [
+    {
+     "id": 11312,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 11314,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 11315,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 11316,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11317,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 163672: 使用战技/道具时我方全体40%获得龙之武术3回合；龙之武术中使用者50%刷新2回合；受伤时目标敌人CP-15"
+  },
+  "163673": {
+   "chance": 50,
+   "active_refresh_chance": 50,
+   "duration": 3,
+   "active_duration": 2,
+   "enemy_cp_loss": 15,
+   "statuses": [
+    {
+     "id": 11312,
+     "params": [
+      0,
+      0,
+      2,
+      50,
+      50
+     ]
+    },
+    {
+     "id": 11314,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 11315,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 11316,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11317,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "CN text 163673: 使用战技/道具时我方全体50%获得龙之武术3回合；龙之武术中使用者50%刷新2回合；受伤时目标敌人CP-15"
+  }
+ },
+ "rakshasa": {
+  "164671": {
+   "proc_chance": 30,
+   "rakshasa_statuses": [
+    {
+     "id": 11631,
+     "params": [
+      2,
+      1,
+      50
+     ]
+    },
+    {
+     "id": 11633,
+     "params": [
+      2,
+      0,
+      2,
+      400,
+      400
+     ]
+    },
+    {
+     "id": 11634,
+     "params": [
+      2
+     ]
+    },
+    {
+     "id": 11635,
+     "params": [
+      2
+     ]
+    }
+   ],
+   "golden_statuses": [
+    {
+     "id": 11642,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 11643,
+     "params": [
+      1,
+      0,
+      2,
+      400,
+      400
+     ]
+    },
+    {
+     "id": 11644,
+     "params": [
+      1,
+      1,
+      0
+     ]
+    }
+   ],
+   "ignore_reduction": 100,
+   "golden_ignore_reduction": 150,
+   "source": "JP text 164671: 罗刹(攻击战技无视减伤100%, 战技伤害+400%, 减伤+50%, 击伤解除免死/盾); 罗刹中使用战技30%获得黄金罗刹1回合(无视减伤+50%, 战技伤害+400%, 非S战技CP0)"
+  },
+  "164672": {
+   "proc_chance": 40,
+   "rakshasa_statuses": [
+    {
+     "id": 11631,
+     "params": [
+      2,
+      1,
+      50
+     ]
+    },
+    {
+     "id": 11633,
+     "params": [
+      2,
+      0,
+      2,
+      600,
+      600
+     ]
+    },
+    {
+     "id": 11634,
+     "params": [
+      2
+     ]
+    },
+    {
+     "id": 11636,
+     "params": [
+      2
+     ]
+    }
+   ],
+   "golden_statuses": [
+    {
+     "id": 11642,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 11643,
+     "params": [
+      1,
+      0,
+      2,
+      400,
+      400
+     ]
+    },
+    {
+     "id": 11644,
+     "params": [
+      1,
+      1,
+      0
+     ]
+    }
+   ],
+   "ignore_reduction": 100,
+   "golden_ignore_reduction": 150,
+   "source": "JP text 164672: 罗刹(攻击战技无视减伤100%, 战技伤害+600%, 减伤+50%, 击伤解除免死/盾); 罗刹中使用战技40%获得黄金罗刹1回合(无视减伤+50%, 战技伤害+400%, 非S战技CP0)"
+  },
+  "164673": {
+   "proc_chance": 50,
+   "rakshasa_statuses": [
+    {
+     "id": 11631,
+     "params": [
+      2,
+      1,
+      50
+     ]
+    },
+    {
+     "id": 11633,
+     "params": [
+      2,
+      0,
+      2,
+      800,
+      800
+     ]
+    },
+    {
+     "id": 11634,
+     "params": [
+      2
+     ]
+    },
+    {
+     "id": 11637,
+     "params": [
+      2
+     ]
+    }
+   ],
+   "golden_statuses": [
+    {
+     "id": 11642,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 11643,
+     "params": [
+      1,
+      0,
+      2,
+      400,
+      400
+     ]
+    },
+    {
+     "id": 11644,
+     "params": [
+      1,
+      1,
+      0
+     ]
+    }
+   ],
+   "ignore_reduction": 100,
+   "golden_ignore_reduction": 150,
+   "source": "JP text 164673: 罗刹(攻击战技无视减伤100%, 战技伤害+800%, 减伤+50%, 击伤解除免死/盾); 罗刹中使用战技50%获得黄金罗刹1回合(无视减伤+50%, 战技伤害+400%, 非S战技CP0)"
+  }
+ },
+ "valkyrie": {
+  "164681": {
+   "threshold": 90,
+   "charges": 4,
+   "ward_status": 11653,
+   "trigger_marker": 11656,
+   "oppress_duration": 1,
+   "oppress_statuses": [
+    {
+     "id": 11662,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11663,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11664,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11668,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11942,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "JP text 164681: CP90+获得战斗不能回避4回(可重复); 受敌普攻/战技/连击/追击触发时再获得; 行动结束给予敌方威压/1-2回合"
+  },
+  "164682": {
+   "threshold": 80,
+   "charges": 5,
+   "ward_status": 11654,
+   "trigger_marker": 11657,
+   "oppress_duration": 1,
+   "oppress_statuses": [
+    {
+     "id": 11662,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11663,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11664,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11668,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11942,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "JP text 164682: CP80+获得战斗不能回避5回(可重复); 受敌普攻/战技/连击/追击触发时再获得; 行动结束给予敌方威压/1-2回合"
+  },
+  "164683": {
+   "threshold": 70,
+   "charges": 6,
+   "ward_status": 11655,
+   "trigger_marker": 11658,
+   "oppress_duration": 2,
+   "oppress_statuses": [
+    {
+     "id": 11662,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11663,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11664,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11668,
+     "params": [
+      0
+     ]
+    },
+    {
+     "id": 11942,
+     "params": [
+      0
+     ]
+    }
+   ],
+   "source": "JP text 164683: CP70+获得战斗不能回避6回(可重复); 受敌普攻/战技/连击/追击触发时再获得; 行动结束给予敌方威压/1-2回合"
+  }
+ },
+ "oppress": {
+  "marker": 11662,
+  "cp_forbid_turns": 2,
+  "source": "JP text 164701-2 / 164681-3: 威圧 连击次数-1、携带者行动结束敌方全体CP获得无效2回合、AT UP无效"
+ },
+ "fie_passive": {
+  "160491": {
+   "bleed_status": 200010011,
+   "bleed_duration": 3,
+   "pursuit_status": 200010010,
+   "pursuit_duration": 1,
+   "pursuit_power": 60,
+   "wind_element": 4,
+   "enemy_cp_loss": 10,
+   "source": "CN text 160491: 击伤敌人给流血3回合(图标血液, 暂定每回合-2000HP)；获得追击1回合：攻击时追加风属性60%伤害, CP正常增加, 敌CP-10"
+  },
+  "160492": {
+   "bleed_status": 200010011,
+   "bleed_duration": 3,
+   "pursuit_status": 200010010,
+   "pursuit_duration": 1,
+   "pursuit_power": 70,
+   "wind_element": 4,
+   "enemy_cp_loss": 10,
+   "source": "CN text 160492: 击伤敌人给流血3回合(图标血液, 暂定每回合-2000HP)；获得追击1回合：攻击时追加风属性70%伤害, CP正常增加, 敌CP-10"
+  },
+  "160493": {
+   "bleed_status": 200010011,
+   "bleed_duration": 3,
+   "pursuit_status": 200010010,
+   "pursuit_duration": 1,
+   "pursuit_power": 80,
+   "wind_element": 4,
+   "enemy_cp_loss": 10,
+   "source": "CN text 160493: 击伤敌人给流血3回合(图标血液, 暂定每回合-2000HP)；获得追击1回合：攻击时追加风属性80%伤害, CP正常增加, 敌CP-10"
   }
  }
 }
