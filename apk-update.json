@@ -1,19 +1,19 @@
 {
   "schema": 1,
   "package": "com.bilibili.xzgj.offline",
-  "versionCode": 328,
-  "versionName": "1.2.8",
-  "tag": "v0.0.9",
-  "generatedAt": "2026-12-29T09:02:52Z",
+  "versionCode": 330,
+  "versionName": "1.2.9",
+  "tag": "v0.0.10",
+  "generatedAt": "2026-12-30T07:48:33Z",
   "apk": {
-    "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.9/StarTrack-Offline-1.2.8.apk",
-    "size": 1549751886,
-    "sha256": "9bff2e8ede6f2781c18c19085f2bc7c751da0696849f061a7106fb4736244518"
+    "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.10/StarTrack-Offline-1.2.9.apk",
+    "size": 1549841998,
+    "sha256": "d18d51c79277d9e93495f5890d24368531cef6785cef11869180dbb225ae0488"
   },
   "patches": [],
   "universal": {
-    "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.9/StarTrack-Offline-1.2.8-universal-vc328.stap",
-    "size": 25785401,
-    "sha256": "136686ea2e43bd4b6e14162dfb8dd3b5638690aa0cc0d7e38d94c715d1ff5cc1"
+    "url": "https://github.com/jokerTQ/starTrack-Offline/releases/download/v0.0.10/StarTrack-Offline-1.2.9-universal-vc330.stap",
+    "size": 25848442,
+    "sha256": "46674405a2df7f95135ba63adfc50e3e6aa1aaa822c23b4b8f5acb7681dd3d91"
   }
 }
