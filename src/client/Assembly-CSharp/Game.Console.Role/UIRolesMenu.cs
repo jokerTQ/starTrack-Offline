@@ -139,10 +139,83 @@ namespace Game.Console.Role
 				{
 					R_DesignLevelRow row = RTDesignUtil.LevelForm.GetRow(value.LevelGroup);
 					RoleData gmUIRole = SingletonBase<PlayerRole>.Instance.GetGmUIRole(value.Id, row.LvMin);
-					list.Add(gmUIRole);
+					if (IsGmUsableRole(gmUIRole))
+					{
+						list.Add(gmUIRole);
+					}
 				}
 			}
 			return list;
+		}
+
+		/// <summary>
+		/// The console can only staff a battle character the battle tables and art actually have. The raw
+		/// faction-0 rows also contain nonRegular material cards (咪西 etc., used for training/awakening,
+		/// not fought with) which have no skills/art by design and must stay listed, plus story-only
+		/// stand-ins absent from the battle tables, rows with no craft group/skills, and placeholder
+		/// oc/uc/scz models whose half portrait or battle/AT face is missing -- dispatching those
+		/// produced characters with no skills, no half portrait, or shadow models in battle.
+		/// </summary>
+		private static bool IsGmUsableRole(RoleData role)
+		{
+			if (role == null)
+			{
+				return false;
+			}
+			if (role.NonRegular)
+			{
+				return true;
+			}
+			if (role.CraftGroup == 0)
+			{
+				return false;
+			}
+			List<R_DesignCraftLearningRow> crafts = RTDesignUtil.CraftLearningForm.GetCraftGroup(role.CraftGroup);
+			if (crafts == null || crafts.Count == 0 || !role.ShowHalf)
+			{
+				return false;
+			}
+			// RoleData.GetAllPossibleCrafts drops rows whose Avatar condition names another costume;
+			// a group that leaves nothing for this role's own avatar still shows an empty craft tab.
+			bool hasVisibleCraft = false;
+			for (int i = 0; i < crafts.Count; i++)
+			{
+				R_DesignCraftLearningRow craft = crafts[i];
+				bool avatarMatches = true;
+				for (int j = 0; j < craft.Condition.Length; j++)
+				{
+					if (craft.Condition[j] == CraftLearningCond.Avatar && craft.Param[j, 0] != role.AvatarId)
+					{
+						avatarMatches = false;
+						break;
+					}
+				}
+				if (avatarMatches)
+				{
+					hasVisibleCraft = true;
+					break;
+				}
+			}
+			if (!hasVisibleCraft)
+			{
+				return false;
+			}
+			string battleModel = role.BattleModel ?? string.Empty;
+			if (battleModel.StartsWith("oc") || battleModel.StartsWith("uc") || battleModel.StartsWith("scz"))
+			{
+				return false;
+			}
+			string portrait = role.Portrait ?? string.Empty;
+			if (portrait.StartsWith("oc"))
+			{
+				return false;
+			}
+			if (role.BattlePortrait == 0 || role.BattlePortrait == 1060000 ||
+				role.BattleFacePortrait == 0 || role.BattleFacePortrait == 1080000)
+			{
+				return false;
+			}
+			return true;
 		}
 
 		private void OnRoleExpand(RoleEvent e)

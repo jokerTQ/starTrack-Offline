@@ -132,7 +132,7 @@ public sealed partial class GameSession
     private bool GmRoleCreate(List<string> args, List<SyncChannels.Reply> frames, List<string> outputs)
     {
         if (args.Count < 3 ||
-            !int.TryParse(args[1], out var roleId) || !BattleTiming.HasRole(roleId) ||
+            !int.TryParse(args[1], out var roleId) || !GmRoleUsable(roleId) ||
             !int.TryParse(args[2], out var count) || count is < 1 or > GmRoleCreateMax)
         {
             outputs.Add($"usage: role create <role id> <count 1-{GmRoleCreateMax}>");
@@ -148,6 +148,23 @@ public sealed partial class GameSession
                 AddRoleArrival(pid, frames, RoleCreateNormal);
         outputs.Add($"role {roleId} +{count}");
         return true;
+    }
+
+    /// <summary>
+    /// Only a battle character the battle tables and growth kit can actually staff belongs in role
+    /// create. The design table's faction-0 sheet also carries nonRegular material cards (咪西 etc.,
+    /// used for training/awakening rather than combat) which have no craft kit and must stay
+    /// dispatchable, plus story stand-ins with no battle row and rows whose craft group has no
+    /// learnable skills; the client list now hides the latter and this guard keeps a console
+    /// command from landing one anyway.
+    /// </summary>
+    private bool GmRoleUsable(int roleId)
+    {
+        if (!BattleTiming.HasRole(roleId)) return false;
+        if (BattleTiming.NonRegular(roleId)) return true;
+        var group = BattleTiming.CraftGroupOf(roleId);
+        if (group == 0 || GrowthTables.RoleOf(roleId) is not { } meta) return false;
+        return GrowthTables.OwnedSkills(group, meta.rarity, meta.avatar, _progress.CraftOf(group)).Count > 0;
     }
 
     /// <summary>
