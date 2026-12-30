@@ -442,7 +442,7 @@ def main():
     ap.add_argument("--version-code", type=int, default=None,
                     help="覆盖 APK 的 android:versionCode（第二层增量更新要求每次发版递增；默认不改）")
     ap.add_argument("--version-name", default=None,
-                    help="覆盖 APK 的 android:versionName（离线版自身发行版本号，如 1.2.9）")
+                    help="覆盖 APK 的 android:versionName（离线版自身发行版本号，如 1.3.1）")
     args = ap.parse_args()
     for p in (args.client_apk, args.host_apk):
         if not os.path.isfile(p):
