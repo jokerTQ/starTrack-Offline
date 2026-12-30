@@ -180,6 +180,14 @@ namespace Game.Player.Quest
 					childComponent.onClick.Add(new EventDelegate(OnBtnClick));
 				}
 				CompleteState(E_HndState.SkipPanelGot);
+				// The panel is launched on every quest sync; it must stay hidden until a tutorial
+				// trigger actually watches a live quest (NotifySkipPanel turns it back on).
+				if (_mtWatchingCompleteQuestLst != null && _mtWatchingCompleteQuestLst.Count > 0)
+				{
+					_mcSkipPnl.depth = BR.GCorePanelMgr.GetGroupMaxDepth(0);
+				}
+				GlobalFunc.SetGOActive(_mcSkipPnl,
+					_mtWatchingCompleteQuestLst != null && _mtWatchingCompleteQuestLst.Count > 0);
 			}
 		}
 
@@ -205,8 +213,24 @@ namespace Game.Player.Quest
 
 		public void NotifySkipPanel(int[] aryQuestIds)
 		{
-			if (!_mcSkipPnl || aryQuestIds == null || aryQuestIds.Length <= 0 || _mtNeedSkipMap == null || _mtNeedSkipMap.Count <= 0)
+			if (_mtNeedSkipMap == null || _mtNeedSkipMap.Count <= 0)
 			{
+				return;
+			}
+			if (aryQuestIds == null || aryQuestIds.Length <= 0)
+			{
+				if (_mtWatchingCompleteQuestLst != null)
+				{
+					_mtWatchingCompleteQuestLst.Clear();
+				}
+				if (_mLstSendTriggerIds != null)
+				{
+					_mLstSendTriggerIds.Clear();
+				}
+				if ((bool)_mcSkipPnl)
+				{
+					GlobalFunc.SetGOActive(_mcSkipPnl, bActive: false);
+				}
 				return;
 			}
 			Dictionary<int, int[]> questGroupMap = RTDesignUtil.TutorialQuestSkip.QuestGroupMap;
@@ -239,7 +263,9 @@ namespace Game.Player.Quest
 				if (_mtNeedSkipMap.ContainsKey(num))
 				{
 					Quest quest = SingletonBase<PlayerQuest>.FInstanced.GetQuest(num, bThrowErr: false);
-					if ((quest == null || !quest.QuestFinished) && !_mtWatchingCompleteQuestLst.Contains(list[k]))
+					// A quest the server never gave this save does not exist to be skipped; treating
+					// it as pending lit the skip button in scenes with no live tutorial at all.
+					if (quest != null && !quest.QuestFinished && !_mtWatchingCompleteQuestLst.Contains(list[k]))
 					{
 						_mtWatchingCompleteQuestLst.Add(list[k]);
 					}
@@ -251,10 +277,12 @@ namespace Game.Player.Quest
 				{
 					_mLstSendTriggerIds.Clear();
 				}
-				GlobalFunc.SetGOActive(_mcSkipPnl, bActive: false);
+				if ((bool)_mcSkipPnl)
+				{
+					GlobalFunc.SetGOActive(_mcSkipPnl, bActive: false);
+				}
 				return;
 			}
-			_mcSkipPnl.depth = BR.GCorePanelMgr.GetGroupMaxDepth(0);
 			if (_mLstSendTriggerIds == null)
 			{
 				_mLstSendTriggerIds = new List<int>();
@@ -274,6 +302,11 @@ namespace Game.Player.Quest
 					}
 				}
 			}
+			if (!(bool)_mcSkipPnl)
+			{
+				return;
+			}
+			_mcSkipPnl.depth = BR.GCorePanelMgr.GetGroupMaxDepth(0);
 			GlobalFunc.SetGOActive(_mcSkipPnl, bActive: true);
 		}
 
