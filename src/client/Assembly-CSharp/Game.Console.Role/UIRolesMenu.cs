@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Game.Core.Common;
 using Game.Core.Event;
@@ -139,7 +140,18 @@ namespace Game.Console.Role
 				{
 					R_DesignLevelRow row = RTDesignUtil.LevelForm.GetRow(value.LevelGroup);
 					RoleData gmUIRole = SingletonBase<PlayerRole>.Instance.GetGmUIRole(value.Id, row.LvMin);
-					if (IsGmUsableRole(gmUIRole))
+					bool usable;
+					try
+					{
+						usable = IsGmUsableRole(gmUIRole);
+					}
+					catch (Exception ex)
+					{
+						// one malformed row must not empty the whole dispatch list
+						Debug.LogWarning($"GM role {value.Id} skipped: {ex.Message}");
+						usable = false;
+					}
+					if (usable)
 					{
 						list.Add(gmUIRole);
 					}
@@ -167,6 +179,12 @@ namespace Game.Console.Role
 				return true;
 			}
 			if (role.CraftGroup == 0)
+			{
+				return false;
+			}
+			// Design rows can name a craft group the craft_learning table has no rows for (80201); the
+			// form's GetCraftGroup throws on an unknown group, which aborts the whole list build.
+			if (!RTDesignUtil.CraftLearningForm.HasCraftGroup(role.CraftGroup))
 			{
 				return false;
 			}

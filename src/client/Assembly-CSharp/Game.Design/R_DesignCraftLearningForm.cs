@@ -181,6 +181,12 @@ namespace Game.Design
 			}
 		}
 
+		/// <summary>Whether the craft group has any row; callers that only probe a role row must not let GetCraftGroup throw.</summary>
+		public bool HasCraftGroup(int groupId)
+		{
+			return _craftGroup != null && _craftGroup.ContainsKey(groupId);
+		}
+
 		public List<R_DesignCraftLearningRow> GetCraftGroup(int groupId)
 		{
 			if (!_craftGroup.ContainsKey(groupId))
