@@ -49,7 +49,10 @@ public sealed partial class GameSession
             var arena = ArenaUnlocked ? EnsureArena(DateTime.UtcNow) : null;
             return rpc.Cmd() switch
             {
-                MarketSyncRequest => SyncMarket(shelf, arena, now),
+                // Any special-market open satisfies the 9036 shop guide. The client bubble toggle
+                // (_Dialog90361, AllPassed) never reports to the skip button, so missing this close
+                // leaves 9036 Pending and hides the left quickbar via trigger 90369.
+                MarketSyncRequest => [.. SyncMarket(shelf, arena, now), .. CompleteTutorialsOn("shop")],
                 MarketRefreshRequest => rpc.Arg(1) == (uint)MarketTables.MarketId
                     ? RefreshMarket(shelf, now)
                     : MarketRefused(),

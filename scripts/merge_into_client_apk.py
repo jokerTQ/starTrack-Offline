@@ -37,6 +37,7 @@ RES_PROCESS = 0x01010011
 RES_AUTHORITIES = 0x01010018
 RES_EXTRACT_NATIVE_LIBS = 0x010104ea
 RES_VERSION_CODE = 0x0101021b
+RES_VERSION_NAME = 0x0101021c
 # 组件类名（相对名按“原包名”展开成绝对类名；改包名后 Java 类仍在原命名空间里）
 COMPONENT_TAGS = ("application", "activity", "activity-alias", "service", "receiver", "provider")
 # 默认改成的离线版包名：联机版仍占 com.bilibili.xzgj，离线版用 .offline 后缀可与之同时安装
@@ -71,7 +72,7 @@ def attr_template(host_ax, elem_name, attr_name):
     return None
 
 
-def patch_manifest(client_bytes, host_bytes, new_package=None, version_code=None):
+def patch_manifest(client_bytes, host_bytes, new_package=None, version_code=None, version_name=None):
     ax = axml.parse(client_bytes)
     host_ax = axml.parse(host_bytes)
 
@@ -243,6 +244,22 @@ def patch_manifest(client_bytes, host_bytes, new_package=None, version_code=None
                                                  version_code & 0xFFFFFFFF))
         manifest_node.attrs = sort_attrs(manifest_node.attrs)
 
+    if version_name:
+        manifest_node = next(n for n in ax.nodes if n.kind == "start" and ax.s(n.name) == "manifest")
+        replaced = False
+        for a in manifest_node.attrs:
+            if ax.res_id_of_attr(a.name) == RES_VERSION_NAME:
+                si = ax.str_index(version_name)
+                a.raw = si
+                a.data_type = axml.TYPE_STRING
+                a.data = si
+                replaced = True
+        if not replaced:
+            vn_idx = ax.str_index("versionName", res_id=RES_VERSION_NAME)
+            si = ax.str_index(version_name)
+            manifest_node.attrs.append(axml.Attr(ns_idx, vn_idx, si, axml.TYPE_STRING, si))
+        manifest_node.attrs = sort_attrs(manifest_node.attrs)
+
     prov_attrs = [
         make_attr(attr_by_example("provider", "name"), host_ax, value="mono.MonoRuntimeProvider"),
         make_attr(attr_by_example("provider", "exported"), host_ax, int_value=0),
@@ -306,7 +323,7 @@ def abis_of(zf):
     return abis
 
 
-def build(client_apk, host_apk, patchroot, out_path, new_package=None, version_code=None):
+def build(client_apk, host_apk, patchroot, out_path, new_package=None, version_code=None, version_name=None):
     cz = zipfile.ZipFile(client_apk)
     hz = zipfile.ZipFile(host_apk)
     client_abis = sorted(abis_of(cz))
@@ -355,7 +372,7 @@ def build(client_apk, host_apk, patchroot, out_path, new_package=None, version_c
             proot_count += 1
             proot_bytes += os.path.getsize(p)
 
-    new_manifest = patch_manifest(cz.read("AndroidManifest.xml"), hz.read("AndroidManifest.xml"), new_package, version_code)
+    new_manifest = patch_manifest(cz.read("AndroidManifest.xml"), hz.read("AndroidManifest.xml"), new_package, version_code, version_name)
     print("new manifest bytes:", len(new_manifest))
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -424,6 +441,8 @@ def main():
                     help="离线版包名（默认 %s；设为空串则保留客户端原包名 com.bilibili.xzgj）" % OFFLINE_PACKAGE)
     ap.add_argument("--version-code", type=int, default=None,
                     help="覆盖 APK 的 android:versionCode（第二层增量更新要求每次发版递增；默认不改）")
+    ap.add_argument("--version-name", default=None,
+                    help="覆盖 APK 的 android:versionName（离线版自身发行版本号，如 1.2.9）")
     args = ap.parse_args()
     for p in (args.client_apk, args.host_apk):
         if not os.path.isfile(p):
@@ -432,7 +451,7 @@ def main():
     if not os.path.isdir(args.patchroot):
         print("missing patchroot:", args.patchroot)
         return 1
-    build(args.client_apk, args.host_apk, args.patchroot, args.out, args.package or None, args.version_code)
+    build(args.client_apk, args.host_apk, args.patchroot, args.out, args.package or None, args.version_code, args.version_name)
     return 0
 
 

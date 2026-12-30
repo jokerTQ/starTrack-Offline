@@ -66,7 +66,7 @@ public sealed partial class GameSession
         {
             return rpc.Cmd() switch
             {
-                256 => OpenShop((int)rpc.Arg(1)),
+                256 => OpenShopWithTutorialClosed((int)rpc.Arg(1)),
                 257 => BuyShopItems(rpc),
                 259 => SellSepith(rpc),
                 262 => BuyAp(utcNow),
@@ -97,6 +97,19 @@ public sealed partial class GameSession
                 IntArgs: [(uint)shopId, 1],
                 Json: [JsonSerializer.Serialize(new { products = sold })]),
         ];
+    }
+
+    /// <summary>
+    /// Opening any real shop panel also settles the 9036 shop guide. Restricting completion to one
+    /// district marker's open-market row let 9036 stay Pending and hide the left quickbar; refused
+    /// shop ids do not open a panel and so do not count.
+    /// </summary>
+    private IReadOnlyList<SyncChannels.Reply> OpenShopWithTutorialClosed(int shopId)
+    {
+        var open = OpenShop(shopId);
+        if (open.Count > 0 && open[0].Cmd == ShopOpenReply)
+            return [.. open, .. CompleteTutorialsOn("shop")];
+        return open;
     }
 
     /// <summary>

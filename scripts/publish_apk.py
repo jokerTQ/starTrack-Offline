@@ -184,7 +184,7 @@ def main() -> int:
     ap.add_argument("--apk", default=None, help="新 APK（默认 dist/StarTrack-Offline-<version-name>.apk）")
     ap.add_argument("--tag", required=True, help="GitHub Release tag，如 v0.0.6")
     ap.add_argument("--version-code", type=int, default=None, help="新 APK versionCode（默认读 scripts/offline-version.txt 并用 aapt2 校验）")
-    ap.add_argument("--version-name", default="1.2.8")
+    ap.add_argument("--version-name", default="1.2.9")
     ap.add_argument("--from", dest="from_apks", action="append", default=[], help="旧版 APK 基线（可重复；默认扫描 work/release-apks/*.apk）")
     ap.add_argument("--no-auto-from", action="store_true", help="不自动扫描 work/release-apks")
     ap.add_argument("--dry-run", action="store_true", help="只生成 delta 与清单预览，不上传、不推送")

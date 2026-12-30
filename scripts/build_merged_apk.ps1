@@ -16,7 +16,7 @@ param(
     [string]$HostApk = "",
     [string]$PatchRootDir = "",
     [string]$OutApk = "",
-    [string]$Version = "1.2.8",
+    [string]$Version = "1.2.9",
     [string]$Keystore = "",
     [string]$PackageName = "com.bilibili.xzgj.offline",
     [int]$VersionCode = 0
@@ -51,6 +51,7 @@ New-Item -ItemType Directory -Force -Path $mergeDir, (Split-Path $OutApk) | Out-
 Write-Host "[1/4] merge client + host runtime + patchroot (versionCode=$VersionCode)"
 $mergeArgs = @((Join-Path $repo "scripts\merge_into_client_apk.py"), "--client-apk", $ClientApk, "--host-apk", $HostApk, "--patchroot", $PatchRootDir, "--out", $unsigned, "--package", $PackageName)
 if ($VersionCode -gt 0) { $mergeArgs += @("--version-code", "$VersionCode") }
+if ($Version) { $mergeArgs += @("--version-name", "$Version") }
 & $Python @mergeArgs
 if ($LASTEXITCODE -ne 0) { throw "merge_into_client_apk.py failed: $LASTEXITCODE" }
 
