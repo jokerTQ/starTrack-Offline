@@ -379,9 +379,9 @@ namespace Game.Scene
 			if (!SingletonBase<PlayerBattle>.Instance.HasNextBattle())
 			{
 				SingletonBase<PlayerBattle>.Instance.TeamRoles = null;
+				SceneBattle subScene = GetSubScene<SceneBattle>();
+				subScene.ReleaseBattleResource();
 			}
-			SceneBattle subScene = GetSubScene<SceneBattle>();
-			subScene.ReleaseBattleResource();
 			if (base.CurSubScene != null && base.CurSubScene.SceneName == "district")
 			{
 				GetSubScene<SubSceneDistrict>().LaunchScene();
