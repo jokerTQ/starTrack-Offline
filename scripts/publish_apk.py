@@ -16,9 +16,9 @@ dist/apk-history.json）：记录每个条目是否从最早发行版至今一�
 用法（仓库根目录）：
     # 1) 把最近几个旧版 APK 放进 work/release-apks/（本地没有账本时用来初始化）
     # 2) 先 dry-run 看补丁大小和清单
-    python scripts/publish_apk.py --tag v0.0.6 --version-code 326 --version-name 1.2.8 --dry-run
-    # 3) 正式发布：上传完整 APK + 补丁到 GitHub Release，推 update 分支清单和账本
-    python scripts/publish_apk.py --tag v0.0.6 --version-code 326 --version-name 1.2.8
+    python scripts/publish_apk.py --version-code 330 --version-name 1.2.9 --dry-run
+    # 3) 正式发布：上传完整 APK + 补丁到 GitHub Release（tag 默认取 version-name，如 1.2.9），推 update 分支清单和账本
+    python scripts/publish_apk.py --version-code 330 --version-name 1.2.9
 """
 from __future__ import annotations
 
@@ -182,7 +182,7 @@ def main() -> int:
     ap.add_argument("--remote", default="origin")
     ap.add_argument("--branch", default=DEFAULT_BRANCH, help="apk-update.json 所在分支（默认 update）")
     ap.add_argument("--apk", default=None, help="新 APK（默认 dist/StarTrack-Offline-<version-name>.apk）")
-    ap.add_argument("--tag", required=True, help="GitHub Release tag，如 v0.0.6")
+    ap.add_argument("--tag", default=None, help="GitHub Release tag（默认取 --version-name，如 1.2.9，不用 0.0.x 序列）")
     ap.add_argument("--version-code", type=int, default=None, help="新 APK versionCode（默认读 scripts/offline-version.txt 并用 aapt2 校验）")
     ap.add_argument("--version-name", default="1.2.9")
     ap.add_argument("--from", dest="from_apks", action="append", default=[], help="旧版 APK 基线（可重复；默认扫描 work/release-apks/*.apk）")
@@ -193,6 +193,8 @@ def main() -> int:
                     help="STP2 通用补丁：auto/always=每版发一份；never 仅本地调试")
     ap.add_argument("--history", default=None, help="历史条目指纹账本路径（默认 dist/apk-history.json）")
     args = ap.parse_args()
+    if not args.tag:
+        args.tag = args.version_name
 
     repo = Path(__file__).resolve().parent.parent
     apk = Path(args.apk) if args.apk else repo / "dist" / f"StarTrack-Offline-{args.version_name}.apk"
