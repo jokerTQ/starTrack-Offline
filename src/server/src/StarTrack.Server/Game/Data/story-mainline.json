@@ -1094828,10 +1094828,10 @@
       "start": 95361,
       "complete": 95369,
       "after": 156,
-      "arm_step": 0,
+      "arm_step": 1,
       "enabled": true,
       "complete_on": "shop",
-      "why": "CN13 f_0118-f_0132: after quest 156, the quick bar's _Dialog90361 shows (200005468, Chloe, '克洛斯贝尔有各种各样的商店，去看看吧！') and points at the 特售商店. 90361 is quest 9036 Pending step 1; opening special market 1 runs 95369 and closes the guide."
+      "why": "CN13 f_0118-f_0132: after quest 156, the quick bar's _Dialog90361 shows (200005468, Chloe, '克洛斯贝尔有各种各样的商店，去看看吧！') and points at the 特售商店. Client rows 90361 and 95369 both use CheckCompletedStep(9036,1), so arm step 1 on start; leaving PendingStep=1 hid the quick bar through 90369 while refusing both the bubble and its completion report. Opening special market 1 then runs 95369 and closes the guide."
     }
   ],
   "quest_notifications": [
