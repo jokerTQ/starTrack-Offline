@@ -181,7 +181,8 @@ public static class BattlePassiveEffects
         [property: JsonPropertyName("cp")] int Cp,
         [property: JsonPropertyName("chance")] int Chance,
         [property: JsonPropertyName("delay")] int Delay,
-        [property: JsonPropertyName("source")] string Source);
+        [property: JsonPropertyName("source")] string Source,
+        [property: JsonPropertyName("cp_chance")] int CpChance = 0);
 
     public sealed record AegisEye(
         [property: JsonPropertyName("hit")] int Hit,
@@ -335,6 +336,21 @@ public static class BattlePassiveEffects
         [property: JsonPropertyName("heal_percent")] int HealPercent,
         [property: JsonPropertyName("cp")] int Cp,
         [property: JsonPropertyName("statuses")] IReadOnlyList<StatusGrant> Statuses,
+        [property: JsonPropertyName("source")] string Source,
+        [property: JsonPropertyName("skill_types")] IReadOnlyList<int>? SkillTypes = null);
+
+    /// <summary>
+    /// 神速的追击 / 神速的追击·改: 普攻或战技伤害后授予全队 1 回合追击状态，该状态携带
+    /// [duration, power, chance, element, enemy_cp_loss] 参数；任何持有者攻击时按参数追加风属性伤害。
+    /// </summary>
+    public sealed record PartyPursuitRule(
+        [property: JsonPropertyName("status")] int Status,
+        [property: JsonPropertyName("duration")] int Duration,
+        [property: JsonPropertyName("chance")] int Chance,
+        [property: JsonPropertyName("power")] int Power,
+        [property: JsonPropertyName("element")] int Element,
+        [property: JsonPropertyName("enemy_cp_loss")] int EnemyCpLoss,
+        [property: JsonPropertyName("skill_types")] IReadOnlyList<int> SkillTypes,
         [property: JsonPropertyName("source")] string Source);
 
     public sealed record MarkerImmunityRule(
@@ -400,6 +416,9 @@ public static class BattlePassiveEffects
 
         [JsonPropertyName("immunity")]
         public Dictionary<string, ImmunityRule> Immunity { get; init; } = new();
+
+        [JsonPropertyName("extra_immunity")]
+        public Dictionary<string, List<ImmunityRule>> ExtraImmunity { get; init; } = new();
 
         [JsonPropertyName("on_hurt_heal")]
         public Dictionary<string, int> OnHurtHeal { get; init; } = new();
@@ -518,6 +537,9 @@ public static class BattlePassiveEffects
         [JsonPropertyName("attack_craft_party")]
         public Dictionary<string, AttackCraftPartyRule> AttackCraftParty { get; init; } = new();
 
+        [JsonPropertyName("party_pursuit")]
+        public Dictionary<string, PartyPursuitRule> PartyPursuit { get; init; } = new();
+
         [JsonPropertyName("use_skill_party")]
         public Dictionary<string, List<AfterUsePartyRule>> UseSkillParty { get; init; } = new();
 
@@ -549,6 +571,8 @@ public static class BattlePassiveEffects
         Loaded.CounterCrit.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, ImmunityRule> ImmunityTable =
         Loaded.Immunity.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, List<ImmunityRule>> ExtraImmunityTable =
+        Loaded.ExtraImmunity.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, int> OnHurtHealTable =
         Loaded.OnHurtHeal.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, int> DeathGuardTable =
@@ -620,6 +644,8 @@ public static class BattlePassiveEffects
         Loaded.AfterUseParty.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, AttackCraftPartyRule> AttackCraftPartyTable =
         Loaded.AttackCraftParty.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, PartyPursuitRule> PartyPursuitTable =
+        Loaded.PartyPursuit.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, List<AfterUsePartyRule>> UseSkillPartyTable =
         Loaded.UseSkillParty.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DragonArts> DragonArtsTable =
@@ -667,6 +693,9 @@ public static class BattlePassiveEffects
     /// <summary>The immunity clause one passive row carries, or null.</summary>
     public static ImmunityRule? ImmunityOf(int skillId) =>
         ImmunityTable.TryGetValue(skillId, out var rule) ? rule : null;
+
+    public static IReadOnlyList<ImmunityRule>? ExtraImmunitiesOf(int skillId) =>
+        ExtraImmunityTable.TryGetValue(skillId, out var rules) ? rules : null;
 
     public static ImmunityRule? ImmunityAmong(IEnumerable<int> skillIds)
     {
@@ -818,6 +847,9 @@ public static class BattlePassiveEffects
 
     public static AttackCraftPartyRule? AttackCraftPartyOf(int skillId) =>
         AttackCraftPartyTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static PartyPursuitRule? PartyPursuitOf(int skillId) =>
+        PartyPursuitTable.TryGetValue(skillId, out var effect) ? effect : null;
 
     public static IReadOnlyList<AfterUsePartyRule>? UseSkillPartyOf(int skillId) =>
         UseSkillPartyTable.TryGetValue(skillId, out var rules) ? rules : null;

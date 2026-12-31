@@ -2422,6 +2422,88 @@
    "source": "CN text 200132223: 免疫即死效果"
   }
  },
+ "extra_immunity": {
+  "125501": [
+   {
+    "cases": [
+     262
+    ],
+    "statuses": [],
+    "chance": 10,
+    "source": "CN text 125501: 10%概率免疫延迟效果"
+   }
+  ],
+  "125502": [
+   {
+    "cases": [
+     262
+    ],
+    "statuses": [],
+    "chance": 20,
+    "source": "CN text 125502: 20%概率免疫延迟效果"
+   }
+  ],
+  "127451": [
+   {
+    "cases": [
+     262
+    ],
+    "statuses": [],
+    "chance": 15,
+    "source": "CN text 127451: 15%概率免疫延迟"
+   }
+  ],
+  "127452": [
+   {
+    "cases": [
+     262
+    ],
+    "statuses": [],
+    "chance": 25,
+    "source": "CN text 127452: 25%概率免疫延迟"
+   }
+  ],
+  "127453": [
+   {
+    "cases": [
+     262
+    ],
+    "statuses": [],
+    "chance": 35,
+    "source": "CN text 127453: 35%概率免疫延迟"
+   }
+  ],
+  "127501": [
+   {
+    "cases": [
+     262
+    ],
+    "statuses": [],
+    "chance": 15,
+    "source": "CN text 127501: 15%概率免疫延迟"
+   }
+  ],
+  "127502": [
+   {
+    "cases": [
+     262
+    ],
+    "statuses": [],
+    "chance": 25,
+    "source": "CN text 127502: 25%概率免疫延迟"
+   }
+  ],
+  "127503": [
+   {
+    "cases": [
+     262
+    ],
+    "statuses": [],
+    "chance": 35,
+    "source": "CN text 127503: 35%概率免疫延迟"
+   }
+  ]
+ },
  "on_hurt_heal": {
   "8044": 30,
   "8045": 60,
@@ -3301,6 +3383,27 @@
    "chance": 25,
    "delay": 15,
    "source": "CN text 160093: 攻击造成伤害时 CP+5、25%概率AT-15"
+  },
+  "127931": {
+   "cp": 3,
+   "chance": 25,
+   "delay": 15,
+   "cp_chance": 100,
+   "source": "CN text 127931: 给予伤害时25%概率AT+15、CP+3"
+  },
+  "127932": {
+   "cp": 4,
+   "chance": 30,
+   "delay": 15,
+   "cp_chance": 100,
+   "source": "CN text 127932: 给予伤害时30%概率AT+15、CP+4"
+  },
+  "127933": {
+   "cp": 5,
+   "chance": 35,
+   "delay": 15,
+   "cp_chance": 100,
+   "source": "CN text 127933: 给予伤害时35%概率AT+15、CP+5"
   }
  },
  "aegis_eye": {
@@ -5719,6 +5822,108 @@
    "hurt_cp_status": 0,
    "hurt_cp": 0,
    "source": "CN text 160884: 50% 造成/受到伤害获得修罗1回合"
+  },
+  "122321": {
+   "chance": 5,
+   "on_damage": false,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 502,
+     "params": []
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 122321: 受到伤害时5%概率获得物理防御盾1次"
+  },
+  "122322": {
+   "chance": 10,
+   "on_damage": false,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 502,
+     "params": []
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 122322: 受到伤害时10%概率获得物理防御盾1次"
+  },
+  "122323": {
+   "chance": 15,
+   "on_damage": false,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 502,
+     "params": []
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 122323: 受到伤害时15%概率获得物理防御盾1次"
+  },
+  "122341": {
+   "chance": 5,
+   "on_damage": false,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 502,
+     "params": []
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 122341: 受到伤害时5%概率获得物理防御盾1次"
+  },
+  "122342": {
+   "chance": 10,
+   "on_damage": false,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 502,
+     "params": []
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 122342: 受到伤害时10%概率获得物理防御盾1次"
+  },
+  "122343": {
+   "chance": 15,
+   "on_damage": false,
+   "on_attack_craft_damage": false,
+   "on_hurt": true,
+   "statuses": [
+    {
+     "id": 502,
+     "params": []
+    }
+   ],
+   "damage_cp_status": 0,
+   "damage_cp": 0,
+   "hurt_cp_status": 0,
+   "hurt_cp": 0,
+   "source": "CN text 122343: 受到伤害时15%概率获得物理防御盾1次"
   }
  },
  "threshold_form": {
@@ -6775,6 +6980,125 @@
     }
    ],
    "source": "CN text 121343: 使用攻击战技击伤敌人时50%概率我方全体攻击战技伤害+50%持续1回合"
+  },
+  "233431": {
+   "chance": 100,
+   "exclude_self": false,
+   "delay_allies": 0,
+   "heal_percent": 0,
+   "cp": 10,
+   "statuses": [],
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 233431: 普攻/战技对敌方造成伤害时我方全体CP+10"
+  },
+  "233432": {
+   "chance": 100,
+   "exclude_self": false,
+   "delay_allies": 0,
+   "heal_percent": 0,
+   "cp": 10,
+   "statuses": [],
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 233432: 普攻/战技对敌方造成伤害时我方全体CP+10"
+  },
+  "233433": {
+   "chance": 100,
+   "exclude_self": false,
+   "delay_allies": 0,
+   "heal_percent": 0,
+   "cp": 10,
+   "statuses": [],
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 233433: 普攻/战技对敌方造成伤害时我方全体CP+10"
+  }
+ },
+ "party_pursuit": {
+  "133501": {
+   "status": 200010010,
+   "duration": 1,
+   "chance": 50,
+   "power": 80,
+   "element": 4,
+   "enemy_cp_loss": 10,
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 133501: 普攻/战技伤害后全队获得追击1回合：攻击时50%概率风属性80%伤害，敌CP-10"
+  },
+  "133502": {
+   "status": 200010010,
+   "duration": 1,
+   "chance": 75,
+   "power": 80,
+   "element": 4,
+   "enemy_cp_loss": 10,
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 133502: 普攻/战技伤害后全队获得追击1回合：攻击时75%概率风属性80%伤害，敌CP-10"
+  },
+  "133503": {
+   "status": 200010010,
+   "duration": 1,
+   "chance": 100,
+   "power": 80,
+   "element": 4,
+   "enemy_cp_loss": 10,
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 133503: 普攻/战技伤害后全队获得追击1回合：攻击时100%概率风属性80%伤害，敌CP-10"
+  },
+  "133561": {
+   "status": 200010010,
+   "duration": 1,
+   "chance": 50,
+   "power": 150,
+   "element": 4,
+   "enemy_cp_loss": 10,
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 133561: 普攻/战技伤害后全队获得追击1回合：攻击时50%概率风属性150%伤害，敌CP-10"
+  },
+  "133562": {
+   "status": 200010010,
+   "duration": 1,
+   "chance": 75,
+   "power": 150,
+   "element": 4,
+   "enemy_cp_loss": 10,
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 133562: 普攻/战技伤害后全队获得追击1回合：攻击时75%概率风属性150%伤害，敌CP-10"
+  },
+  "133563": {
+   "status": 200010010,
+   "duration": 1,
+   "chance": 100,
+   "power": 150,
+   "element": 4,
+   "enemy_cp_loss": 10,
+   "skill_types": [
+    1,
+    2
+   ],
+   "source": "CN text 133563: 普攻/战技伤害后全队获得追击1回合：攻击时100%概率风属性150%伤害，敌CP-10"
   }
  },
  "use_skill_party": {

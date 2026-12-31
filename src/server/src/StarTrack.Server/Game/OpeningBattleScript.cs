@@ -251,6 +251,8 @@ public sealed class OpeningBattleScript : IBattleScript
     private readonly Dictionary<int, List<BattlePassiveEffects.AfterUsePartyRule>> _afterUseParty = [];
     private readonly Dictionary<int, BattlePassiveEffects.AttackCraftPartyRule> _attackCraftParty = [];
     private readonly HashSet<int> _attackCraftPartyPending = [];
+    private readonly Dictionary<int, BattlePassiveEffects.PartyPursuitRule> _partyPursuit = [];
+    private readonly HashSet<int> _partyPursuitPending = [];
     private readonly Dictionary<int, BattlePassiveEffects.DragonArts> _dragonArts = [];
     private readonly Dictionary<int, BattlePassiveEffects.Rakshasa> _rakshasa = [];
     private readonly Dictionary<int, BattlePassiveEffects.Valkyrie> _valkyrie = [];
@@ -574,6 +576,8 @@ public sealed class OpeningBattleScript : IBattleScript
         _afterUseParty.Clear();
         _attackCraftParty.Clear();
         _attackCraftPartyPending.Clear();
+        _partyPursuit.Clear();
+        _partyPursuitPending.Clear();
         _dragonArts.Clear();
         _rakshasa.Clear();
         _valkyrie.Clear();
@@ -2682,6 +2686,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(FineFightPursuitHits(unit, victims, damage, hitFlags, skill, landed));
         hits.AddRange(BladeFlashHits(unit, victims, damage, hitFlags, skill, landed));
         hits.AddRange(FiePursuitHits(unit, victims, hitFlags, skill, landed));
+        hits.AddRange(PartyPursuitHits(unit, victims, hitFlags, skill, landed));
         // バーニングスピリット (165311-3): after フレアネスハート, other allies get the same
         // STR/DEF/craft-damage/CP buffs for 5 turns.
         hits.AddRange(AfterSkillPartyResources(unit, skill, landed));
@@ -2689,6 +2694,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(MajuanLegacyHealHits(unit, skill));
         hits.AddRange(ApplyAfterUseParty(unit, skill, itemUse, landed));
         hits.AddRange(ApplyAttackCraftParty(unit, skill, victims, hitFlags, damage, landed));
+        ApplyPartyPursuitGrant(unit, skill, victims, hitFlags, damage, landed);
         // A beaten unit that carries a 自爆 row (death_trigger: 熔岩软体兽's 20001, the sweepers'
         // 5018/5022, the bomb frogs' 3616/4071) explodes: the blast belongs to the killing blow,
         // never to the AI's action pool. It rides this same polling because the client only marks a
@@ -3278,6 +3284,117 @@ public sealed class OpeningBattleScript : IBattleScript
     }
 
     /// <summary>
+    /// 神速的追击 / 神速的追击·改: 普攻或战技伤害后我方全体获得 1 回合追击状态，该状态携带
+    /// [duration, power, chance, element, enemy_cp_loss]；自身状态延后到 CloseTurn 结算后落地。
+    /// </summary>
+    private void ApplyPartyPursuitGrant(Unit unit, BattleTiming.Skill skill,
+        IReadOnlyList<Unit> victims, IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage,
+        List<SyncChannels.Reply> landed)
+    {
+        if (!unit.Alive || skill.Formula != 0 ||
+            !_partyPursuit.TryGetValue(unit.Order, out var rule)) return;
+        if (!rule.SkillTypes.Contains(ClientSkillType(skill.SubType))) return;
+        var landedHit = false;
+        for (var i = 0; i < victims.Count; i++)
+            if (hitFlags[i] && damage[i] > 0 && IsHostile(unit, victims[i]))
+            {
+                landedHit = true;
+                break;
+            }
+        if (!landedHit) return;
+        int[] parameters = [rule.Duration, rule.Power, rule.Chance, rule.Element, rule.EnemyCpLoss];
+        foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
+        {
+            if (ally.Order == unit.Order)
+            {
+                _partyPursuitPending.Add(unit.Order);
+                continue;
+            }
+            landed.AddRange(_statuses.Apply(ally.Order, BuildStatus(rule.Status, parameters), unit.Order));
+        }
+    }
+
+    /// <summary>
+    /// 追击/追击·改 state hit: any ally carrying the extended pursuit marker (status 200010010 with
+    /// params[1] = power) rolls the state's chance on a damaging attack and adds a wind hit at that
+    /// power; CP is gained normally and the enemy loses the state's CP.
+    /// </summary>
+    private IReadOnlyList<object> PartyPursuitHits(Unit caster, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> hitFlags, BattleTiming.Skill skill, List<SyncChannels.Reply> landed)
+    {
+        if (!caster.Alive || skill.Formula != 0) return [];
+        var entry = _statuses.Of(caster.Order).FirstOrDefault(candidate =>
+            candidate.Id == 200010010 && candidate.CaseParams.Count >= 5 && candidate.CaseParams[1] > 0);
+        if (entry is null) return [];
+        var targets = Enumerable.Range(0, victims.Count)
+            .Where(i => hitFlags[i] && victims[i].Alive && IsHostile(caster, victims[i]))
+            .ToList();
+        if (targets.Count == 0) return [];
+        var power = entry.CaseParams[1];
+        var chance = entry.CaseParams[2];
+        var element = entry.CaseParams[3];
+        var enemyCpLoss = entry.CaseParams[4];
+        if (chance < 100 && Rng.Next(100) >= chance) return [];
+        var strike = BattleTiming.SkillOf(caster.Stats.CommonAtk) ?? skill;
+        var windStrike = strike with { Element = element };
+        var magic = windStrike.AtkType == 1;
+        var frames = new List<object>();
+        var resources = new List<object>();
+        foreach (var index in targets)
+        {
+            var victim = victims[index];
+            var wasAlive = victim.Alive;
+            var shield = ShieldAgainst(caster, victim, windStrike, magic, false, false);
+            landed.AddRange(shield.Breaks);
+            var dealt = 0;
+            BattleStatuses.DeathWardSave? ward = null;
+            if (!shield.Immune && !shield.Reflect)
+            {
+                dealt = DamageOf(caster, victim, windStrike) * power / 100;
+                if (dealt > 0)
+                {
+                    var before = victim.Hp;
+                    ward = SurviveLethal(victim, dealt, landed);
+                    if (ward is null) victim.Hp = Math.Max(0, before - dealt);
+                    if (victim.Enemy) DamageDealt += before - victim.Hp;
+                    victim.Cp = Math.Max(0, victim.Cp - enemyCpLoss);
+                    caster.Gains(CpPerHit);
+                    landed.AddRange(_statuses.RemoveCases(victim.Order, BattleStatuses.Case.Sleep));
+                    if (ward is not null)
+                    {
+                        RefreshRoyalOrderWardsOnTrigger(victim, landed);
+                        RefreshValkyrieOnWardTrigger(victim, landed);
+                    }
+                    if (ward is not null || !victim.Alive)
+                        StripEnemyDeathWardsOnAngelicaEvent(victim, landed);
+                }
+            }
+            MasterQuartzKillRewards(caster, [victim], [wasAlive], windStrike, resources);
+            ApplyPassiveKillRewards(caster, [victim], [wasAlive], windStrike, resources);
+            var cancels = new bool[1];
+            var diffs = new int[1];
+            var diffsEp = new int[1];
+            var diffsCp = new int[1];
+            var showMobInfo = new bool[1];
+            var landedStatuses = new List<BattleTiming.Status>[1];
+            landedStatuses[0] = [];
+            if (ward is { } save) landedStatuses[0].AddRange(save.Statuses);
+            if (shield.Fx is { } flash) landedStatuses[0].Add(flash);
+            frames.Add(Hit(caster, [victim], [dealt], windStrike, false, [false], [true],
+                cancels, diffs, diffsEp, diffsCp, [null], showMobInfo, [shield.Immune],
+                [shield.Reflect], ResourceUpdate(caster), false, false, landedStatuses,
+                mainSkill: false, score: dealt));
+            if (shield.Reflect)
+                frames.AddRange(ReflectHits(caster, [victim], windStrike, [true],
+                    [shield.Reflected], dealt, landed));
+        }
+        ApplyThresholdFormPassives(landed);
+        frames.AddRange(MasterQuartzHpTriggers(landed));
+        frames.AddRange(resources);
+        return frames;
+    }
+
+    /// <summary>
     /// 剑闪 (164641-3): while status 11623 is live, an attack craft that damages enemies triggers
     /// 4 fixed STR×5000% combo hits on the first victim and 1 pursuit hit on up to 3 other victims,
     /// each ignoring damage reduction and draining enemy CP-30.
@@ -3508,8 +3625,10 @@ public sealed class OpeningBattleScript : IBattleScript
         List<SyncChannels.Reply> landed)
     {
         var resources = new List<object>();
-        if (!unit.Alive || skill.Formula != 0 || ClientSkillType(skill.SubType) != 2 ||
+        if (!unit.Alive || skill.Formula != 0 ||
             !_attackCraftParty.TryGetValue(unit.Order, out var rule)) return resources;
+        var wantedTypes = rule.SkillTypes is { Count: > 0 } ? rule.SkillTypes : [2];
+        if (!wantedTypes.Contains(ClientSkillType(skill.SubType))) return resources;
         var landedHit = false;
         for (var i = 0; i < victims.Count; i++)
             if (hitFlags[i] && damage[i] > 0 && IsHostile(unit, victims[i])) { landedHit = true; break; }
@@ -4187,7 +4306,9 @@ public sealed class OpeningBattleScript : IBattleScript
             if (hits[i] && damage[i] > 0 && IsHostile(unit, victims[i])) { landedHit = true; break; }
         }
         if (!landedHit) return;
-        if (rule.Cp > 0) unit.Cp = Math.Min(unit.MaxCp, unit.Cp + rule.Cp);
+        var cpChance = rule.CpChance > 0 ? rule.CpChance : rule.Chance;
+        if (rule.Cp > 0 && (cpChance >= 100 || Rng.Next(100) < cpChance))
+            unit.Cp = Math.Min(unit.MaxCp, unit.Cp + rule.Cp);
         if (rule.Delay > 0 && (rule.Chance >= 100 || Rng.Next(100) < rule.Chance) &&
             !(BattlePassiveEffects.OppressRule is { } oppressRule &&
               _statuses.HasStatus(unit.Order, oppressRule.Marker)))
@@ -5960,6 +6081,11 @@ public sealed class OpeningBattleScript : IBattleScript
                 foreach (var grant in craftPartyRule.Statuses)
                     frames.AddRange(_statuses.Apply(unit.Order,
                         BuildStatus(grant.Id, grant.Params), unit.Order));
+            if (_partyPursuitPending.Remove(order) &&
+                _partyPursuit.TryGetValue(order, out var partyPursuitRule))
+                frames.AddRange(_statuses.Apply(unit.Order, BuildStatus(partyPursuitRule.Status,
+                    [partyPursuitRule.Duration, partyPursuitRule.Power, partyPursuitRule.Chance,
+                     partyPursuitRule.Element, partyPursuitRule.EnemyCpLoss]), unit.Order));
             if (_goldenRakshasaPending.Remove(order) &&
                 _rakshasa.TryGetValue(order, out var goldenRule))
                 foreach (var grant in goldenRule.GoldenStatuses)
@@ -6186,6 +6312,7 @@ public sealed class OpeningBattleScript : IBattleScript
     {
         if (BattleTiming.SkillOf(skillId) is not { } passive) return;
         var rule = BattlePassiveEffects.ImmunityOf(skillId);
+        var extraImmunities = BattlePassiveEffects.ExtraImmunitiesOf(skillId);
         // 再生 I's marker (8044/8045/8046) carries the on-hurt heal amount; the passive itself
         // grants that marker to every ally through its cast side.
         var heal = passive.Statuses
@@ -6222,11 +6349,12 @@ public sealed class OpeningBattleScript : IBattleScript
         var afterUse = BattlePassiveEffects.AfterUsePartyOf(skillId);
         var useSkillParty = BattlePassiveEffects.UseSkillPartyOf(skillId);
         var attackCraftParty = BattlePassiveEffects.AttackCraftPartyOf(skillId);
+        var partyPursuit = BattlePassiveEffects.PartyPursuitOf(skillId);
         var dragonArts = BattlePassiveEffects.DragonArtsOf(skillId);
         var rakshasa = BattlePassiveEffects.RakshasaOf(skillId);
         var valkyrie = BattlePassiveEffects.ValkyrieOf(skillId);
         var fiePassive = BattlePassiveEffects.FiePassiveOf(skillId);
-        if (rule is null && heal <= 0 && partyBuff is null && hurtSelf is null &&
+        if (rule is null && extraImmunities is null && heal <= 0 && partyBuff is null && hurtSelf is null &&
             killReward is null && turnEndCp is null && fineFight is null &&
             featherChance <= 0 && wuxiang is null && tieqi is null && onAttackHit is null &&
             aegisEye is null && majuan is null && threshold is null && struggle is null &&
@@ -6235,7 +6363,7 @@ public sealed class OpeningBattleScript : IBattleScript
             procBuff is null && thresholdForm is null && bailian is null &&
             openingGrants is null && analysisAfter <= 0 && royalOrder is null &&
             healPercent <= 0 && iceProtection is null && afterUse is null &&
-            useSkillParty is null && attackCraftParty is null &&
+            useSkillParty is null && attackCraftParty is null && partyPursuit is null &&
             dragonArts is null && rakshasa is null && valkyrie is null && fiePassive is null)
             return;
         foreach (var recipient in PassiveTargets(source, passive))
@@ -6243,6 +6371,9 @@ public sealed class OpeningBattleScript : IBattleScript
             if (!_registeredPassiveMechanics.Add((recipient.Order, skillId))) continue;
             if (rule is not null)
                 _statuses.AddImmunity(recipient.Order, rule.Cases, rule.Statuses, rule.Chance);
+            if (extraImmunities is not null)
+                foreach (var extra in extraImmunities)
+                    _statuses.AddImmunity(recipient.Order, extra.Cases, extra.Statuses, extra.Chance);
             if (heal > 0)
                 _onHurtHeal[recipient.Order] = _onHurtHeal.GetValueOrDefault(recipient.Order) + heal;
             if (partyBuff is not null)
@@ -6315,6 +6446,7 @@ public sealed class OpeningBattleScript : IBattleScript
             }
             if (attackCraftParty is not null)
                 _attackCraftParty[recipient.Order] = attackCraftParty;
+            if (partyPursuit is not null) _partyPursuit[recipient.Order] = partyPursuit;
             if (dragonArts is not null) _dragonArts[recipient.Order] = dragonArts;
             if (rakshasa is not null) _rakshasa[recipient.Order] = rakshasa;
             if (valkyrie is not null) _valkyrie[recipient.Order] = valkyrie;
