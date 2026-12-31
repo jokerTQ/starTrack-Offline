@@ -167,6 +167,8 @@ com.bilibili.xzgj.offline（唯一 APK，合并后）
   - `merge_into_client_apk.py` + `axml.py` — 把宿主 `lib/ assemblies/ classes2.dex / assets/data/** overlay / manifest 节点（含 `REQUEST_INSTALL_PACKAGES`、`UpdateInstallActivity`、`--version-code`）/ assets/patchroot` 合并进客户端 APK（含自写 AXML 解析/回写与 manifest 属性按资源 id 排序）
   - `build_merged_apk.ps1` — 合并 → zipalign → apksigner → verify / aapt2 badging → `dist/StarTrack-Offline-1.2.8.apk`
   - `patch_manifest_sdk.py` — 旧分体时代给宿主 manifest 打补丁的脚本（合并版沿用其产出，仍保留）
+  - `launch_offline.bat` — PC 一键启动单机版：探测 adb/emulator/AVD 路径，`startrack64` 模拟器没开就起（已开则复用），等开机完成后用 monkey 的 LAUNCHER 入口打开 `com.bilibili.xzgj.offline`（`MainActivity` 未导出，不能用 `am start -n`）；只复用 AVD 名为 `startrack64` 的设备，不碰联机版模拟器；`check` 参数只打印探测结果不启动
+  - `make_desktop_shortcut.ps1` — 生成/刷新桌面快捷方式「StarTrack 单机版」→ `scripts\launch_offline.bat`（PowerShell 5.1 可直接跑，中文字符串用码点构造避免 cp936 乱码）
 
 ## 构建
 
