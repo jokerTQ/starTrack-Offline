@@ -112,6 +112,20 @@ public static class BattlePassiveEffects
     public sealed record WardRewardRule(
         [property: JsonPropertyName("cp")] int Cp,
         [property: JsonPropertyName("statuses")] IReadOnlyList<StatusGrant> Statuses,
+        [property: JsonPropertyName("source")] string Source,
+        [property: JsonPropertyName("any_damage")] bool AnyDamage = false,
+        [property: JsonPropertyName("at")] int At = 0,
+        [property: JsonPropertyName("damage_percent")] int DamagePercent = 0,
+        [property: JsonPropertyName("stack_damage")] bool StackDamage = false,
+        [property: JsonPropertyName("ally_shield")] int AllyShield = 0);
+
+    /// <summary>使用战技时概率让敌方全体陷入恐怖 (魔界使者).</summary>
+    public sealed record CraftFearRule(
+        [property: JsonPropertyName("chance")] int Chance,
+        [property: JsonPropertyName("cp_cost")] int CpCost,
+        [property: JsonPropertyName("drain")] int Drain,
+        [property: JsonPropertyName("turns")] int Turns,
+        [property: JsonPropertyName("status")] int Status,
         [property: JsonPropertyName("source")] string Source);
 
 
@@ -214,7 +228,10 @@ public static class BattlePassiveEffects
         [property: JsonPropertyName("crit_damage")] int CritDamage,
         [property: JsonPropertyName("cp_cost")] int CpCost,
         [property: JsonPropertyName("duration")] int Duration,
-        [property: JsonPropertyName("source")] string Source);
+        [property: JsonPropertyName("source")] string Source,
+        [property: JsonPropertyName("cp_per_turn")] int CpPerTurn = 0,
+        [property: JsonPropertyName("enemy_vulnerable_percent")] int EnemyVulnerablePercent = 0,
+        [property: JsonPropertyName("enemy_vulnerable_duration")] int EnemyVulnerableDuration = 0);
 
     public sealed record MajuanLegacy(
         [property: JsonPropertyName("heal_percent")] int HealPercent,
@@ -470,6 +487,9 @@ public static class BattlePassiveEffects
         [JsonPropertyName("ward_reward")]
         public Dictionary<string, WardRewardRule> WardReward { get; init; } = new();
 
+        [JsonPropertyName("craft_fear")]
+        public Dictionary<string, CraftFearRule> CraftFear { get; init; } = new();
+
         [JsonPropertyName("craft_delay_refresh")]
         public Dictionary<string, CraftDelayRefresh> CraftDelayRefresh { get; init; } = new();
 
@@ -623,6 +643,8 @@ public static class BattlePassiveEffects
         Loaded.HpAboveBuff.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, WardRewardRule> WardRewardTable =
         Loaded.WardReward.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, CraftFearRule> CraftFearTable =
+        Loaded.CraftFear.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, CraftDelayRefresh> CraftDelayTable =
         Loaded.CraftDelayRefresh.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DeathGuardTrigger> DeathGuardTriggerTable =
@@ -777,6 +799,9 @@ public static class BattlePassiveEffects
 
     public static WardRewardRule? WardRewardOf(int skillId) =>
         WardRewardTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static CraftFearRule? CraftFearOf(int skillId) =>
+        CraftFearTable.TryGetValue(skillId, out var effect) ? effect : null;
 
     public static CraftDelayRefresh? CraftDelayRefreshOf(int skillId) =>
         CraftDelayTable.TryGetValue(skillId, out var effect) ? effect : null;

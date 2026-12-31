@@ -3034,6 +3034,62 @@
     }
    ],
    "source": "CN text 133904: 物理免疫伤害触发时我方全体 CP+10、SPD+10% 5回合"
+  },
+  "160134": {
+   "cp": 0,
+   "statuses": [],
+   "any_damage": true,
+   "at": 4,
+   "damage_percent": 20,
+   "stack_damage": true,
+   "ally_shield": 506,
+   "source": "CN text 160134: 完全防御触发后我方全员 AT+4、伤害+20%可叠、其他队友全伤害盾1次"
+  },
+  "160135": {
+   "cp": 0,
+   "statuses": [],
+   "any_damage": true,
+   "at": 7,
+   "damage_percent": 25,
+   "stack_damage": true,
+   "ally_shield": 506,
+   "source": "CN text 160135: 完全防御触发后我方全员 AT+7、伤害+25%可叠、其他队友全伤害盾1次"
+  },
+  "160136": {
+   "cp": 0,
+   "statuses": [],
+   "any_damage": true,
+   "at": 10,
+   "damage_percent": 30,
+   "stack_damage": true,
+   "ally_shield": 506,
+   "source": "CN text 160136: 完全防御触发后我方全员 AT+10、伤害+30%可叠、其他队友全伤害盾1次"
+  }
+ },
+ "craft_fear": {
+  "160134": {
+   "chance": 50,
+   "cp_cost": 4,
+   "drain": 5,
+   "turns": 2,
+   "status": 9280,
+   "source": "CN text 160134: 使用战技时敌方全体50%概率恐怖2回合(CP消耗+4、回合结束CP-5)"
+  },
+  "160135": {
+   "chance": 50,
+   "cp_cost": 7,
+   "drain": 10,
+   "turns": 2,
+   "status": 9280,
+   "source": "CN text 160135: 使用战技时敌方全体50%概率恐怖2回合(CP消耗+7、回合结束CP-10)"
+  },
+  "160136": {
+   "chance": 50,
+   "cp_cost": 10,
+   "drain": 20,
+   "turns": 2,
+   "status": 9280,
+   "source": "CN text 160136: 使用战技时敌方全体50%概率恐怖2回合(CP消耗+10、回合结束CP-20)"
   }
  },
  "craft_delay_refresh": {
@@ -3742,6 +3798,42 @@
    "cp_cost": 5,
    "duration": 3,
    "source": "CN text 160693"
+  },
+  "160731": {
+   "hit": 5,
+   "evade": 5,
+   "crit": 20,
+   "crit_damage": 30,
+   "cp_cost": 1,
+   "duration": 3,
+   "cp_per_turn": 5,
+   "enemy_vulnerable_percent": 5,
+   "enemy_vulnerable_duration": 2,
+   "source": "CN text 160731: 心眼改 命中/回避+5 暴击+20 暴伤+30 CP消耗-1 每回合CP+5；敌方受伤+5% 2回合"
+  },
+  "160732": {
+   "hit": 15,
+   "evade": 15,
+   "crit": 30,
+   "crit_damage": 40,
+   "cp_cost": 3,
+   "duration": 3,
+   "cp_per_turn": 5,
+   "enemy_vulnerable_percent": 10,
+   "enemy_vulnerable_duration": 2,
+   "source": "CN text 160732: 心眼改 命中/回避+15 暴击+30 暴伤+40 CP消耗-3 每回合CP+5；敌方受伤+10% 2回合"
+  },
+  "160733": {
+   "hit": 25,
+   "evade": 25,
+   "crit": 40,
+   "crit_damage": 50,
+   "cp_cost": 5,
+   "duration": 3,
+   "cp_per_turn": 5,
+   "enemy_vulnerable_percent": 15,
+   "enemy_vulnerable_duration": 2,
+   "source": "CN text 160733: 心眼改 命中/回避+25 暴击+40 暴伤+50 CP消耗-5 每回合CP+5；敌方受伤+15% 2回合"
   }
  },
  "majuan_legacy": {
@@ -4339,6 +4431,90 @@
     }
    ],
    "source": "CN text 221823: 击伤敌人时给予敌方受到伤害+15%持续2回合"
+  },
+  "127507": {
+   "chance": 25,
+   "skill_types": [
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 104,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 105,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 143,
+     "params": [
+      5
+     ]
+    }
+   ],
+   "source": "CN text 127507: 战技/导力魔法击伤敌人25%概率幻想1回合(封技/封魔/延迟+5)"
+  },
+  "127508": {
+   "chance": 35,
+   "skill_types": [
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 104,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 105,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 143,
+     "params": [
+      5
+     ]
+    }
+   ],
+   "source": "CN text 127508: 战技/导力魔法击伤敌人35%概率幻想1回合(封技/封魔/延迟+5)"
+  },
+  "127509": {
+   "chance": 50,
+   "skill_types": [
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 104,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 105,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 143,
+     "params": [
+      5
+     ]
+    }
+   ],
+   "source": "CN text 127509: 战技/导力魔法击伤敌人50%概率幻想1回合(封技/封魔/延迟+5)"
   }
  },
  "on_damaged_dispel": [
