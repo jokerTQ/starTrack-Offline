@@ -298,6 +298,22 @@ public static class BattlePassiveEffects
         [property: JsonPropertyName("skill_types")] IReadOnlyList<int> SkillTypes,
         [property: JsonPropertyName("duration")] int Duration,
         [property: JsonPropertyName("grants")] IReadOnlyList<StatusGrant> Grants,
+        [property: JsonPropertyName("source")] string Source,
+        [property: JsonPropertyName("trigger_skills")] IReadOnlyList<int>? TriggerSkills = null,
+        [property: JsonPropertyName("chance")] int Chance = 100,
+        [property: JsonPropertyName("cp")] int Cp = 0);
+
+    /// <summary>
+    /// 攻击战技击伤敌人时对我方全员生效的被动 (红骑士的奋起/美丽的公主/热血向上):
+    /// optional self exclusion, allies' AT advance by DelayAllies, heal/CP, and status grants.
+    /// </summary>
+    public sealed record AttackCraftPartyRule(
+        [property: JsonPropertyName("chance")] int Chance,
+        [property: JsonPropertyName("exclude_self")] bool ExcludeSelf,
+        [property: JsonPropertyName("delay_allies")] int DelayAllies,
+        [property: JsonPropertyName("heal_percent")] int HealPercent,
+        [property: JsonPropertyName("cp")] int Cp,
+        [property: JsonPropertyName("statuses")] IReadOnlyList<StatusGrant> Statuses,
         [property: JsonPropertyName("source")] string Source);
 
     public sealed record MarkerImmunityRule(
@@ -469,6 +485,12 @@ public static class BattlePassiveEffects
         [JsonPropertyName("after_use_party")]
         public Dictionary<string, AfterUsePartyRule> AfterUseParty { get; init; } = new();
 
+        [JsonPropertyName("attack_craft_party")]
+        public Dictionary<string, AttackCraftPartyRule> AttackCraftParty { get; init; } = new();
+
+        [JsonPropertyName("use_skill_party")]
+        public Dictionary<string, List<AfterUsePartyRule>> UseSkillParty { get; init; } = new();
+
         [JsonPropertyName("marker_immunity")]
         public List<MarkerImmunityRule> MarkerImmunity { get; init; } = new();
 
@@ -560,6 +582,10 @@ public static class BattlePassiveEffects
         Loaded.OnHurtHealPercent.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, AfterUsePartyRule> AfterUsePartyTable =
         Loaded.AfterUseParty.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, AttackCraftPartyRule> AttackCraftPartyTable =
+        Loaded.AttackCraftParty.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, List<AfterUsePartyRule>> UseSkillPartyTable =
+        Loaded.UseSkillParty.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DragonArts> DragonArtsTable =
         Loaded.DragonArts.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, Rakshasa> RakshasaTable =
@@ -744,6 +770,12 @@ public static class BattlePassiveEffects
 
     public static AfterUsePartyRule? AfterUsePartyOf(int skillId) =>
         AfterUsePartyTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static AttackCraftPartyRule? AttackCraftPartyOf(int skillId) =>
+        AttackCraftPartyTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static IReadOnlyList<AfterUsePartyRule>? UseSkillPartyOf(int skillId) =>
+        UseSkillPartyTable.TryGetValue(skillId, out var rules) ? rules : null;
 
     public static IReadOnlyList<MarkerImmunityRule> MarkerImmunityRules => Loaded.MarkerImmunity;
 

@@ -246,6 +246,8 @@ public sealed class OpeningBattleScript : IBattleScript
     private readonly Dictionary<int, int> _onHurtHealPercent = [];
     private readonly Dictionary<int, BattlePassiveEffects.IceProtectionRule> _iceProtection = [];
     private readonly Dictionary<int, List<BattlePassiveEffects.AfterUsePartyRule>> _afterUseParty = [];
+    private readonly Dictionary<int, BattlePassiveEffects.AttackCraftPartyRule> _attackCraftParty = [];
+    private readonly HashSet<int> _attackCraftPartyPending = [];
     private readonly Dictionary<int, BattlePassiveEffects.DragonArts> _dragonArts = [];
     private readonly Dictionary<int, BattlePassiveEffects.Rakshasa> _rakshasa = [];
     private readonly Dictionary<int, BattlePassiveEffects.Valkyrie> _valkyrie = [];
@@ -564,6 +566,8 @@ public sealed class OpeningBattleScript : IBattleScript
         _onHurtHealPercent.Clear();
         _iceProtection.Clear();
         _afterUseParty.Clear();
+        _attackCraftParty.Clear();
+        _attackCraftPartyPending.Clear();
         _dragonArts.Clear();
         _rakshasa.Clear();
         _valkyrie.Clear();
@@ -2677,6 +2681,7 @@ public sealed class OpeningBattleScript : IBattleScript
         // 魔女的传承 (160291-3): using an art/craft heals all living allies 5/10/15% max HP.
         hits.AddRange(MajuanLegacyHealHits(unit, skill));
         hits.AddRange(ApplyAfterUseParty(unit, skill, itemUse, landed));
+        hits.AddRange(ApplyAttackCraftParty(unit, skill, victims, hitFlags, damage, landed));
         // A beaten unit that carries a 自爆 row (death_trigger: 熔岩软体兽's 20001, the sweepers'
         // 5018/5022, the bomb frogs' 3616/4071) explodes: the blast belongs to the killing blow,
         // never to the AI's action pool. It rides this same polling because the client only marks a
@@ -3437,7 +3442,15 @@ public sealed class OpeningBattleScript : IBattleScript
         var actual = ClientSkillType(skill.SubType);
         foreach (var rule in rules.OrderBy(candidate => candidate.Duration))
         {
-            if (!itemUse && !rule.SkillTypes.Contains(actual)) continue;
+            if (rule.TriggerSkills is { Count: > 0 })
+            {
+                if (itemUse || !rule.TriggerSkills.Contains(skill.Id)) continue;
+            }
+            else if (!itemUse && !rule.SkillTypes.Contains(actual))
+            {
+                continue;
+            }
+            if (rule.Chance is > 0 and < 100 && Rng.Next(100) >= rule.Chance) continue;
             foreach (var ally in _units.Where(other => other.Alive && other.Enemy == unit.Enemy))
             {
                 foreach (var grant in rule.Grants)
@@ -3453,7 +3466,75 @@ public sealed class OpeningBattleScript : IBattleScript
                         resources.Add(ResourceInfo(ally, AtBonusSkill, heal, 0, 0));
                     }
                 }
+                if (rule.Cp > 0)
+                {
+                    var before = ally.Cp;
+                    ally.Cp = Math.Min(ally.MaxCp, ally.Cp + rule.Cp);
+                    if (ally.Cp != before)
+                        resources.Add(ResourceInfo(ally, AtBonusSkill, 0, 0, ally.Cp - before));
+                }
             }
+        }
+        return resources;
+    }
+
+    /// <summary>
+    /// 攻击战技击伤敌人时对我方全员生效的被动 (红骑士的奋起/美丽的公主/热血向上/少女的斗志EX):
+    /// once per action, after at least one hostile target took damage, roll Chance and apply the
+    /// rule's AT advance / heal / CP / status grants to the matching living allies. A 1-turn status
+    /// the attacker grants itself is deferred to CloseTurn after its countdown, like ProcBuff.
+    /// </summary>
+    private IReadOnlyList<object> ApplyAttackCraftParty(Unit unit, BattleTiming.Skill skill,
+        IReadOnlyList<Unit> victims, IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage,
+        List<SyncChannels.Reply> landed)
+    {
+        var resources = new List<object>();
+        if (!unit.Alive || skill.Formula != 0 || ClientSkillType(skill.SubType) != 2 ||
+            !_attackCraftParty.TryGetValue(unit.Order, out var rule)) return resources;
+        var landedHit = false;
+        for (var i = 0; i < victims.Count; i++)
+            if (hitFlags[i] && damage[i] > 0 && IsHostile(unit, victims[i])) { landedHit = true; break; }
+        if (!landedHit) return resources;
+        if (rule.Chance is > 0 and < 100 && Rng.Next(100) >= rule.Chance) return resources;
+        var targets = _units.Where(other => other.Alive && other.Enemy == unit.Enemy &&
+            (!rule.ExcludeSelf || other.Order != unit.Order)).ToList();
+        if (rule.DelayAllies > 0)
+        {
+            var orders = targets.Where(target => _timeline.Holds(target.Order))
+                .Select(target => target.Order).ToList();
+            if (orders.Count > 0) _timeline.ChangeDelay(orders, -rule.DelayAllies, unit.Order);
+        }
+        if (rule.HealPercent > 0)
+        {
+            foreach (var ally in targets)
+            {
+                var maxHp = MaxHpOf(ally);
+                var heal = Math.Min(maxHp - ally.Hp, maxHp * rule.HealPercent / 100);
+                if (heal <= 0) continue;
+                ally.Hp += heal;
+                resources.Add(ResourceInfo(ally, AtBonusSkill, heal, 0, 0));
+            }
+        }
+        if (rule.Cp > 0)
+        {
+            foreach (var ally in targets)
+            {
+                var before = ally.Cp;
+                ally.Cp = Math.Min(ally.MaxCp, ally.Cp + rule.Cp);
+                if (ally.Cp != before)
+                    resources.Add(ResourceInfo(ally, AtBonusSkill, 0, 0, ally.Cp - before));
+            }
+        }
+        foreach (var ally in targets)
+        {
+            if (ally.Order == unit.Order)
+            {
+                if (rule.Statuses.Count > 0) _attackCraftPartyPending.Add(unit.Order);
+                continue;
+            }
+            foreach (var grant in rule.Statuses)
+                landed.AddRange(_statuses.Apply(ally.Order,
+                    BuildStatus(grant.Id, grant.Params), unit.Order));
         }
         return resources;
     }
@@ -5809,6 +5890,11 @@ public sealed class OpeningBattleScript : IBattleScript
             // so the 1-turn package survives into the next owner turn (same shape as 武之至極).
             if (_procBuffPending.Remove(order) && _procBuff.TryGetValue(order, out var procBuff))
                 GrantProcBuff(unit, procBuff, frames);
+            if (_attackCraftPartyPending.Remove(order) &&
+                _attackCraftParty.TryGetValue(order, out var craftPartyRule))
+                foreach (var grant in craftPartyRule.Statuses)
+                    frames.AddRange(_statuses.Apply(unit.Order,
+                        BuildStatus(grant.Id, grant.Params), unit.Order));
             if (_goldenRakshasaPending.Remove(order) &&
                 _rakshasa.TryGetValue(order, out var goldenRule))
                 foreach (var grant in goldenRule.GoldenStatuses)
@@ -6066,6 +6152,8 @@ public sealed class OpeningBattleScript : IBattleScript
         var healPercent = BattlePassiveEffects.OnHurtHealPercentOf(skillId);
         var iceProtection = BattlePassiveEffects.IceProtectionOf(skillId);
         var afterUse = BattlePassiveEffects.AfterUsePartyOf(skillId);
+        var useSkillParty = BattlePassiveEffects.UseSkillPartyOf(skillId);
+        var attackCraftParty = BattlePassiveEffects.AttackCraftPartyOf(skillId);
         var dragonArts = BattlePassiveEffects.DragonArtsOf(skillId);
         var rakshasa = BattlePassiveEffects.RakshasaOf(skillId);
         var valkyrie = BattlePassiveEffects.ValkyrieOf(skillId);
@@ -6078,6 +6166,7 @@ public sealed class OpeningBattleScript : IBattleScript
             procBuff is null && thresholdForm is null && bailian is null &&
             openingGrants is null && analysisAfter <= 0 && royalOrder is null &&
             healPercent <= 0 && iceProtection is null && afterUse is null &&
+            useSkillParty is null && attackCraftParty is null &&
             dragonArts is null && rakshasa is null && valkyrie is null && fiePassive is null)
             return;
         foreach (var recipient in PassiveTargets(source, passive))
@@ -6141,6 +6230,14 @@ public sealed class OpeningBattleScript : IBattleScript
                     _afterUseParty[recipient.Order] = afterUseList = [];
                 afterUseList.Add(afterUse);
             }
+            if (useSkillParty is not null)
+            {
+                if (!_afterUseParty.TryGetValue(recipient.Order, out var useSkillList))
+                    _afterUseParty[recipient.Order] = useSkillList = [];
+                useSkillList.AddRange(useSkillParty);
+            }
+            if (attackCraftParty is not null)
+                _attackCraftParty[recipient.Order] = attackCraftParty;
             if (dragonArts is not null) _dragonArts[recipient.Order] = dragonArts;
             if (rakshasa is not null) _rakshasa[recipient.Order] = rakshasa;
             if (valkyrie is not null) _valkyrie[recipient.Order] = valkyrie;
