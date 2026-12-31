@@ -218,6 +218,9 @@ public sealed class OpeningBattleScript : IBattleScript
     private readonly Dictionary<int, BattlePassiveEffects.HurtSelfRule> _hurtSelf = [];
     private readonly Dictionary<int, BattlePassiveEffects.KillRewardRule> _killReward = [];
     private readonly Dictionary<int, List<(int Cp, int Left)>> _turnEndCp = [];
+    private readonly Dictionary<int, BattlePassiveEffects.DamageStackRule> _damageStack = [];
+    private readonly Dictionary<int, int> _damageStackCount = [];
+    private readonly Dictionary<int, BattlePassiveEffects.WardRewardRule> _wardReward = [];
     private readonly Dictionary<int, BattlePassiveEffects.FineFight> _fineFight = [];
     private readonly Dictionary<int, int> _featherOnHit = [];
     private readonly Dictionary<int, BattlePassiveEffects.Wuxiang> _wuxiang = [];
@@ -543,6 +546,9 @@ public sealed class OpeningBattleScript : IBattleScript
         _hurtSelf.Clear();
         _killReward.Clear();
         _turnEndCp.Clear();
+        _damageStack.Clear();
+        _damageStackCount.Clear();
+        _wardReward.Clear();
         _fineFight.Clear();
         _featherOnHit.Clear();
         _wuxiang.Clear();
@@ -2631,6 +2637,8 @@ public sealed class OpeningBattleScript : IBattleScript
         // stopped at the cost value while the server kept the banked CP.
         var onHurtHeals = OnHurtHealHits(victims, wasAlive, hitFlags, damage);
         var onHurtBuffs = OnHurtPartyBuffHits(victims, wasAlive, hitFlags, damage, landed);
+        var wardRewards = new List<object>();
+        ApplyWardRewards(victims, immunes, magic, landed, wardRewards);
         // Crisis/heavy-wound checks run after every HP change this beat made and before the Hit
         // payloads are written, so a buff the victim just gained is in the same role_update.
         ApplyThresholdFormPassives(landed);
@@ -2669,6 +2677,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(mqResources);
         hits.AddRange(onHurtHeals);
         hits.AddRange(onHurtBuffs);
+        hits.AddRange(wardRewards);
         // A missed physical beat opens the defender's 反击 window. The counter is a second
         // BattleAttackInfo in this same polling, not a second S2CAttack: HandleAttack replaces the
         // client's BattleCmd on every 203, so a separate counter 203 would drop the main swing's
@@ -2695,6 +2704,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(ApplyAfterUseParty(unit, skill, itemUse, landed));
         hits.AddRange(ApplyAttackCraftParty(unit, skill, victims, hitFlags, damage, landed));
         ApplyPartyPursuitGrant(unit, skill, victims, hitFlags, damage, landed);
+        ApplyDamageStack(unit, victims, hitFlags, damage, landed);
         // A beaten unit that carries a 自爆 row (death_trigger: 熔岩软体兽's 20001, the sweepers'
         // 5018/5022, the bomb frogs' 3616/4071) explodes: the blast belongs to the killing blow,
         // never to the AI's action pool. It rides this same polling because the client only marks a
@@ -3830,6 +3840,62 @@ public sealed class OpeningBattleScript : IBattleScript
     /// for 5 turns) and an immediate +10 CP for every living ally; the status frames land in the
     /// same polling tail, and each changed CP bar rides its own resource update.
     /// </summary>
+    /// <summary>
+    /// 战鬼体魄·改: 自己携带的物理完全防御（case 770）挡下一次物理攻击时，我方全体 CP+10、
+    /// SPD+10% 5 回合。只检查实际被消耗的物理免疫；魔法免疫不触发。
+    /// </summary>
+    private void ApplyWardRewards(IReadOnlyList<Unit> victims, IReadOnlyList<bool> immunes,
+        bool magic, List<SyncChannels.Reply> landed, List<object> resources)
+    {
+        if (magic || _wardReward.Count == 0) return;
+        foreach (var victim in victims.Where((_, index) => immunes[index]))
+        {
+            if (!victim.Alive || !_wardReward.TryGetValue(victim.Order, out var rule)) continue;
+            foreach (var ally in _units.Where(other => other.Alive && other.Enemy == victim.Enemy))
+            {
+                if (rule.Cp > 0)
+                {
+                    var before = ally.Cp;
+                    ally.Cp = Math.Min(ally.MaxCp, ally.Cp + rule.Cp);
+                    if (ally.Cp != before)
+                        resources.Add(ResourceInfo(ally, AtBonusSkill, 0, 0, ally.Cp - before));
+                }
+                foreach (var grant in rule.Statuses)
+                    landed.AddRange(_statuses.Apply(ally.Order,
+                        BuildStatus(grant.Id, grant.Params), victim.Order));
+            }
+        }
+    }
+
+    /// <summary>冬季协奏曲·改/EX: 击伤敌人后自身叠加伤害/减伤/SPD 状态，最高 N 层。</summary>
+    private void ApplyDamageStack(Unit unit, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage, List<SyncChannels.Reply> landed)
+    {
+        if (!unit.Alive || !_damageStack.TryGetValue(unit.Order, out var rule)) return;
+        var landedHit = false;
+        for (var i = 0; i < victims.Count; i++)
+            if (hitFlags[i] && damage[i] > 0 && IsHostile(unit, victims[i]))
+            {
+                landedHit = true;
+                break;
+            }
+        if (!landedHit) return;
+        var next = Math.Min(rule.MaxStacks, _damageStackCount.GetValueOrDefault(unit.Order) + 1);
+        _damageStackCount[unit.Order] = next;
+        var damageBonus = rule.Damage * next;
+        var reduce = rule.Reduce * next;
+        var spd = rule.Spd * next;
+        if (damageBonus > 0)
+            landed.AddRange(_statuses.Apply(unit.Order,
+                BuildStatus(724, [0, 0, 0, damageBonus, damageBonus]), unit.Order));
+        if (reduce > 0)
+            landed.AddRange(_statuses.Apply(unit.Order,
+                BuildStatus(8080, [0, 1, reduce]), unit.Order));
+        if (spd > 0)
+            landed.AddRange(_statuses.Apply(unit.Order,
+                BuildStatus(200010150, [0, 1, spd]), unit.Order));
+    }
+
     private List<object> OnHurtPartyBuffHits(IReadOnlyList<Unit> victims, IReadOnlyList<bool> wasAlive,
         IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage, List<SyncChannels.Reply> landed)
     {
@@ -6050,10 +6116,10 @@ public sealed class OpeningBattleScript : IBattleScript
                     else keep.Add((cp, left));
                 }
                 _turnEndCp[order] = keep;
-                if (totalCp > 0)
+                if (totalCp != 0)
                 {
                     var beforeTurnCp = unit.Cp;
-                    unit.Cp = Math.Min(unit.MaxCp, unit.Cp + totalCp);
+                    unit.Cp = Math.Clamp(unit.Cp + totalCp, 0, unit.MaxCp);
                     if (unit.Cp != beforeTurnCp)
                     {
                         var turnInfos = new List<object>
@@ -6322,6 +6388,8 @@ public sealed class OpeningBattleScript : IBattleScript
         var hurtSelf = BattlePassiveEffects.HurtSelfOf(skillId);
         var killReward = BattlePassiveEffects.KillRewardOf(skillId);
         var turnEndCp = BattlePassiveEffects.TurnEndCpOf(skillId);
+        var damageStack = BattlePassiveEffects.DamageStackOf(skillId);
+        var wardReward = BattlePassiveEffects.WardRewardOf(skillId);
         var fineFight = BattlePassiveEffects.FineFightOf(skillId);
         var featherChance = BattlePassiveEffects.FeatherOnHitOf(skillId);
         var wuxiang = BattlePassiveEffects.WuxiangOf(skillId);
@@ -6355,7 +6423,8 @@ public sealed class OpeningBattleScript : IBattleScript
         var valkyrie = BattlePassiveEffects.ValkyrieOf(skillId);
         var fiePassive = BattlePassiveEffects.FiePassiveOf(skillId);
         if (rule is null && extraImmunities is null && heal <= 0 && partyBuff is null && hurtSelf is null &&
-            killReward is null && turnEndCp is null && fineFight is null &&
+            killReward is null && turnEndCp is null && damageStack is null && wardReward is null &&
+            fineFight is null &&
             featherChance <= 0 && wuxiang is null && tieqi is null && onAttackHit is null &&
             aegisEye is null && majuan is null && threshold is null && struggle is null &&
             zeroDrive is null && ensemble is null && onHitDebuff is null && windFang is null &&
@@ -6386,6 +6455,8 @@ public sealed class OpeningBattleScript : IBattleScript
                     _turnEndCp[recipient.Order] = turnEndList = [];
                 turnEndList.Add((turnEndCp.Cp, turnEndCp.Turns > 0 ? turnEndCp.Turns : -1));
             }
+            if (damageStack is not null) _damageStack[recipient.Order] = damageStack;
+            if (wardReward is not null) _wardReward[recipient.Order] = wardReward;
             if (fineFight is not null)
                 _fineFight[recipient.Order] = fineFight;
             if (featherChance > 0)

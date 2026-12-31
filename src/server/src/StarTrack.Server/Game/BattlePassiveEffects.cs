@@ -91,6 +91,20 @@ public static class BattlePassiveEffects
         [property: JsonPropertyName("turns")] int Turns,
         [property: JsonPropertyName("source")] string Source);
 
+    /// <summary>击伤敌人时给自己叠加的状态 (冬季协奏曲·改/EX): 每层伤害/减伤/SPD.</summary>
+    public sealed record DamageStackRule(
+        [property: JsonPropertyName("max_stacks")] int MaxStacks,
+        [property: JsonPropertyName("damage")] int Damage,
+        [property: JsonPropertyName("reduce")] int Reduce,
+        [property: JsonPropertyName("spd")] int Spd,
+        [property: JsonPropertyName("source")] string Source);
+
+    /// <summary>物理免疫盾被消耗时给予我方全体的奖励 (战鬼体魄·改).</summary>
+    public sealed record WardRewardRule(
+        [property: JsonPropertyName("cp")] int Cp,
+        [property: JsonPropertyName("statuses")] IReadOnlyList<StatusGrant> Statuses,
+        [property: JsonPropertyName("source")] string Source);
+
 
     /// <summary>Elise 凛々しき少女: refresh status 11379 before a craft's delay is settled.</summary>
     public sealed record CraftDelayRefresh(
@@ -438,6 +452,12 @@ public static class BattlePassiveEffects
         [JsonPropertyName("turn_end_cp")]
         public Dictionary<string, TurnEndCpRule> TurnEndCp { get; init; } = new();
 
+        [JsonPropertyName("damage_stack")]
+        public Dictionary<string, DamageStackRule> DamageStack { get; init; } = new();
+
+        [JsonPropertyName("ward_reward")]
+        public Dictionary<string, WardRewardRule> WardReward { get; init; } = new();
+
         [JsonPropertyName("craft_delay_refresh")]
         public Dictionary<string, CraftDelayRefresh> CraftDelayRefresh { get; init; } = new();
 
@@ -585,6 +605,10 @@ public static class BattlePassiveEffects
         Loaded.KillReward.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, TurnEndCpRule> TurnEndCpTable =
         Loaded.TurnEndCp.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, DamageStackRule> DamageStackTable =
+        Loaded.DamageStack.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, WardRewardRule> WardRewardTable =
+        Loaded.WardReward.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, CraftDelayRefresh> CraftDelayTable =
         Loaded.CraftDelayRefresh.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DeathGuardTrigger> DeathGuardTriggerTable =
@@ -730,6 +754,12 @@ public static class BattlePassiveEffects
 
     public static TurnEndCpRule? TurnEndCpOf(int skillId) =>
         TurnEndCpTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static DamageStackRule? DamageStackOf(int skillId) =>
+        DamageStackTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static WardRewardRule? WardRewardOf(int skillId) =>
+        WardRewardTable.TryGetValue(skillId, out var effect) ? effect : null;
 
     public static CraftDelayRefresh? CraftDelayRefreshOf(int skillId) =>
         CraftDelayTable.TryGetValue(skillId, out var effect) ? effect : null;

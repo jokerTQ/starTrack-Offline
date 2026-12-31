@@ -2725,6 +2725,123 @@
    "cp": 10,
    "turns": 0,
    "source": "CN text 129933: 回合结束时CP+10整场"
+  },
+  "160131": {
+   "cp": -5,
+   "turns": 2,
+   "source": "CN text 160131: 恐怖 回合结束时CP-5持续2回合"
+  },
+  "160132": {
+   "cp": -10,
+   "turns": 2,
+   "source": "CN text 160132: 恐怖 回合结束时CP-10持续2回合"
+  },
+  "160133": {
+   "cp": -20,
+   "turns": 2,
+   "source": "CN text 160133: 恐怖 回合结束时CP-20持续2回合"
+  }
+ },
+ "damage_stack": {
+  "120731": {
+   "max_stacks": 1,
+   "damage": 10,
+   "reduce": 2,
+   "spd": 3,
+   "source": "CN text 120731: 击伤敌人时自身伤害+10%、减伤+2%、SPD+3，最高1层"
+  },
+  "120732": {
+   "max_stacks": 2,
+   "damage": 10,
+   "reduce": 2,
+   "spd": 3,
+   "source": "CN text 120732: 击伤敌人时自身伤害+10%、减伤+2%、SPD+3，最高2层"
+  },
+  "120733": {
+   "max_stacks": 3,
+   "damage": 10,
+   "reduce": 2,
+   "spd": 3,
+   "source": "CN text 120733: 击伤敌人时自身伤害+10%、减伤+2%、SPD+3，最高3层"
+  },
+  "120781": {
+   "max_stacks": 1,
+   "damage": 15,
+   "reduce": 3,
+   "spd": 3,
+   "source": "CN text 120781: 击伤敌人时自身伤害+15%、减伤+3%、SPD+3，最高1层"
+  },
+  "120782": {
+   "max_stacks": 2,
+   "damage": 15,
+   "reduce": 3,
+   "spd": 3,
+   "source": "CN text 120782: 击伤敌人时自身伤害+15%、减伤+3%、SPD+3，最高2层"
+  },
+  "120783": {
+   "max_stacks": 3,
+   "damage": 15,
+   "reduce": 3,
+   "spd": 3,
+   "source": "CN text 120783: 击伤敌人时自身伤害+15%、减伤+3%、SPD+3，最高3层"
+  }
+ },
+ "ward_reward": {
+  "133901": {
+   "cp": 10,
+   "statuses": [
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "source": "CN text 133901: 物理免疫伤害触发时我方全体 CP+10、SPD+10% 5回合"
+  },
+  "133902": {
+   "cp": 10,
+   "statuses": [
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "source": "CN text 133902: 物理免疫伤害触发时我方全体 CP+10、SPD+10% 5回合"
+  },
+  "133903": {
+   "cp": 10,
+   "statuses": [
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "source": "CN text 133903: 物理免疫伤害触发时我方全体 CP+10、SPD+10% 5回合"
+  },
+  "133904": {
+   "cp": 10,
+   "statuses": [
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "source": "CN text 133904: 物理免疫伤害触发时我方全体 CP+10、SPD+10% 5回合"
   }
  },
  "craft_delay_refresh": {
