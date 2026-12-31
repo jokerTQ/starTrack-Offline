@@ -2499,6 +2499,150 @@
    ],
    "cp": 10,
    "source": "skill 228213: 受到伤害时，给予我方全体效果：\nHP+10%、CP+10、SPD+10%持续5回合"
+  },
+  "228621": {
+   "statuses": [
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "cp": 10,
+   "heal_percent": 10,
+   "source": "CN text 228621: 受到伤害时给予我方全体 HP+10%、CP+10、SPD+10% 5回合"
+  },
+  "228622": {
+   "statuses": [
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "cp": 10,
+   "heal_percent": 10,
+   "source": "CN text 228622: 受到伤害时给予我方全体 HP+10%、CP+10、SPD+10% 5回合"
+  },
+  "228623": {
+   "statuses": [
+    {
+     "id": 41535,
+     "params": [
+      5,
+      2,
+      10
+     ]
+    }
+   ],
+   "cp": 10,
+   "heal_percent": 10,
+   "source": "CN text 228623: 受到伤害时给予我方全体 HP+10%、CP+10、SPD+10% 5回合"
+  }
+ },
+ "hurt_self": {
+  "129711": {
+   "at": 4,
+   "cp": 3,
+   "chance": 100,
+   "source": "CN text 129711: 受到伤害时 AT+4/CP+3"
+  },
+  "129712": {
+   "at": 7,
+   "cp": 4,
+   "chance": 100,
+   "source": "CN text 129712: 受到伤害时 AT+7/CP+4"
+  },
+  "129713": {
+   "at": 10,
+   "cp": 5,
+   "chance": 100,
+   "source": "CN text 129713: 受到伤害时 AT+10/CP+5"
+  },
+  "129771": {
+   "at": 15,
+   "cp": 5,
+   "chance": 100,
+   "source": "CN text 129771: 受到伤害时 AT+15/CP+5"
+  },
+  "129772": {
+   "at": 15,
+   "cp": 5,
+   "chance": 100,
+   "source": "CN text 129772: 受到伤害时 AT+15/CP+5"
+  },
+  "129773": {
+   "at": 15,
+   "cp": 10,
+   "chance": 100,
+   "source": "CN text 129773: 受到伤害时 AT+15/CP+10"
+  }
+ },
+ "kill_reward": {
+  "134101": {
+   "cp": 4,
+   "skill_types": [
+    1,
+    2
+   ],
+   "chance": 100,
+   "source": "CN text 134101: 普通攻击/战技击杀敌人时 CP+4"
+  },
+  "134102": {
+   "cp": 7,
+   "skill_types": [
+    1,
+    2
+   ],
+   "chance": 100,
+   "source": "CN text 134102: 普通攻击/战技击杀敌人时 CP+7"
+  },
+  "134103": {
+   "cp": 10,
+   "skill_types": [
+    1,
+    2
+   ],
+   "chance": 100,
+   "source": "CN text 134103: 普通攻击/战技击杀敌人时 CP+10"
+  }
+ },
+ "turn_end_cp": {
+  "128121": {
+   "cp": 10,
+   "turns": 2,
+   "source": "CN text 128121: 回合结束时CP+10持续2回合"
+  },
+  "128122": {
+   "cp": 15,
+   "turns": 3,
+   "source": "CN text 128122: 回合结束时CP+15持续3回合"
+  },
+  "128123": {
+   "cp": 20,
+   "turns": 4,
+   "source": "CN text 128123: 回合结束时CP+20持续4回合"
+  },
+  "129931": {
+   "cp": 10,
+   "turns": 0,
+   "source": "CN text 129931: 回合结束时CP+10整场"
+  },
+  "129932": {
+   "cp": 10,
+   "turns": 0,
+   "source": "CN text 129932: 回合结束时CP+10整场"
+  },
+  "129933": {
+   "cp": 10,
+   "turns": 0,
+   "source": "CN text 129933: 回合结束时CP+10整场"
   }
  },
  "craft_delay_refresh": {
@@ -6899,6 +7043,90 @@
     "chance": 100,
     "cp": 10,
     "source": "CN text 120355: 残花一刀 -> 100%概率我方全体HP恢复10%、CP+10、战技伤害+25%持续1回合"
+   }
+  ],
+  "128971": [
+   {
+    "heal_percent": 0,
+    "skill_types": [],
+    "duration": 3,
+    "grants": [
+     {
+      "id": 724,
+      "params": [
+       3,
+       0,
+       2,
+       10,
+       10
+      ]
+     }
+    ],
+    "trigger_skills": [
+     128851,
+     128852,
+     128853,
+     128854
+    ],
+    "chance": 100,
+    "cp": 0,
+    "source": "CN text 128971: 使用战场咆哮时我方全体战技伤害+10%持续3回合"
+   }
+  ],
+  "128972": [
+   {
+    "heal_percent": 0,
+    "skill_types": [],
+    "duration": 3,
+    "grants": [
+     {
+      "id": 724,
+      "params": [
+       3,
+       0,
+       2,
+       15,
+       15
+      ]
+     }
+    ],
+    "trigger_skills": [
+     128851,
+     128852,
+     128853,
+     128854
+    ],
+    "chance": 100,
+    "cp": 0,
+    "source": "CN text 128972: 使用战场咆哮时我方全体战技伤害+15%持续3回合"
+   }
+  ],
+  "128973": [
+   {
+    "heal_percent": 0,
+    "skill_types": [],
+    "duration": 3,
+    "grants": [
+     {
+      "id": 724,
+      "params": [
+       3,
+       0,
+       2,
+       20,
+       20
+      ]
+     }
+    ],
+    "trigger_skills": [
+     128851,
+     128852,
+     128853,
+     128854
+    ],
+    "chance": 100,
+    "cp": 0,
+    "source": "CN text 128973: 使用战场咆哮时我方全体战技伤害+20%持续3回合"
    }
   ]
  },

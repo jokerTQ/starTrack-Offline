@@ -68,6 +68,27 @@ public static class BattlePassiveEffects
     public sealed record OnHurtPartyBuff(
         [property: JsonPropertyName("statuses")] IReadOnlyList<StatusGrant> Statuses,
         [property: JsonPropertyName("cp")] int Cp,
+        [property: JsonPropertyName("source")] string Source,
+        [property: JsonPropertyName("heal_percent")] int HealPercent = 0);
+
+    /// <summary>受到伤害时自身获得 AT 推进与 CP (精度提升·改/EX).</summary>
+    public sealed record HurtSelfRule(
+        [property: JsonPropertyName("at")] int At,
+        [property: JsonPropertyName("cp")] int Cp,
+        [property: JsonPropertyName("chance")] int Chance,
+        [property: JsonPropertyName("source")] string Source);
+
+    /// <summary>击杀敌人时获得的 CP (过激杀戮·改/EX).</summary>
+    public sealed record KillRewardRule(
+        [property: JsonPropertyName("cp")] int Cp,
+        [property: JsonPropertyName("skill_types")] IReadOnlyList<int> SkillTypes,
+        [property: JsonPropertyName("chance")] int Chance,
+        [property: JsonPropertyName("source")] string Source);
+
+    /// <summary>回合结束时 CP 回复 (危险陷阱·改 / 压制准备): Turns 0 = 整场战斗.</summary>
+    public sealed record TurnEndCpRule(
+        [property: JsonPropertyName("cp")] int Cp,
+        [property: JsonPropertyName("turns")] int Turns,
         [property: JsonPropertyName("source")] string Source);
 
 
@@ -389,6 +410,15 @@ public static class BattlePassiveEffects
         [JsonPropertyName("on_hurt_party_buff")]
         public Dictionary<string, OnHurtPartyBuff> OnHurtPartyBuff { get; init; } = new();
 
+        [JsonPropertyName("hurt_self")]
+        public Dictionary<string, HurtSelfRule> HurtSelf { get; init; } = new();
+
+        [JsonPropertyName("kill_reward")]
+        public Dictionary<string, KillRewardRule> KillReward { get; init; } = new();
+
+        [JsonPropertyName("turn_end_cp")]
+        public Dictionary<string, TurnEndCpRule> TurnEndCp { get; init; } = new();
+
         [JsonPropertyName("craft_delay_refresh")]
         public Dictionary<string, CraftDelayRefresh> CraftDelayRefresh { get; init; } = new();
 
@@ -525,6 +555,12 @@ public static class BattlePassiveEffects
         Loaded.DeathGuardBelow.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, OnHurtPartyBuff> OnHurtPartyBuffTable =
         Loaded.OnHurtPartyBuff.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, HurtSelfRule> HurtSelfTable =
+        Loaded.HurtSelf.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, KillRewardRule> KillRewardTable =
+        Loaded.KillReward.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, TurnEndCpRule> TurnEndCpTable =
+        Loaded.TurnEndCp.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, CraftDelayRefresh> CraftDelayTable =
         Loaded.CraftDelayRefresh.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DeathGuardTrigger> DeathGuardTriggerTable =
@@ -656,6 +692,15 @@ public static class BattlePassiveEffects
 
     public static OnHurtPartyBuff? OnHurtPartyBuffOf(int skillId) =>
         OnHurtPartyBuffTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static HurtSelfRule? HurtSelfOf(int skillId) =>
+        HurtSelfTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static KillRewardRule? KillRewardOf(int skillId) =>
+        KillRewardTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static TurnEndCpRule? TurnEndCpOf(int skillId) =>
+        TurnEndCpTable.TryGetValue(skillId, out var effect) ? effect : null;
 
     public static CraftDelayRefresh? CraftDelayRefreshOf(int skillId) =>
         CraftDelayTable.TryGetValue(skillId, out var effect) ? effect : null;

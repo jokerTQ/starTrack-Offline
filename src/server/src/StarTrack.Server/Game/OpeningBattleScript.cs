@@ -215,6 +215,9 @@ public sealed class OpeningBattleScript : IBattleScript
     /// 受到伤害时回复 HP amounts (再生 I).</summary>
     private readonly Dictionary<int, int> _onHurtHeal = [];
     private readonly Dictionary<int, BattlePassiveEffects.OnHurtPartyBuff> _onHurtPartyBuff = [];
+    private readonly Dictionary<int, BattlePassiveEffects.HurtSelfRule> _hurtSelf = [];
+    private readonly Dictionary<int, BattlePassiveEffects.KillRewardRule> _killReward = [];
+    private readonly Dictionary<int, List<(int Cp, int Left)>> _turnEndCp = [];
     private readonly Dictionary<int, BattlePassiveEffects.FineFight> _fineFight = [];
     private readonly Dictionary<int, int> _featherOnHit = [];
     private readonly Dictionary<int, BattlePassiveEffects.Wuxiang> _wuxiang = [];
@@ -535,6 +538,9 @@ public sealed class OpeningBattleScript : IBattleScript
         _afterSkill.Clear();
         _onHurtHeal.Clear();
         _onHurtPartyBuff.Clear();
+        _hurtSelf.Clear();
+        _killReward.Clear();
+        _turnEndCp.Clear();
         _fineFight.Clear();
         _featherOnHit.Clear();
         _wuxiang.Clear();
@@ -2626,6 +2632,7 @@ public sealed class OpeningBattleScript : IBattleScript
         ApplyThresholdFormPassives(landed);
         var mqResources = MasterQuartzHpTriggers(landed);
         MasterQuartzKillRewards(unit, victims, wasAlive, skill, mqResources);
+        ApplyPassiveKillRewards(unit, victims, wasAlive, skill, mqResources);
         // 必杀之破 clause 2 (「使用终极狼牙拳·改攻击敌人时，5%概率CP+100」): the S-craft roll. It has to
         // happen before cost_update is built, or the bar the client refreshes loses the 100.
         ApplyOnAttackHit(unit, victims, damage, hitFlags);
@@ -3133,6 +3140,18 @@ public sealed class OpeningBattleScript : IBattleScript
                 var before = victimUnit.Cp;
                 victimUnit.Cp = Math.Min(victimUnit.MaxCp, victimUnit.Cp + victimRule.HurtCp);
                 diffsCp[index] += victimUnit.Cp - before;
+            }
+        }
+        if (victimUnit.Alive && _hurtSelf.TryGetValue(victimUnit.Order, out var hurtSelf) &&
+            (hurtSelf.Chance >= 100 || Rng.Next(100) < hurtSelf.Chance))
+        {
+            if (hurtSelf.At > 0 && _timeline.Holds(victimUnit.Order))
+                _timeline.ChangeDelay([victimUnit.Order], -hurtSelf.At, source.Order);
+            if (hurtSelf.Cp > 0)
+            {
+                var beforeCp = victimUnit.Cp;
+                victimUnit.Cp = Math.Min(victimUnit.MaxCp, victimUnit.Cp + hurtSelf.Cp);
+                diffsCp[index] += victimUnit.Cp - beforeCp;
             }
         }
     }
@@ -3706,6 +3725,16 @@ public sealed class OpeningBattleScript : IBattleScript
             if (!triggered.Add(victim.Order)) continue;
             foreach (var ally in _units.Where(unit => unit.Alive && unit.Enemy == victim.Enemy))
             {
+                if (buff.HealPercent > 0)
+                {
+                    var maxHp = MaxHpOf(ally);
+                    var heal = Math.Min(maxHp - ally.Hp, maxHp * buff.HealPercent / 100);
+                    if (heal > 0)
+                    {
+                        ally.Hp += heal;
+                        resources.Add(ResourceInfo(ally, AtBonusSkill, heal, 0, 0));
+                    }
+                }
                 var cpBefore = ally.Cp;
                 if (buff.Cp > 0) ally.Cp = Math.Min(ally.MaxCp, ally.Cp + buff.Cp);
                 foreach (var grant in buff.Statuses)
@@ -5886,6 +5915,42 @@ public sealed class OpeningBattleScript : IBattleScript
         frames.AddRange(_statuses.TickOwner(order));
         if (unit.Alive)
         {
+            // 回合结束时 CP 回复 (危险陷阱·改 128121-3 / 压制准备 129931-3): 按剩余回合递减，
+            // Turns < 0 为整场战斗。CP 变化作为 ResourceInfo 附在 225 上。
+            if (_turnEndCp.TryGetValue(order, out var turnEndList) && turnEndList.Count > 0)
+            {
+                var totalCp = 0;
+                var keep = new List<(int Cp, int Left)>();
+                foreach (var (cp, left) in turnEndList)
+                {
+                    if (left == 0) continue;
+                    totalCp += cp;
+                    if (left > 0) keep.Add((cp, left - 1));
+                    else keep.Add((cp, left));
+                }
+                _turnEndCp[order] = keep;
+                if (totalCp > 0)
+                {
+                    var beforeTurnCp = unit.Cp;
+                    unit.Cp = Math.Min(unit.MaxCp, unit.Cp + totalCp);
+                    if (unit.Cp != beforeTurnCp)
+                    {
+                        var turnInfos = new List<object>
+                        {
+                            ResourceInfo(unit, AtBonusSkill, 0, 0, unit.Cp - beforeTurnCp),
+                        };
+                        if (mergeHits is not null) mergeHits.AddRange(turnInfos);
+                        else
+                        {
+                            frames.Add(new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CAttack,
+                                Json: [JsonSerializer.Serialize(TileOf(unit))]));
+                            frames.Add(new(RpcChannels.S2C_PlayerBattle, BattleChannel.S2CSkillPolling,
+                                SintArgs: [4],
+                                Json: [JsonSerializer.Serialize(turnInfos), "[]"]));
+                        }
+                    }
+                }
+            }
             // 傀儡的守护: a buff proc'd during this unit's own action is applied after its countdown
             // so the 1-turn package survives into the next owner turn (same shape as 武之至極).
             if (_procBuffPending.Remove(order) && _procBuff.TryGetValue(order, out var procBuff))
@@ -6127,6 +6192,9 @@ public sealed class OpeningBattleScript : IBattleScript
             .Select(status => BattlePassiveEffects.OnHurtHealOf(status.Id))
             .DefaultIfEmpty(0).Max();
         var partyBuff = BattlePassiveEffects.OnHurtPartyBuffOf(skillId);
+        var hurtSelf = BattlePassiveEffects.HurtSelfOf(skillId);
+        var killReward = BattlePassiveEffects.KillRewardOf(skillId);
+        var turnEndCp = BattlePassiveEffects.TurnEndCpOf(skillId);
         var fineFight = BattlePassiveEffects.FineFightOf(skillId);
         var featherChance = BattlePassiveEffects.FeatherOnHitOf(skillId);
         var wuxiang = BattlePassiveEffects.WuxiangOf(skillId);
@@ -6158,7 +6226,8 @@ public sealed class OpeningBattleScript : IBattleScript
         var rakshasa = BattlePassiveEffects.RakshasaOf(skillId);
         var valkyrie = BattlePassiveEffects.ValkyrieOf(skillId);
         var fiePassive = BattlePassiveEffects.FiePassiveOf(skillId);
-        if (rule is null && heal <= 0 && partyBuff is null && fineFight is null &&
+        if (rule is null && heal <= 0 && partyBuff is null && hurtSelf is null &&
+            killReward is null && turnEndCp is null && fineFight is null &&
             featherChance <= 0 && wuxiang is null && tieqi is null && onAttackHit is null &&
             aegisEye is null && majuan is null && threshold is null && struggle is null &&
             zeroDrive is null && ensemble is null && onHitDebuff is null && windFang is null &&
@@ -6178,6 +6247,14 @@ public sealed class OpeningBattleScript : IBattleScript
                 _onHurtHeal[recipient.Order] = _onHurtHeal.GetValueOrDefault(recipient.Order) + heal;
             if (partyBuff is not null)
                 _onHurtPartyBuff[recipient.Order] = partyBuff;
+            if (hurtSelf is not null) _hurtSelf[recipient.Order] = hurtSelf;
+            if (killReward is not null) _killReward[recipient.Order] = killReward;
+            if (turnEndCp is not null)
+            {
+                if (!_turnEndCp.TryGetValue(recipient.Order, out var turnEndList))
+                    _turnEndCp[recipient.Order] = turnEndList = [];
+                turnEndList.Add((turnEndCp.Cp, turnEndCp.Turns > 0 ? turnEndCp.Turns : -1));
+            }
             if (fineFight is not null)
                 _fineFight[recipient.Order] = fineFight;
             if (featherChance > 0)
@@ -6621,6 +6698,23 @@ public sealed class OpeningBattleScript : IBattleScript
     /// The resources ride the same 225 as the hit (ResourceInfo) so the HUD refreshes; the kill
     /// count is per victim that was alive before this beat and is not now.
     /// </summary>
+    /// <summary>击杀敌人时 CP 奖励 (过激杀戮·改/EX 134101-3): 普攻/战技击杀每个敌人给 CP。</summary>
+    private void ApplyPassiveKillRewards(Unit unit, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> wasAlive, BattleTiming.Skill skill, List<object> resources)
+    {
+        if (!unit.Alive || !_killReward.TryGetValue(unit.Order, out var rule) || rule.Cp <= 0) return;
+        var kills = 0;
+        for (var i = 0; i < victims.Count; i++)
+            if (wasAlive[i] && !victims[i].Alive) kills++;
+        if (kills == 0) return;
+        if (!rule.SkillTypes.Contains(ClientSkillType(skill.SubType))) return;
+        if (rule.Chance is > 0 and < 100 && Rng.Next(100) >= rule.Chance) return;
+        var before = unit.Cp;
+        unit.Cp = Math.Min(unit.MaxCp, unit.Cp + rule.Cp * kills);
+        if (unit.Cp != before)
+            resources.Add(ResourceInfo(unit, AtBonusSkill, 0, 0, unit.Cp - before));
+    }
+
     private void MasterQuartzKillRewards(Unit unit, IReadOnlyList<Unit> victims,
         IReadOnlyList<bool> wasAlive, BattleTiming.Skill skill, List<object> resources)
     {
