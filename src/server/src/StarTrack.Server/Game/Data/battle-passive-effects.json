@@ -2784,6 +2784,198 @@
    "reduce": 3,
    "spd": 3,
    "source": "CN text 120783: 击伤敌人时自身伤害+15%、减伤+3%、SPD+3，最高3层"
+  },
+  "127721": {
+   "max_stacks": 3,
+   "damage": 4,
+   "reduce": 0,
+   "spd": 4,
+   "party": true,
+   "skill_types": [
+    2
+   ],
+   "spd_percent": true,
+   "source": "CN text 127721: 使用战技击伤敌人时我方全体伤害+4%、SPD+4%，最多3次"
+  },
+  "127722": {
+   "max_stacks": 3,
+   "damage": 7,
+   "reduce": 0,
+   "spd": 7,
+   "party": true,
+   "skill_types": [
+    2
+   ],
+   "spd_percent": true,
+   "source": "CN text 127722: 使用战技击伤敌人时我方全体伤害+7%、SPD+7%，最多3次"
+  },
+  "127723": {
+   "max_stacks": 3,
+   "damage": 10,
+   "reduce": 0,
+   "spd": 10,
+   "party": true,
+   "skill_types": [
+    2
+   ],
+   "spd_percent": true,
+   "source": "CN text 127723: 使用战技击伤敌人时我方全体伤害+10%、SPD+10%，最多3次"
+  }
+ },
+ "hp_above_buff": {
+  "121731": {
+   "threshold": 90,
+   "statuses": [
+    {
+     "id": 7532,
+     "params": [
+      0,
+      2,
+      4
+     ]
+    },
+    {
+     "id": 7501,
+     "params": [
+      0,
+      7,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 121731: HP90%以上的加护 (战技延迟-4%、对幻属性伤害+25%)"
+  },
+  "121732": {
+   "threshold": 80,
+   "statuses": [
+    {
+     "id": 7532,
+     "params": [
+      0,
+      2,
+      7
+     ]
+    },
+    {
+     "id": 7501,
+     "params": [
+      0,
+      7,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 121732: HP80%以上的加护 (战技延迟-7%、对幻属性伤害+25%)"
+  },
+  "121733": {
+   "threshold": 70,
+   "statuses": [
+    {
+     "id": 7532,
+     "params": [
+      0,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 7501,
+     "params": [
+      0,
+      7,
+      25
+     ]
+    }
+   ],
+   "source": "CN text 121733: HP70%以上的加护 (战技延迟-10%、对幻属性伤害+25%)"
+  },
+  "122351": {
+   "threshold": 100,
+   "statuses": [
+    {
+     "id": 724,
+     "params": [
+      0,
+      0,
+      0,
+      10,
+      10
+     ]
+    },
+    {
+     "id": 200010039,
+     "params": [
+      0,
+      1,
+      20
+     ]
+    }
+   ],
+   "source": "CN text 122351: HP100%时集中 伤害+10%、DEX+20"
+  },
+  "122352": {
+   "threshold": 100,
+   "statuses": [
+    {
+     "id": 724,
+     "params": [
+      0,
+      0,
+      0,
+      20,
+      20
+     ]
+    },
+    {
+     "id": 200010039,
+     "params": [
+      0,
+      1,
+      25
+     ]
+    },
+    {
+     "id": 9238,
+     "params": [
+      0,
+      1,
+      1
+     ]
+    }
+   ],
+   "source": "CN text 122352: HP100%时集中 伤害+20%、DEX+25、MOV+1"
+  },
+  "122353": {
+   "threshold": 100,
+   "statuses": [
+    {
+     "id": 724,
+     "params": [
+      0,
+      0,
+      0,
+      30,
+      30
+     ]
+    },
+    {
+     "id": 200010039,
+     "params": [
+      0,
+      1,
+      30
+     ]
+    },
+    {
+     "id": 9238,
+     "params": [
+      0,
+      1,
+      2
+     ]
+    }
+   ],
+   "source": "CN text 122353: HP100%时集中 伤害+30%、DEX+30、MOV+2"
   }
  },
  "ward_reward": {
@@ -4021,6 +4213,132 @@
     }
    ],
    "source": "CN text 162283: 使用战技击伤敌人50%概率给予寒霜2回合"
+  },
+  "121901": {
+   "chance": 50,
+   "skill_types": [
+    1,
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 104,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 105,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "source": "CN text 121901: 击伤敌人时50%概率触发封技/封魔1回合"
+  },
+  "121902": {
+   "chance": 50,
+   "skill_types": [
+    1,
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 104,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 105,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "source": "CN text 121902: 击伤敌人时50%概率触发封技/封魔1回合"
+  },
+  "121903": {
+   "chance": 50,
+   "skill_types": [
+    1,
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 104,
+     "params": [
+      1
+     ]
+    },
+    {
+     "id": 105,
+     "params": [
+      1
+     ]
+    }
+   ],
+   "source": "CN text 121903: 击伤敌人时50%概率触发封技/封魔1回合"
+  },
+  "221821": {
+   "chance": 100,
+   "skill_types": [
+    1,
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 200010124,
+     "params": [
+      2,
+      1,
+      15
+     ]
+    }
+   ],
+   "source": "CN text 221821: 击伤敌人时给予敌方受到伤害+15%持续2回合"
+  },
+  "221822": {
+   "chance": 100,
+   "skill_types": [
+    1,
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 200010124,
+     "params": [
+      2,
+      1,
+      15
+     ]
+    }
+   ],
+   "source": "CN text 221822: 击伤敌人时给予敌方受到伤害+15%持续2回合"
+  },
+  "221823": {
+   "chance": 100,
+   "skill_types": [
+    1,
+    2,
+    3
+   ],
+   "statuses": [
+    {
+     "id": 200010124,
+     "params": [
+      2,
+      1,
+      15
+     ]
+    }
+   ],
+   "source": "CN text 221823: 击伤敌人时给予敌方受到伤害+15%持续2回合"
   }
  },
  "on_damaged_dispel": [

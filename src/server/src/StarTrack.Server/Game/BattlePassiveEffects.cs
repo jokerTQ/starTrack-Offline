@@ -97,6 +97,15 @@ public static class BattlePassiveEffects
         [property: JsonPropertyName("damage")] int Damage,
         [property: JsonPropertyName("reduce")] int Reduce,
         [property: JsonPropertyName("spd")] int Spd,
+        [property: JsonPropertyName("source")] string Source,
+        [property: JsonPropertyName("party")] bool Party = false,
+        [property: JsonPropertyName("skill_types")] IReadOnlyList<int>? SkillTypes = null,
+        [property: JsonPropertyName("spd_percent")] bool SpdPercent = false);
+
+    /// <summary>HP 在阈值以上时获得的状态 (荣耀之盾·改 加护 / 力学研究 集中).</summary>
+    public sealed record HpAboveBuffRule(
+        [property: JsonPropertyName("threshold")] int Threshold,
+        [property: JsonPropertyName("statuses")] IReadOnlyList<StatusGrant> Statuses,
         [property: JsonPropertyName("source")] string Source);
 
     /// <summary>物理免疫盾被消耗时给予我方全体的奖励 (战鬼体魄·改).</summary>
@@ -455,6 +464,9 @@ public static class BattlePassiveEffects
         [JsonPropertyName("damage_stack")]
         public Dictionary<string, DamageStackRule> DamageStack { get; init; } = new();
 
+        [JsonPropertyName("hp_above_buff")]
+        public Dictionary<string, HpAboveBuffRule> HpAboveBuff { get; init; } = new();
+
         [JsonPropertyName("ward_reward")]
         public Dictionary<string, WardRewardRule> WardReward { get; init; } = new();
 
@@ -607,6 +619,8 @@ public static class BattlePassiveEffects
         Loaded.TurnEndCp.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DamageStackRule> DamageStackTable =
         Loaded.DamageStack.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, HpAboveBuffRule> HpAboveBuffTable =
+        Loaded.HpAboveBuff.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, WardRewardRule> WardRewardTable =
         Loaded.WardReward.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, CraftDelayRefresh> CraftDelayTable =
@@ -757,6 +771,9 @@ public static class BattlePassiveEffects
 
     public static DamageStackRule? DamageStackOf(int skillId) =>
         DamageStackTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static HpAboveBuffRule? HpAboveBuffOf(int skillId) =>
+        HpAboveBuffTable.TryGetValue(skillId, out var effect) ? effect : null;
 
     public static WardRewardRule? WardRewardOf(int skillId) =>
         WardRewardTable.TryGetValue(skillId, out var effect) ? effect : null;

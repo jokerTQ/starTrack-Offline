@@ -221,6 +221,7 @@ public sealed class OpeningBattleScript : IBattleScript
     private readonly Dictionary<int, BattlePassiveEffects.DamageStackRule> _damageStack = [];
     private readonly Dictionary<int, int> _damageStackCount = [];
     private readonly Dictionary<int, BattlePassiveEffects.WardRewardRule> _wardReward = [];
+    private readonly Dictionary<int, List<(int Skill, BattlePassiveEffects.HpAboveBuffRule Rule, bool Active)>> _hpAboveBuffs = [];
     private readonly Dictionary<int, BattlePassiveEffects.FineFight> _fineFight = [];
     private readonly Dictionary<int, int> _featherOnHit = [];
     private readonly Dictionary<int, BattlePassiveEffects.Wuxiang> _wuxiang = [];
@@ -234,7 +235,7 @@ public sealed class OpeningBattleScript : IBattleScript
     private readonly HashSet<int> _struggleResult = [];
     private readonly Dictionary<int, BattlePassiveEffects.ZeroDrive> _zeroDrive = [];
     private readonly Dictionary<int, BattlePassiveEffects.Ensemble> _ensemble = [];
-    private readonly Dictionary<int, BattlePassiveEffects.OnHitDebuff> _onHitDebuff = [];
+    private readonly Dictionary<int, List<BattlePassiveEffects.OnHitDebuff>> _onHitDebuff = [];
     private readonly Dictionary<int, BattlePassiveEffects.WindFang> _windFang = [];
     private readonly Dictionary<int, IReadOnlyList<BattlePassiveEffects.NamedAfterSkillRule>> _namedAfterSkill = [];
     private readonly Dictionary<int, BattlePassiveEffects.AzureBlade> _azureBlade = [];
@@ -549,6 +550,7 @@ public sealed class OpeningBattleScript : IBattleScript
         _damageStack.Clear();
         _damageStackCount.Clear();
         _wardReward.Clear();
+        _hpAboveBuffs.Clear();
         _fineFight.Clear();
         _featherOnHit.Clear();
         _wuxiang.Clear();
@@ -659,6 +661,7 @@ public sealed class OpeningBattleScript : IBattleScript
         ApplyMasterQuartzHeals();
         // A unit that opens below its 丽刃 threshold still activates the form.
         ApplyThresholdFormPassives(_opening);
+        SyncHpAboveBuffs(_opening);
         foreach (var unit in _units.Where(candidate => candidate.Alive))
         {
             SyncBailianState(unit, _opening);
@@ -2642,6 +2645,7 @@ public sealed class OpeningBattleScript : IBattleScript
         // Crisis/heavy-wound checks run after every HP change this beat made and before the Hit
         // payloads are written, so a buff the victim just gained is in the same role_update.
         ApplyThresholdFormPassives(landed);
+        SyncHpAboveBuffs(landed);
         var mqResources = MasterQuartzHpTriggers(landed);
         MasterQuartzKillRewards(unit, victims, wasAlive, skill, mqResources);
         ApplyPassiveKillRewards(unit, victims, wasAlive, skill, mqResources);
@@ -2704,7 +2708,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(ApplyAfterUseParty(unit, skill, itemUse, landed));
         hits.AddRange(ApplyAttackCraftParty(unit, skill, victims, hitFlags, damage, landed));
         ApplyPartyPursuitGrant(unit, skill, victims, hitFlags, damage, landed);
-        ApplyDamageStack(unit, victims, hitFlags, damage, landed);
+        ApplyDamageStack(unit, skill, victims, hitFlags, damage, landed);
         // A beaten unit that carries a 自爆 row (death_trigger: 熔岩软体兽's 20001, the sweepers'
         // 5018/5022, the bomb frogs' 3616/4071) explodes: the blast belongs to the killing blow,
         // never to the AI's action pool. It rides this same polling because the client only marks a
@@ -3082,17 +3086,20 @@ public sealed class OpeningBattleScript : IBattleScript
         // 音乐才子 (162521-3): craft/art damage has 20/35/50% chance to stamp 幻梦 (9957+9958) 2 turns.
         if (hostile && hit && !guard && !immune && !reflect && victimUnit.Alive &&
             damage[index] > 0 && cast.Formula == 0 &&
-            _onHitDebuff.TryGetValue(source.Order, out var debuffRule) &&
-            debuffRule.SkillTypes.Contains(ClientSkillType(cast.SubType)) &&
-            (debuffRule.Chance >= 100 || Rng.Next(100) < debuffRule.Chance))
+            _onHitDebuff.TryGetValue(source.Order, out var debuffRules))
         {
-            foreach (var grant in debuffRule.Statuses)
+            foreach (var debuffRule in debuffRules)
             {
-                var appliedDebuff = _statuses.TryApply(victimUnit.Order,
-                    BuildStatus(grant.Id, grant.Params), source.Order, 0, Rng);
-                landed.AddRange(appliedDebuff.Replies);
-                if (appliedDebuff.Applied)
-                    landedHere.Add(BuildStatus(grant.Id, grant.Params));
+                if (!debuffRule.SkillTypes.Contains(ClientSkillType(cast.SubType))) continue;
+                if (debuffRule.Chance is > 0 and < 100 && Rng.Next(100) >= debuffRule.Chance) continue;
+                foreach (var grant in debuffRule.Statuses)
+                {
+                    var appliedDebuff = _statuses.TryApply(victimUnit.Order,
+                        BuildStatus(grant.Id, grant.Params), source.Order, 0, Rng);
+                    landed.AddRange(appliedDebuff.Replies);
+                    if (appliedDebuff.Applied)
+                        landedHere.Add(BuildStatus(grant.Id, grant.Params));
+                }
             }
         }
         // Master quartz's on-hit pair, after the skill's own statuses: the heavy-wound
@@ -3867,11 +3874,13 @@ public sealed class OpeningBattleScript : IBattleScript
         }
     }
 
-    /// <summary>冬季协奏曲·改/EX: 击伤敌人后自身叠加伤害/减伤/SPD 状态，最高 N 层。</summary>
-    private void ApplyDamageStack(Unit unit, IReadOnlyList<Unit> victims,
+    /// <summary>冬季协奏曲·改/EX / 式神的庇护·改: 击伤敌人后叠加伤害/减伤/SPD 状态，最高 N 层。</summary>
+    private void ApplyDamageStack(Unit unit, BattleTiming.Skill skill, IReadOnlyList<Unit> victims,
         IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage, List<SyncChannels.Reply> landed)
     {
         if (!unit.Alive || !_damageStack.TryGetValue(unit.Order, out var rule)) return;
+        if (rule.SkillTypes is { Count: > 0 } &&
+            !rule.SkillTypes.Contains(ClientSkillType(skill.SubType))) return;
         var landedHit = false;
         for (var i = 0; i < victims.Count; i++)
             if (hitFlags[i] && damage[i] > 0 && IsHostile(unit, victims[i]))
@@ -3885,15 +3894,48 @@ public sealed class OpeningBattleScript : IBattleScript
         var damageBonus = rule.Damage * next;
         var reduce = rule.Reduce * next;
         var spd = rule.Spd * next;
-        if (damageBonus > 0)
-            landed.AddRange(_statuses.Apply(unit.Order,
-                BuildStatus(724, [0, 0, 0, damageBonus, damageBonus]), unit.Order));
-        if (reduce > 0)
-            landed.AddRange(_statuses.Apply(unit.Order,
-                BuildStatus(8080, [0, 1, reduce]), unit.Order));
-        if (spd > 0)
-            landed.AddRange(_statuses.Apply(unit.Order,
-                BuildStatus(200010150, [0, 1, spd]), unit.Order));
+        var targets = rule.Party
+            ? _units.Where(other => other.Alive && other.Enemy == unit.Enemy).ToList()
+            : [unit];
+        foreach (var target in targets)
+        {
+            if (damageBonus > 0)
+                landed.AddRange(_statuses.Apply(target.Order,
+                    BuildStatus(724, [0, 0, 0, damageBonus, damageBonus]), unit.Order));
+            if (reduce > 0)
+                landed.AddRange(_statuses.Apply(target.Order,
+                    BuildStatus(8080, [0, 1, reduce]), unit.Order));
+            if (spd > 0)
+                landed.AddRange(_statuses.Apply(target.Order,
+                    rule.SpdPercent
+                        ? BuildStatus(41535, [0, 2, spd])
+                        : BuildStatus(200010150, [0, 1, spd]), unit.Order));
+        }
+    }
+
+    /// <summary>HP 阈值以上状态 (荣耀之盾·改 加护 / 力学研究 集中): 过线时应用，掉线时移除。</summary>
+    private void SyncHpAboveBuffs(List<SyncChannels.Reply> frames)
+    {
+        if (_hpAboveBuffs.Count == 0) return;
+        foreach (var unit in _units.Where(candidate => candidate.Alive))
+        {
+            if (!_hpAboveBuffs.TryGetValue(unit.Order, out var entries)) continue;
+            var maxHp = MaxHpOf(unit);
+            for (var i = 0; i < entries.Count; i++)
+            {
+                var (skillId, rule, active) = entries[i];
+                var should = maxHp > 0 && (long)unit.Hp * 100 >= (long)rule.Threshold * maxHp;
+                if (should == active) continue;
+                entries[i] = (skillId, rule, should);
+                if (should)
+                    foreach (var grant in rule.Statuses)
+                        frames.AddRange(_statuses.Apply(unit.Order,
+                            BuildStatus(grant.Id, grant.Params), unit.Order));
+                else
+                    foreach (var grant in rule.Statuses)
+                        frames.AddRange(_statuses.RemoveStatus(unit.Order, grant.Id));
+            }
+        }
     }
 
     private List<object> OnHurtPartyBuffHits(IReadOnlyList<Unit> victims, IReadOnlyList<bool> wasAlive,
@@ -6102,6 +6144,7 @@ public sealed class OpeningBattleScript : IBattleScript
         frames.AddRange(_statuses.TickOwner(order));
         if (unit.Alive)
         {
+            SyncHpAboveBuffs(frames);
             // 回合结束时 CP 回复 (危险陷阱·改 128121-3 / 压制准备 129931-3): 按剩余回合递减，
             // Turns < 0 为整场战斗。CP 变化作为 ResourceInfo 附在 225 上。
             if (_turnEndCp.TryGetValue(order, out var turnEndList) && turnEndList.Count > 0)
@@ -6389,6 +6432,7 @@ public sealed class OpeningBattleScript : IBattleScript
         var killReward = BattlePassiveEffects.KillRewardOf(skillId);
         var turnEndCp = BattlePassiveEffects.TurnEndCpOf(skillId);
         var damageStack = BattlePassiveEffects.DamageStackOf(skillId);
+        var hpAboveBuff = BattlePassiveEffects.HpAboveBuffOf(skillId);
         var wardReward = BattlePassiveEffects.WardRewardOf(skillId);
         var fineFight = BattlePassiveEffects.FineFightOf(skillId);
         var featherChance = BattlePassiveEffects.FeatherOnHitOf(skillId);
@@ -6423,8 +6467,8 @@ public sealed class OpeningBattleScript : IBattleScript
         var valkyrie = BattlePassiveEffects.ValkyrieOf(skillId);
         var fiePassive = BattlePassiveEffects.FiePassiveOf(skillId);
         if (rule is null && extraImmunities is null && heal <= 0 && partyBuff is null && hurtSelf is null &&
-            killReward is null && turnEndCp is null && damageStack is null && wardReward is null &&
-            fineFight is null &&
+            killReward is null && turnEndCp is null && damageStack is null && hpAboveBuff is null &&
+            wardReward is null && fineFight is null &&
             featherChance <= 0 && wuxiang is null && tieqi is null && onAttackHit is null &&
             aegisEye is null && majuan is null && threshold is null && struggle is null &&
             zeroDrive is null && ensemble is null && onHitDebuff is null && windFang is null &&
@@ -6456,6 +6500,13 @@ public sealed class OpeningBattleScript : IBattleScript
                 turnEndList.Add((turnEndCp.Cp, turnEndCp.Turns > 0 ? turnEndCp.Turns : -1));
             }
             if (damageStack is not null) _damageStack[recipient.Order] = damageStack;
+            if (hpAboveBuff is not null)
+            {
+                if (!_hpAboveBuffs.TryGetValue(recipient.Order, out var hpAboveList))
+                    _hpAboveBuffs[recipient.Order] = hpAboveList = [];
+                if (!hpAboveList.Any(entry => entry.Skill == skillId))
+                    hpAboveList.Add((skillId, hpAboveBuff, false));
+            }
             if (wardReward is not null) _wardReward[recipient.Order] = wardReward;
             if (fineFight is not null)
                 _fineFight[recipient.Order] = fineFight;
@@ -6476,7 +6527,12 @@ public sealed class OpeningBattleScript : IBattleScript
             if (struggle is not null) _struggle[recipient.Order] = struggle;
             if (zeroDrive is not null) _zeroDrive[recipient.Order] = zeroDrive;
             if (ensemble is not null) _ensemble[recipient.Order] = ensemble;
-            if (onHitDebuff is not null) _onHitDebuff[recipient.Order] = onHitDebuff;
+            if (onHitDebuff is not null)
+            {
+                if (!_onHitDebuff.TryGetValue(recipient.Order, out var debuffList))
+                    _onHitDebuff[recipient.Order] = debuffList = [];
+                debuffList.Add(onHitDebuff);
+            }
             if (windFang is not null) _windFang[source.Order] = windFang;
             if (namedAfter is not null) _namedAfterSkill[recipient.Order] = namedAfter;
             if (azureBlade is not null) _azureBlade[recipient.Order] = azureBlade;
