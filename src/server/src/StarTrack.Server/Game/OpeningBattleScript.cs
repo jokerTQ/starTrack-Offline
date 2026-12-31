@@ -225,6 +225,10 @@ public sealed class OpeningBattleScript : IBattleScript
     private readonly Dictionary<int, (int Cp, int Left)> _aegisEyeCp = [];
     private readonly Dictionary<int, int> _wardRewardCount = [];
     private readonly Dictionary<int, BattlePassiveEffects.CraftFearRule> _craftFear = [];
+    private readonly Dictionary<int, BattlePassiveEffects.DualProcRule> _dualProc = [];
+    private readonly HashSet<int> _dualProcPending = [];
+    private readonly Dictionary<int, List<BattlePassiveEffects.PreSkillSelfRule>> _preSkillSelf = [];
+    private readonly Dictionary<int, BattlePassiveEffects.WindScytheRule> _windScythe = [];
     private readonly Dictionary<int, BattlePassiveEffects.FineFight> _fineFight = [];
     private readonly Dictionary<int, int> _featherOnHit = [];
     private readonly Dictionary<int, BattlePassiveEffects.Wuxiang> _wuxiang = [];
@@ -557,6 +561,10 @@ public sealed class OpeningBattleScript : IBattleScript
         _aegisEyeCp.Clear();
         _wardRewardCount.Clear();
         _craftFear.Clear();
+        _dualProc.Clear();
+        _dualProcPending.Clear();
+        _preSkillSelf.Clear();
+        _windScythe.Clear();
         _fineFight.Clear();
         _featherOnHit.Clear();
         _wuxiang.Clear();
@@ -1952,6 +1960,11 @@ public sealed class OpeningBattleScript : IBattleScript
                 (tieqi.Chance >= 100 || Rng.Next(100) < tieqi.Chance))
                 _tieqiPending.Add(unit.Order);
         }
+        if (_preSkillSelf.TryGetValue(unit.Order, out var preRules))
+            foreach (var rule in preRules)
+                if (rule.TriggerSkills.Contains(skill.Id))
+                    frames.AddRange(_statuses.Apply(unit.Order,
+                        BuildStatus(rule.Status, rule.Params), unit.Order));
         return frames;
     }
 
@@ -2658,6 +2671,8 @@ public sealed class OpeningBattleScript : IBattleScript
         var onHurtBuffs = OnHurtPartyBuffHits(victims, wasAlive, hitFlags, damage, landed);
         var wardRewards = new List<object>();
         ApplyWardRewards(victims, immunes, magic, landed, wardRewards);
+        var dualProcResources = new List<object>();
+        ApplyDualProc(unit, skill, victims, hitFlags, damage, landed, dualProcResources);
         // Crisis/heavy-wound checks run after every HP change this beat made and before the Hit
         // payloads are written, so a buff the victim just gained is in the same role_update.
         ApplyThresholdFormPassives(landed);
@@ -2698,6 +2713,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(onHurtHeals);
         hits.AddRange(onHurtBuffs);
         hits.AddRange(wardRewards);
+        hits.AddRange(dualProcResources);
         // A missed physical beat opens the defender's 反击 window. The counter is a second
         // BattleAttackInfo in this same polling, not a second S2CAttack: HandleAttack replaces the
         // client's BattleCmd on every 203, so a separate counter 203 would drop the main swing's
@@ -2716,6 +2732,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(BladeFlashHits(unit, victims, damage, hitFlags, skill, landed));
         hits.AddRange(FiePursuitHits(unit, victims, hitFlags, skill, landed));
         hits.AddRange(PartyPursuitHits(unit, victims, hitFlags, skill, landed));
+        hits.AddRange(WindScytheHits(unit, victims, hitFlags, damage, skill, landed));
         // バーニングスピリット (165311-3): after フレアネスハート, other allies get the same
         // STR/DEF/craft-damage/CP buffs for 5 turns.
         hits.AddRange(AfterSkillPartyResources(unit, skill, landed));
@@ -2854,6 +2871,20 @@ public sealed class OpeningBattleScript : IBattleScript
         // 剣術の心得 III / 妹の務め III: a magic hit that triggers 战斗不能回避 cleanses the
         // target, grants AT DOWN immunity/1 turn and refreshes 2 charges / 3 turns.
         ApplyDeathGuardRider(victim, frames, magicAttack);
+        // 魔术帷帐·改: 免死后解除全状态异常、伤害减免 N% 1回合；Lv3 另获1回合延迟免疫.
+        if (victim.Member.PassiveSkills.Select(BattlePassiveEffects.DeathWardRiderOf)
+                .FirstOrDefault(rider => rider is not null) is { } wardRider)
+        {
+            if (wardRider.Cleanse)
+                frames.AddRange(_statuses.RemoveCases(victim.Order,
+                    [.. BattleTiming.CleanseCasesOf("all")]));
+            if (wardRider.Reduce > 0)
+                frames.AddRange(_statuses.Apply(victim.Order,
+                    BuildStatus(8080, [wardRider.Turns, 1, wardRider.Reduce]), victim.Order));
+            if (wardRider.DelayImmunityTurns > 0)
+                _statuses.AddTimedImmunity(victim.Order, [BattleStatuses.Case.GainDelay],
+                    wardRider.DelayImmunityTurns);
+        }
         return save;
     }
 
@@ -3975,6 +4006,124 @@ public sealed class OpeningBattleScript : IBattleScript
         }
     }
 
+    /// <summary>白色情人节·罗伊德 热血·EX: 普攻/战技击伤敌人时分开判定迷恋(嘲讽+敌CP-20)与迷人(减伤/SPD).</summary>
+    private void ApplyDualProc(Unit unit, BattleTiming.Skill skill, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage, List<SyncChannels.Reply> landed,
+        List<object> resources)
+    {
+        if (!unit.Alive || skill.Formula != 0 || !_dualProc.TryGetValue(unit.Order, out var rule)) return;
+        if (ClientSkillType(skill.SubType) is not (1 or 2)) return;
+        var targets = new List<Unit>();
+        for (var i = 0; i < victims.Count; i++)
+            if (hitFlags[i] && damage[i] > 0 && IsHostile(unit, victims[i]) && victims[i].Alive)
+                targets.Add(victims[i]);
+        if (targets.Count == 0) return;
+        if (rule.Chance >= 100 || Rng.Next(100) < rule.Chance)
+        {
+            foreach (var victim in targets)
+            {
+                landed.AddRange(_statuses.Apply(victim.Order,
+                    BuildStatus(rule.TauntStatus, [rule.TauntDuration]), unit.Order));
+                if (rule.EnemyCpLoss > 0)
+                {
+                    var before = victim.Cp;
+                    victim.Cp = Math.Max(0, victim.Cp - rule.EnemyCpLoss);
+                    if (victim.Cp != before)
+                        resources.Add(ResourceInfo(victim, AtBonusSkill, 0, 0, victim.Cp - before));
+                }
+            }
+        }
+        if (rule.Chance >= 100 || Rng.Next(100) < rule.Chance)
+            _dualProcPending.Add(unit.Order);
+    }
+
+    /// <summary>圣诞·亚妮拉丝 风招来: 战技击伤敌人时发动风之镰追击(力量取 STR/ATS 较高者)，并结算双方 CP。</summary>
+    private IReadOnlyList<object> WindScytheHits(Unit caster, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage, BattleTiming.Skill skill,
+        List<SyncChannels.Reply> landed)
+    {
+        if (!caster.Alive || skill.Formula != 0 || ClientSkillType(skill.SubType) != 2 ||
+            !_windScythe.TryGetValue(caster.Order, out var rule)) return [];
+        var targets = Enumerable.Range(0, victims.Count)
+            .Where(i => hitFlags[i] && damage[i] > 0 && victims[i].Alive && IsHostile(caster, victims[i]))
+            .ToList();
+        if (targets.Count == 0) return [];
+        var frames = new List<object>();
+        if (rule.CpGain > 0)
+        {
+            var before = caster.Cp;
+            caster.Cp = Math.Min(caster.MaxCp, caster.Cp + rule.CpGain);
+            if (caster.Cp != before)
+                frames.Add(ResourceInfo(caster, AtBonusSkill, 0, 0, caster.Cp - before));
+        }
+        if (rule.EnemyCpLoss > 0)
+        {
+            foreach (var index in targets)
+            {
+                var victim = victims[index];
+                var before = victim.Cp;
+                victim.Cp = Math.Max(0, victim.Cp - rule.EnemyCpLoss);
+                if (victim.Cp != before)
+                    frames.Add(ResourceInfo(victim, AtBonusSkill, 0, 0, victim.Cp - before));
+            }
+        }
+        if (rule.Chance > 0 && (rule.Chance >= 100 || Rng.Next(100) < rule.Chance))
+        {
+            var windSkill = BattleTiming.SkillOf(rule.Skill) ?? skill;
+            var attackStat = Math.Max(Effective(caster, "Str"), Effective(caster, "Ats"));
+            var magic = windSkill.AtkType == 1;
+            foreach (var index in targets)
+            {
+                var victim = victims[index];
+                var wasAlive = victim.Alive;
+                var shield = ShieldAgainst(caster, victim, windSkill, magic, false, false);
+                landed.AddRange(shield.Breaks);
+                var dealt = 0;
+                BattleStatuses.DeathWardSave? ward = null;
+                if (!shield.Immune && !shield.Reflect)
+                {
+                    dealt = DamageOf(caster, victim, windSkill, false, true, attackStat);
+                    if (dealt > 0)
+                    {
+                        var before = victim.Hp;
+                        ward = SurviveLethal(victim, dealt, landed);
+                        if (ward is null) victim.Hp = Math.Max(0, before - dealt);
+                        if (victim.Enemy) DamageDealt += before - victim.Hp;
+                        landed.AddRange(_statuses.RemoveCases(victim.Order, BattleStatuses.Case.Sleep));
+                        if (ward is not null)
+                        {
+                            RefreshRoyalOrderWardsOnTrigger(victim, landed);
+                            RefreshValkyrieOnWardTrigger(victim, landed);
+                        }
+                        if (ward is not null || !victim.Alive)
+                            StripEnemyDeathWardsOnAngelicaEvent(victim, landed);
+                    }
+                }
+                MasterQuartzKillRewards(caster, [victim], [wasAlive], windSkill, frames);
+                ApplyPassiveKillRewards(caster, [victim], [wasAlive], windSkill, frames);
+                var cancels = new bool[1];
+                var diffs = new int[1];
+                var diffsEp = new int[1];
+                var diffsCp = new int[1];
+                var showMobInfo = new bool[1];
+                var landedStatuses = new List<BattleTiming.Status>[1];
+                landedStatuses[0] = [];
+                if (ward is { } save) landedStatuses[0].AddRange(save.Statuses);
+                if (shield.Fx is { } flash) landedStatuses[0].Add(flash);
+                frames.Add(Hit(caster, [victim], [dealt], windSkill, false, [false], [true],
+                    cancels, diffs, diffsEp, diffsCp, [null], showMobInfo, [shield.Immune],
+                    [shield.Reflect], ResourceUpdate(caster), false, false, landedStatuses,
+                    mainSkill: false, score: dealt));
+                if (shield.Reflect)
+                    frames.AddRange(ReflectHits(caster, [victim], windSkill, [true],
+                        [shield.Reflected], dealt, landed));
+            }
+            ApplyThresholdFormPassives(landed);
+            frames.AddRange(MasterQuartzHpTriggers(landed));
+        }
+        return frames;
+    }
+
     /// <summary>HP 阈值以上状态 (荣耀之盾·改 加护 / 力学研究 集中): 过线时应用，掉线时移除。</summary>
     private void SyncHpAboveBuffs(List<SyncChannels.Reply> frames)
     {
@@ -4871,9 +5020,10 @@ public sealed class OpeningBattleScript : IBattleScript
     /// statuses on that unit leave them; the element multiplier is the victim's own row.
     /// </summary>
     private int DamageOf(Unit caster, Unit victim, BattleTiming.Skill skill, bool critical = false,
-        bool rollVariance = true)
+        bool rollVariance = true, int? attackOverride = null)
     {
-        var attack = skill.AtkType == 1 ? Effective(caster, "Ats") : Effective(caster, "Str");
+        var attack = attackOverride ??
+            (skill.AtkType == 1 ? Effective(caster, "Ats") : Effective(caster, "Str"));
         var resist = skill.DefType == 2 ? Effective(victim, "Adf") : Effective(victim, "Def");
         var element = BattleTiming.ElementPercent(victim.RoleId, skill.Element);
         // Ao's damage variance: ±(basic damage / 15), battle.py's PLAYER_DMG_RANDOM is the same
@@ -6284,6 +6434,11 @@ public sealed class OpeningBattleScript : IBattleScript
                 frames.AddRange(_statuses.Apply(unit.Order, BuildStatus(partyPursuitRule.Status,
                     [partyPursuitRule.Duration, partyPursuitRule.Power, partyPursuitRule.Chance,
                      partyPursuitRule.Element, partyPursuitRule.EnemyCpLoss]), unit.Order));
+            if (_dualProcPending.Remove(order) &&
+                _dualProc.TryGetValue(order, out var dualPending))
+                foreach (var grant in dualPending.SelfStatuses)
+                    frames.AddRange(_statuses.Apply(unit.Order,
+                        BuildStatus(grant.Id, grant.Params), unit.Order));
             if (_goldenRakshasaPending.Remove(order) &&
                 _rakshasa.TryGetValue(order, out var goldenRule))
                 foreach (var grant in goldenRule.GoldenStatuses)
@@ -6524,6 +6679,9 @@ public sealed class OpeningBattleScript : IBattleScript
         var hpAboveBuff = BattlePassiveEffects.HpAboveBuffOf(skillId);
         var wardReward = BattlePassiveEffects.WardRewardOf(skillId);
         var craftFear = BattlePassiveEffects.CraftFearOf(skillId);
+        var dualProc = BattlePassiveEffects.DualProcOf(skillId);
+        var preSkillSelf = BattlePassiveEffects.PreSkillSelfOf(skillId);
+        var windScythe = BattlePassiveEffects.WindScytheOf(skillId);
         var fineFight = BattlePassiveEffects.FineFightOf(skillId);
         var featherChance = BattlePassiveEffects.FeatherOnHitOf(skillId);
         var wuxiang = BattlePassiveEffects.WuxiangOf(skillId);
@@ -6558,7 +6716,8 @@ public sealed class OpeningBattleScript : IBattleScript
         var fiePassive = BattlePassiveEffects.FiePassiveOf(skillId);
         if (rule is null && extraImmunities is null && heal <= 0 && partyBuff is null && hurtSelf is null &&
             killReward is null && turnEndCp is null && damageStack is null && hpAboveBuff is null &&
-            wardReward is null && craftFear is null && fineFight is null &&
+            wardReward is null && craftFear is null && dualProc is null && preSkillSelf is null &&
+            windScythe is null && fineFight is null &&
             featherChance <= 0 && wuxiang is null && tieqi is null && onAttackHit is null &&
             aegisEye is null && majuan is null && threshold is null && struggle is null &&
             zeroDrive is null && ensemble is null && onHitDebuff is null && windFang is null &&
@@ -6599,6 +6758,14 @@ public sealed class OpeningBattleScript : IBattleScript
             }
             if (wardReward is not null) _wardReward[recipient.Order] = wardReward;
             if (craftFear is not null) _craftFear[recipient.Order] = craftFear;
+            if (dualProc is not null) _dualProc[recipient.Order] = dualProc;
+            if (preSkillSelf is not null)
+            {
+                if (!_preSkillSelf.TryGetValue(recipient.Order, out var preList))
+                    _preSkillSelf[recipient.Order] = preList = [];
+                preList.Add(preSkillSelf);
+            }
+            if (windScythe is not null) _windScythe[recipient.Order] = windScythe;
             if (fineFight is not null)
                 _fineFight[recipient.Order] = fineFight;
             if (featherChance > 0)

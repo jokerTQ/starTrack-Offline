@@ -3092,6 +3092,215 @@
    "source": "CN text 160136: 使用战技时敌方全体50%概率恐怖2回合(CP消耗+10、回合结束CP-20)"
   }
  },
+ "dual_proc": {
+  "200128371": {
+   "chance": 30,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "enemy_cp_loss": 20,
+   "self_statuses": [
+    {
+     "id": 8080,
+     "params": [
+      1,
+      1,
+      30
+     ]
+    },
+    {
+     "id": 41535,
+     "params": [
+      1,
+      2,
+      15
+     ]
+    }
+   ],
+   "source": "CN text 200128371: 击伤敌人30%迷恋(嘲讽+敌CP-20)、30%迷人(减伤30%/SPD+15%)"
+  },
+  "200128372": {
+   "chance": 50,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "enemy_cp_loss": 20,
+   "self_statuses": [
+    {
+     "id": 8080,
+     "params": [
+      1,
+      1,
+      30
+     ]
+    },
+    {
+     "id": 41535,
+     "params": [
+      1,
+      2,
+      15
+     ]
+    }
+   ],
+   "source": "CN text 200128372: 击伤敌人50%迷恋(嘲讽+敌CP-20)、50%迷人(减伤30%/SPD+15%)"
+  },
+  "200128373": {
+   "chance": 70,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "enemy_cp_loss": 20,
+   "self_statuses": [
+    {
+     "id": 8080,
+     "params": [
+      1,
+      1,
+      70
+     ]
+    },
+    {
+     "id": 41535,
+     "params": [
+      1,
+      2,
+      15
+     ]
+    }
+   ],
+   "source": "CN text 200128373: 击伤敌人70%迷恋(嘲讽+敌CP-20)、70%迷人(减伤70%/SPD+15%)"
+  }
+ },
+ "pre_skill_self": {
+  "232231": {
+   "trigger_skills": [
+    132371,
+    132372
+   ],
+   "status": 9073,
+   "params": [
+    1,
+    4,
+    50
+   ],
+   "source": "CN text 232231: 幻月之舞EX 50%概率无视无效/反弹"
+  },
+  "232232": {
+   "trigger_skills": [
+    132371,
+    132372
+   ],
+   "status": 9073,
+   "params": [
+    1,
+    4,
+    75
+   ],
+   "source": "CN text 232232: 幻月之舞EX 75%概率无视无效/反弹"
+  },
+  "232233": {
+   "trigger_skills": [
+    132371,
+    132372
+   ],
+   "status": 9073,
+   "params": [
+    1,
+    4,
+    100
+   ],
+   "source": "CN text 232233: 幻月之舞EX 100%概率无视无效/反弹"
+  },
+  "200132221": {
+   "trigger_skills": [
+    132351,
+    132352,
+    132353,
+    132354
+   ],
+   "status": 9073,
+   "params": [
+    1,
+    4,
+    50
+   ],
+   "source": "CN text 200132221: 爆雷符EX 50%概率无视无效/反弹"
+  },
+  "200132222": {
+   "trigger_skills": [
+    132351,
+    132352,
+    132353,
+    132354
+   ],
+   "status": 9073,
+   "params": [
+    1,
+    4,
+    75
+   ],
+   "source": "CN text 200132222: 爆雷符EX 75%概率无视无效/反弹"
+  },
+  "200132223": {
+   "trigger_skills": [
+    132351,
+    132352,
+    132353,
+    132354
+   ],
+   "status": 9073,
+   "params": [
+    1,
+    4,
+    100
+   ],
+   "source": "CN text 200132223: 爆雷符EX 100%概率无视无效/反弹"
+  }
+ },
+ "wind_scythe": {
+  "124714": {
+   "chance": 20,
+   "cp_gain": 4,
+   "enemy_cp_loss": 4,
+   "skill": 221,
+   "source": "CN text 124714: 战技击伤敌人20%风之镰追击(STR/ATS较高*140%)，攻击者CP+4，敌CP-4"
+  },
+  "124715": {
+   "chance": 35,
+   "cp_gain": 7,
+   "enemy_cp_loss": 7,
+   "skill": 221,
+   "source": "CN text 124715: 战技击伤敌人35%风之镰追击(STR/ATS较高*140%)，攻击者CP+7，敌CP-7"
+  },
+  "124716": {
+   "chance": 50,
+   "cp_gain": 10,
+   "enemy_cp_loss": 10,
+   "skill": 221,
+   "source": "CN text 124716: 战技击伤敌人50%风之镰追击(STR/ATS较高*140%)，攻击者CP+10，敌CP-10"
+  }
+ },
+ "death_ward_rider": {
+  "127504": {
+   "cleanse": true,
+   "reduce": 30,
+   "turns": 1,
+   "delay_immunity_turns": 0,
+   "source": "CN text 127504: 免死后解除异常 + 伤害减免30% 1回合"
+  },
+  "127505": {
+   "cleanse": true,
+   "reduce": 50,
+   "turns": 1,
+   "delay_immunity_turns": 0,
+   "source": "CN text 127505: 免死后解除异常 + 伤害减免50% 1回合"
+  },
+  "127506": {
+   "cleanse": true,
+   "reduce": 100,
+   "turns": 1,
+   "delay_immunity_turns": 1,
+   "source": "CN text 127506: 免死后解除异常 + 伤害减免100% 1回合 + 延迟免疫1回合"
+  }
+ },
  "craft_delay_refresh": {
   "164461": {
    "status": 11379,

@@ -550,6 +550,16 @@ public sealed class BattleStatuses
     public sealed record ImmunityRule(int Chance, IReadOnlySet<int> Cases, IReadOnlySet<int> Statuses);
 
     private readonly Dictionary<int, List<ImmunityRule>> _immunities = [];
+    private readonly Dictionary<int, List<(IReadOnlySet<int> Cases, int Left)>> _timedImmunities = [];
+
+    /// <summary>临时状态异常免疫（按该单位自己的回合结算递减；免死触发后的延迟免疫等）。</summary>
+    public void AddTimedImmunity(int order, IEnumerable<int> cases, int turns)
+    {
+        if (turns <= 0) return;
+        if (!_timedImmunities.TryGetValue(order, out var list))
+            _timedImmunities[order] = list = [];
+        list.Add((cases.ToHashSet(), turns));
+    }
     private readonly List<(int Marker, HashSet<int> Cases)> _markerImmunities = [];
 
     /// <summary>
@@ -586,6 +596,9 @@ public sealed class BattleStatuses
             if (cases.Contains(status.Case) && _pools[order].Entries.Any(entry => entry.Id == marker))
                 return true;
         }
+        if (_timedImmunities.TryGetValue(order, out var timed))
+            foreach (var (cases, left) in timed)
+                if (left > 0 && cases.Contains(status.Case)) return true;
         if (!_immunities.TryGetValue(order, out var rules)) return false;
         foreach (var rule in rules)
         {
@@ -678,6 +691,12 @@ public sealed class BattleStatuses
         var before = holder.Entries.Count;
         holder.Entries.RemoveAll(entry => entry.Expired);
         if (holder.Entries.Count != before) replies.Add(Flags(order));
+        if (_timedImmunities.TryGetValue(order, out var timedList))
+        {
+            for (var i = 0; i < timedList.Count; i++)
+                timedList[i] = (timedList[i].Cases, timedList[i].Left - 1);
+            timedList.RemoveAll(entry => entry.Left <= 0);
+        }
         return replies;
     }
 

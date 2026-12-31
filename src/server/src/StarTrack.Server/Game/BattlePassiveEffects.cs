@@ -119,6 +119,38 @@ public static class BattlePassiveEffects
         [property: JsonPropertyName("stack_damage")] bool StackDamage = false,
         [property: JsonPropertyName("ally_shield")] int AllyShield = 0);
 
+    /// <summary>白色情人节·罗伊德 热血·EX: 普攻/战技击伤敌人时分开判定迷恋/迷人.</summary>
+    public sealed record DualProcRule(
+        [property: JsonPropertyName("chance")] int Chance,
+        [property: JsonPropertyName("taunt_status")] int TauntStatus,
+        [property: JsonPropertyName("taunt_duration")] int TauntDuration,
+        [property: JsonPropertyName("enemy_cp_loss")] int EnemyCpLoss,
+        [property: JsonPropertyName("self_statuses")] IReadOnlyList<StatusGrant> SelfStatuses,
+        [property: JsonPropertyName("source")] string Source);
+
+    /// <summary>使用指定战技前给自己施加临时状态 (舰长莉夏武器：爆雷符EX/幻月之舞EX 无视护盾概率).</summary>
+    public sealed record PreSkillSelfRule(
+        [property: JsonPropertyName("trigger_skills")] IReadOnlyList<int> TriggerSkills,
+        [property: JsonPropertyName("status")] int Status,
+        [property: JsonPropertyName("params")] IReadOnlyList<int> Params,
+        [property: JsonPropertyName("source")] string Source);
+
+    /// <summary>圣诞·亚妮拉丝 风招来: 战技击伤敌人时概率风之镰追击 + 攻击者 CP + 受击敌人 CP 减少.</summary>
+    public sealed record WindScytheRule(
+        [property: JsonPropertyName("chance")] int Chance,
+        [property: JsonPropertyName("cp_gain")] int CpGain,
+        [property: JsonPropertyName("enemy_cp_loss")] int EnemyCpLoss,
+        [property: JsonPropertyName("skill")] int Skill,
+        [property: JsonPropertyName("source")] string Source);
+
+    /// <summary>圣诞·肯帕雷拉 魔术帷帐·改: 免死触发后的解除异常/减伤/延迟免疫.</summary>
+    public sealed record DeathWardRiderRule(
+        [property: JsonPropertyName("cleanse")] bool Cleanse,
+        [property: JsonPropertyName("reduce")] int Reduce,
+        [property: JsonPropertyName("turns")] int Turns,
+        [property: JsonPropertyName("delay_immunity_turns")] int DelayImmunityTurns,
+        [property: JsonPropertyName("source")] string Source);
+
     /// <summary>使用战技时概率让敌方全体陷入恐怖 (魔界使者).</summary>
     public sealed record CraftFearRule(
         [property: JsonPropertyName("chance")] int Chance,
@@ -490,6 +522,18 @@ public static class BattlePassiveEffects
         [JsonPropertyName("craft_fear")]
         public Dictionary<string, CraftFearRule> CraftFear { get; init; } = new();
 
+        [JsonPropertyName("dual_proc")]
+        public Dictionary<string, DualProcRule> DualProc { get; init; } = new();
+
+        [JsonPropertyName("pre_skill_self")]
+        public Dictionary<string, PreSkillSelfRule> PreSkillSelf { get; init; } = new();
+
+        [JsonPropertyName("wind_scythe")]
+        public Dictionary<string, WindScytheRule> WindScythe { get; init; } = new();
+
+        [JsonPropertyName("death_ward_rider")]
+        public Dictionary<string, DeathWardRiderRule> DeathWardRider { get; init; } = new();
+
         [JsonPropertyName("craft_delay_refresh")]
         public Dictionary<string, CraftDelayRefresh> CraftDelayRefresh { get; init; } = new();
 
@@ -645,6 +689,14 @@ public static class BattlePassiveEffects
         Loaded.WardReward.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, CraftFearRule> CraftFearTable =
         Loaded.CraftFear.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, DualProcRule> DualProcTable =
+        Loaded.DualProc.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, PreSkillSelfRule> PreSkillSelfTable =
+        Loaded.PreSkillSelf.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, WindScytheRule> WindScytheTable =
+        Loaded.WindScythe.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, DeathWardRiderRule> DeathWardRiderTable =
+        Loaded.DeathWardRider.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, CraftDelayRefresh> CraftDelayTable =
         Loaded.CraftDelayRefresh.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DeathGuardTrigger> DeathGuardTriggerTable =
@@ -802,6 +854,18 @@ public static class BattlePassiveEffects
 
     public static CraftFearRule? CraftFearOf(int skillId) =>
         CraftFearTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static DualProcRule? DualProcOf(int skillId) =>
+        DualProcTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static PreSkillSelfRule? PreSkillSelfOf(int skillId) =>
+        PreSkillSelfTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static WindScytheRule? WindScytheOf(int skillId) =>
+        WindScytheTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static DeathWardRiderRule? DeathWardRiderOf(int skillId) =>
+        DeathWardRiderTable.TryGetValue(skillId, out var effect) ? effect : null;
 
     public static CraftDelayRefresh? CraftDelayRefreshOf(int skillId) =>
         CraftDelayTable.TryGetValue(skillId, out var effect) ? effect : null;
