@@ -3,6 +3,7 @@ rem StarTrack offline single-player one-click launcher:
 rem boot the Android emulator AVD (startrack64) when needed, then open com.bilibili.xzgj.offline.
 rem The single APK hosts its own local server, so no PC server is needed.
 rem Keep this file ASCII-only: cmd parses .bat in the system code page (cp936 here).
+rem Keep this file CRLF: cmd can fail to resolve call/goto labels in LF-only .bat files.
 rem Optional argument "check" prints the probed paths and current devices, then exits.
 setlocal EnableExtensions
 title StarTrack offline single-player
@@ -28,6 +29,16 @@ for %%E in (
   "C:\Android\sdk\emulator\emulator.exe"
   "%LOCALAPPDATA%\Android\Sdk\emulator\emulator.exe"
 ) do if not defined EMULATOR if exist "%%~E" set "EMULATOR=%%~E"
+
+rem aapt2 only reads APK versionCode for the auto-update check; it is optional (oldest build-tools
+rem layout still has it under build-tools\<ver>\aapt2.exe).
+set "AAPT2="
+for %%S in (
+  "E:\android-sdk"
+  "D:\Android\sdk"
+  "C:\Android\sdk"
+  "%LOCALAPPDATA%\Android\Sdk"
+) do if not defined AAPT2 if exist "%%~S\build-tools" for /d %%V in ("%%~S\build-tools\*") do if exist "%%~V\aapt2.exe" set "AAPT2=%%~V\aapt2.exe"
 
 set "AVD_HOME="
 if defined ANDROID_AVD_HOME if exist "%ANDROID_AVD_HOME%\startrack64.ini" set "AVD_HOME=%ANDROID_AVD_HOME%"
@@ -72,9 +83,20 @@ goto wait_boot_loop
 echo Emulator %SERIAL% is up.
 "%ADB%" -s %SERIAL% shell input keyevent KEYCODE_WAKEUP >nul 2>&1
 "%ADB%" -s %SERIAL% shell wm dismiss-keyguard >nul 2>&1
-"%ADB%" -s %SERIAL% shell pm path com.bilibili.xzgj.offline > "%TMP2%" 2>nul
-findstr /b "package:" "%TMP2%" >nul 2>&1
-if errorlevel 1 goto not_installed
+call :installed_vc
+call :latest_apk
+if "%LATEST_VC%"=="0" goto installed_ready
+if %LATEST_VC% LEQ %INSTALLED_VC% goto installed_ready
+echo Updating game: installed vc%INSTALLED_VC%, newer build vc%LATEST_VC%
+echo Installing %LATEST_APK%
+echo This can take a few minutes for the 1.5 GB APK; saves are kept (same package and signature).
+"%ADB%" -s %SERIAL% install -r "%LATEST_APK%" > "%TMP1%" 2>&1
+if errorlevel 1 goto install_failed
+call :installed_vc
+if not "%INSTALLED_VC%"=="%LATEST_VC%" goto install_failed
+echo Installed vc%LATEST_VC%.
+:installed_ready
+if %INSTALLED_VC% LEQ 0 goto not_installed
 echo Opening com.bilibili.xzgj.offline ...
 rem MainActivity is not exported; monkey resolves the exported LAUNCHER activity itself
 rem (com.bilibili.xzgj.AskPermissionActivity2), which then hands off to MainActivity.
@@ -82,7 +104,41 @@ rem (com.bilibili.xzgj.AskPermissionActivity2), which then hands off to MainActi
 if errorlevel 1 goto launch_failed
 findstr /i "Events injected: 1" "%TMP1%" >nul 2>&1
 if errorlevel 1 goto launch_failed
-echo Done: the offline single-player game is opening on %SERIAL%.
+echo Done: the offline single-player game (vc%INSTALLED_VC%) is opening on %SERIAL%.
+exit /b 0
+
+:installed_vc
+rem Sets INSTALLED_VC to the versionCode on the device, or 0 when the package is absent.
+set "INSTALLED_VC="
+"%ADB%" -s %SERIAL% shell dumpsys package com.bilibili.xzgj.offline > "%TMP2%" 2>nul
+for /f "tokens=2 delims== " %%v in ('findstr /r /c:"versionCode=[0-9]" "%TMP2%"') do if not defined INSTALLED_VC set "INSTALLED_VC=%%v"
+if not defined INSTALLED_VC set "INSTALLED_VC=0"
+exit /b 0
+
+:latest_apk
+rem Picks the highest versionCode among available APKs: released dist builds and the work\test-*.apk
+rem builds produced while iterating. Ties keep the earlier candidate (dist is scanned first).
+set "LATEST_APK="
+set "LATEST_VC=0"
+if not defined AAPT2 exit /b 0
+call :scan_apks "%REPO%\dist" "StarTrack-Offline-*.apk"
+call :scan_apks "%REPO%\work" "test-*.apk"
+exit /b 0
+
+:scan_apks
+if not exist "%~1" exit /b 0
+for %%F in ("%~1\%~2") do call :offer_apk "%%~fF"
+exit /b 0
+
+:offer_apk
+set "APKVC="
+"%AAPT2%" dump badging "%~1" > "%TMP1%" 2>nul
+for /f "tokens=4 delims='" %%v in ('findstr /b "package:" "%TMP1%"') do set "APKVC=%%v"
+if not defined APKVC exit /b 0
+if %APKVC% GTR %LATEST_VC% (
+  set "LATEST_VC=%APKVC%"
+  set "LATEST_APK=%~1"
+)
 exit /b 0
 
 :find_target
@@ -129,13 +185,18 @@ echo If a stale emulator is holding the AVD, close it and run this shortcut agai
 pause
 exit /b 1
 
+:install_failed
+echo Failed to install %LATEST_APK% on %SERIAL%:
+type "%TMP1%"
+echo Check free space on the device (adb -s %SERIAL% shell df /data) and the error above.
+pause
+exit /b 1
+
 :not_installed
-echo The offline app com.bilibili.xzgj.offline is not installed on AVD startrack64 (%SERIAL%).
-set "APK="
-for /f "delims=" %%f in ('dir /b /o-d "%REPO%\dist\StarTrack-Offline-*.apk" 2^>nul') do if not defined APK set "APK=%REPO%\dist\%%f"
-if defined APK echo Install the latest build once, then run this shortcut again:
-if defined APK echo   "%ADB%" -s %SERIAL% install -r "%APK%"
-if not defined APK echo Build an offline APK (scripts\build_merged_apk.ps1) and install it on the emulator first.
+echo The offline app com.bilibili.xzgj.offline is not installed on AVD startrack64 (%SERIAL%), and no newer build was found to install.
+if not defined AAPT2 echo aapt2 was not found under the Android SDK build-tools; cannot read APK versionCode.
+if not defined AAPT2 echo Build and install an offline APK once, then run this shortcut again.
+if defined AAPT2 echo Put a build in dist\StarTrack-Offline-*.apk or work\test-*.apk, then run this shortcut again.
 pause
 exit /b 1
 
@@ -149,6 +210,7 @@ exit /b 1
 echo REPO      = %REPO%
 echo ADB       = %ADB%
 echo EMULATOR  = %EMULATOR%
+echo AAPT2     = %AAPT2%
 echo AVD_HOME  = %AVD_HOME%
 "%ADB%" version > "%TMP1%" 2>&1
 if errorlevel 1 goto diag_no_adb
