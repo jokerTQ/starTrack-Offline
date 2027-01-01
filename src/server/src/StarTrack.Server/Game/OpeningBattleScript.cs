@@ -229,6 +229,10 @@ public sealed class OpeningBattleScript : IBattleScript
     private readonly HashSet<int> _dualProcPending = [];
     private readonly Dictionary<int, List<BattlePassiveEffects.PreSkillSelfRule>> _preSkillSelf = [];
     private readonly Dictionary<int, BattlePassiveEffects.WindScytheRule> _windScythe = [];
+    private readonly Dictionary<int, BattlePassiveEffects.AttackedDebuffRule> _attackedDebuff = [];
+    private readonly Dictionary<int, BattlePassiveEffects.ArtCraftGuardRule> _artCraftGuard = [];
+    private readonly HashSet<int> _artCraftGuardPending = [];
+    private readonly Dictionary<int, List<(int Status, IReadOnlyList<int> Params, int Source)>> _attackedDebuffPending = [];
     private readonly Dictionary<int, BattlePassiveEffects.FineFight> _fineFight = [];
     private readonly Dictionary<int, int> _featherOnHit = [];
     private readonly Dictionary<int, BattlePassiveEffects.Wuxiang> _wuxiang = [];
@@ -565,6 +569,10 @@ public sealed class OpeningBattleScript : IBattleScript
         _dualProcPending.Clear();
         _preSkillSelf.Clear();
         _windScythe.Clear();
+        _attackedDebuff.Clear();
+        _artCraftGuard.Clear();
+        _artCraftGuardPending.Clear();
+        _attackedDebuffPending.Clear();
         _fineFight.Clear();
         _featherOnHit.Clear();
         _wuxiang.Clear();
@@ -2673,6 +2681,8 @@ public sealed class OpeningBattleScript : IBattleScript
         ApplyWardRewards(victims, immunes, magic, landed, wardRewards);
         var dualProcResources = new List<object>();
         ApplyDualProc(unit, skill, victims, hitFlags, damage, landed, dualProcResources);
+        var attackedResources = new List<object>();
+        ApplyAttackedDebuffs(unit, victims, hitFlags, landed, attackedResources);
         // Crisis/heavy-wound checks run after every HP change this beat made and before the Hit
         // payloads are written, so a buff the victim just gained is in the same role_update.
         ApplyThresholdFormPassives(landed);
@@ -2714,6 +2724,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(onHurtBuffs);
         hits.AddRange(wardRewards);
         hits.AddRange(dualProcResources);
+        hits.AddRange(attackedResources);
         // A missed physical beat opens the defender's 反击 window. The counter is a second
         // BattleAttackInfo in this same polling, not a second S2CAttack: HandleAttack replaces the
         // client's BattleCmd on every 203, so a separate counter 203 would drop the main swing's
@@ -2742,6 +2753,7 @@ public sealed class OpeningBattleScript : IBattleScript
         hits.AddRange(ApplyAttackCraftParty(unit, skill, victims, hitFlags, damage, landed));
         ApplyPartyPursuitGrant(unit, skill, victims, hitFlags, damage, landed);
         ApplyDamageStack(unit, skill, victims, hitFlags, damage, landed);
+        ApplyArtCraftGuard(unit, skill, victims, hitFlags, damage);
         ApplyCraftFear(unit, skill, landed);
         // A beaten unit that carries a 自爆 row (death_trigger: 熔岩软体兽's 20001, the sweepers'
         // 5018/5022, the bomb frogs' 3616/4071) explodes: the blast belongs to the killing blow,
@@ -4122,6 +4134,47 @@ public sealed class OpeningBattleScript : IBattleScript
             frames.AddRange(MasterQuartzHpTriggers(landed));
         }
         return frames;
+    }
+
+    /// <summary>隼之击/改: 自己受到攻击时对攻击者施加 STR/DEF/ATS/ADF -N% 3回合、CP-10/15/20，改版附带嘲讽概率.</summary>
+    private void ApplyAttackedDebuffs(Unit attacker, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> hitFlags, List<SyncChannels.Reply> landed, List<object> resources)
+    {
+        if (!attacker.Alive || _attackedDebuff.Count == 0) return;
+        for (var i = 0; i < victims.Count; i++)
+        {
+            var victim = victims[i];
+            if (!hitFlags[i] || !victim.Alive || victim.Enemy == attacker.Enemy) continue;
+            if (!_attackedDebuff.TryGetValue(victim.Order, out var rule) || !attacker.Alive) continue;
+            if (!_attackedDebuffPending.TryGetValue(attacker.Order, out var pending))
+                _attackedDebuffPending[attacker.Order] = pending = [];
+            foreach (var grant in rule.Statuses)
+                pending.Add((grant.Id, grant.Params, victim.Order));
+            if (rule.EnemyCpLoss > 0 && attacker.Alive)
+            {
+                var before = attacker.Cp;
+                attacker.Cp = Math.Max(0, attacker.Cp - rule.EnemyCpLoss);
+                if (attacker.Cp != before)
+                    resources.Add(ResourceInfo(attacker, AtBonusSkill, 0, 0, attacker.Cp - before));
+            }
+            if (rule.TauntChance > 0 && attacker.Alive &&
+                (rule.TauntChance >= 100 || Rng.Next(100) < rule.TauntChance))
+                pending.Add((rule.TauntStatus, [rule.TauntDuration], victim.Order));
+        }
+    }
+
+    /// <summary>苍骑士·克萝蒂亚: 用攻击战技/导力魔法击伤敌人后获得 1 回合减伤 (回合结算后落地).</summary>
+    private void ApplyArtCraftGuard(Unit unit, BattleTiming.Skill skill, IReadOnlyList<Unit> victims,
+        IReadOnlyList<bool> hitFlags, IReadOnlyList<int> damage)
+    {
+        if (!unit.Alive || skill.Formula != 0 || !_artCraftGuard.ContainsKey(unit.Order)) return;
+        if (ClientSkillType(skill.SubType) is not (2 or 3)) return;
+        for (var i = 0; i < victims.Count; i++)
+            if (hitFlags[i] && damage[i] > 0 && IsHostile(unit, victims[i]))
+            {
+                _artCraftGuardPending.Add(unit.Order);
+                return;
+            }
     }
 
     /// <summary>HP 阈值以上状态 (荣耀之盾·改 加护 / 力学研究 集中): 过线时应用，掉线时移除。</summary>
@@ -6439,6 +6492,14 @@ public sealed class OpeningBattleScript : IBattleScript
                 foreach (var grant in dualPending.SelfStatuses)
                     frames.AddRange(_statuses.Apply(unit.Order,
                         BuildStatus(grant.Id, grant.Params), unit.Order));
+            if (_artCraftGuardPending.Remove(order) &&
+                _artCraftGuard.TryGetValue(order, out var artGuard))
+                frames.AddRange(_statuses.Apply(unit.Order,
+                    BuildStatus(8080, [1, 1, artGuard.Reduce]), unit.Order));
+            if (_attackedDebuffPending.Remove(order, out var attackDebuffs))
+                foreach (var (statusId, statusParams, sourceOrder) in attackDebuffs)
+                    frames.AddRange(_statuses.Apply(unit.Order,
+                        BuildStatus(statusId, statusParams), sourceOrder));
             if (_goldenRakshasaPending.Remove(order) &&
                 _rakshasa.TryGetValue(order, out var goldenRule))
                 foreach (var grant in goldenRule.GoldenStatuses)
@@ -6682,6 +6743,8 @@ public sealed class OpeningBattleScript : IBattleScript
         var dualProc = BattlePassiveEffects.DualProcOf(skillId);
         var preSkillSelf = BattlePassiveEffects.PreSkillSelfOf(skillId);
         var windScythe = BattlePassiveEffects.WindScytheOf(skillId);
+        var attackedDebuff = BattlePassiveEffects.AttackedDebuffOf(skillId);
+        var artCraftGuard = BattlePassiveEffects.ArtCraftGuardOf(skillId);
         var fineFight = BattlePassiveEffects.FineFightOf(skillId);
         var featherChance = BattlePassiveEffects.FeatherOnHitOf(skillId);
         var wuxiang = BattlePassiveEffects.WuxiangOf(skillId);
@@ -6717,7 +6780,8 @@ public sealed class OpeningBattleScript : IBattleScript
         if (rule is null && extraImmunities is null && heal <= 0 && partyBuff is null && hurtSelf is null &&
             killReward is null && turnEndCp is null && damageStack is null && hpAboveBuff is null &&
             wardReward is null && craftFear is null && dualProc is null && preSkillSelf is null &&
-            windScythe is null && fineFight is null &&
+            windScythe is null && attackedDebuff is null && artCraftGuard is null &&
+            fineFight is null &&
             featherChance <= 0 && wuxiang is null && tieqi is null && onAttackHit is null &&
             aegisEye is null && majuan is null && threshold is null && struggle is null &&
             zeroDrive is null && ensemble is null && onHitDebuff is null && windFang is null &&
@@ -6766,6 +6830,8 @@ public sealed class OpeningBattleScript : IBattleScript
                 preList.Add(preSkillSelf);
             }
             if (windScythe is not null) _windScythe[recipient.Order] = windScythe;
+            if (attackedDebuff is not null) _attackedDebuff[recipient.Order] = attackedDebuff;
+            if (artCraftGuard is not null) _artCraftGuard[recipient.Order] = artCraftGuard;
             if (fineFight is not null)
                 _fineFight[recipient.Order] = fineFight;
             if (featherChance > 0)

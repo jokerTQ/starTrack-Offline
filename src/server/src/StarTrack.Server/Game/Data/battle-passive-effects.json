@@ -2502,6 +2502,69 @@
     "chance": 35,
     "source": "CN text 127503: 35%概率免疫延迟"
    }
+  ],
+  "133551": [
+   {
+    "cases": [],
+    "statuses": [
+     9348,
+     9349,
+     9350,
+     9351,
+     9352,
+     9353,
+     9354,
+     9355,
+     9356,
+     9357,
+     9358,
+     9359
+    ],
+    "chance": 100,
+    "source": "CN/JP text 133551: 100%概率免疫焰咒/冰咒/雷咒"
+   }
+  ],
+  "133552": [
+   {
+    "cases": [],
+    "statuses": [
+     9348,
+     9349,
+     9350,
+     9351,
+     9352,
+     9353,
+     9354,
+     9355,
+     9356,
+     9357,
+     9358,
+     9359
+    ],
+    "chance": 100,
+    "source": "CN/JP text 133552: 100%概率免疫焰咒/冰咒/雷咒"
+   }
+  ],
+  "133553": [
+   {
+    "cases": [],
+    "statuses": [
+     9348,
+     9349,
+     9350,
+     9351,
+     9352,
+     9353,
+     9354,
+     9355,
+     9356,
+     9357,
+     9358,
+     9359
+    ],
+    "chance": 100,
+    "source": "CN/JP text 133553: 100%概率免疫焰咒/冰咒/雷咒"
+   }
   ]
  },
  "on_hurt_heal": {
@@ -3299,6 +3362,268 @@
    "turns": 1,
    "delay_immunity_turns": 1,
    "source": "CN text 127506: 免死后解除异常 + 伤害减免100% 1回合 + 延迟免疫1回合"
+  }
+ },
+ "attacked_debuff": {
+  "122701": {
+   "statuses": [
+    {
+     "id": 9354,
+     "params": [
+      3,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 9350,
+     "params": [
+      3,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 9355,
+     "params": [
+      3,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 9351,
+     "params": [
+      3,
+      2,
+      10
+     ]
+    }
+   ],
+   "enemy_cp_loss": 10,
+   "taunt_chance": 0,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "source": "CN text 122701 + JP offline: 受到攻击时对攻击者 STR/DEF/ATS/ADF -10% 3回合、CP-10"
+  },
+  "122702": {
+   "statuses": [
+    {
+     "id": 9354,
+     "params": [
+      3,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 9350,
+     "params": [
+      3,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 9355,
+     "params": [
+      3,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 9351,
+     "params": [
+      3,
+      2,
+      15
+     ]
+    }
+   ],
+   "enemy_cp_loss": 15,
+   "taunt_chance": 0,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "source": "CN text 122702 + JP offline: 受到攻击时对攻击者 STR/DEF/ATS/ADF -15% 3回合、CP-15"
+  },
+  "122703": {
+   "statuses": [
+    {
+     "id": 9354,
+     "params": [
+      3,
+      2,
+      20
+     ]
+    },
+    {
+     "id": 9350,
+     "params": [
+      3,
+      2,
+      20
+     ]
+    },
+    {
+     "id": 9355,
+     "params": [
+      3,
+      2,
+      20
+     ]
+    },
+    {
+     "id": 9351,
+     "params": [
+      3,
+      2,
+      20
+     ]
+    }
+   ],
+   "enemy_cp_loss": 20,
+   "taunt_chance": 0,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "source": "CN text 122703 + JP offline: 受到攻击时对攻击者 STR/DEF/ATS/ADF -20% 3回合、CP-20"
+  },
+  "122741": {
+   "statuses": [
+    {
+     "id": 9354,
+     "params": [
+      3,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 9350,
+     "params": [
+      3,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 9355,
+     "params": [
+      3,
+      2,
+      10
+     ]
+    },
+    {
+     "id": 9351,
+     "params": [
+      3,
+      2,
+      10
+     ]
+    }
+   ],
+   "enemy_cp_loss": 10,
+   "taunt_chance": 25,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "source": "CN text 122741 + JP offline: 受到攻击时对攻击者 STR/DEF/ATS/ADF -10% 3回合、CP-10、25%嘲讽"
+  },
+  "122742": {
+   "statuses": [
+    {
+     "id": 9354,
+     "params": [
+      3,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 9350,
+     "params": [
+      3,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 9355,
+     "params": [
+      3,
+      2,
+      15
+     ]
+    },
+    {
+     "id": 9351,
+     "params": [
+      3,
+      2,
+      15
+     ]
+    }
+   ],
+   "enemy_cp_loss": 15,
+   "taunt_chance": 50,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "source": "CN text 122742 + JP offline: 受到攻击时对攻击者 STR/DEF/ATS/ADF -15% 3回合、CP-15、50%嘲讽"
+  },
+  "122743": {
+   "statuses": [
+    {
+     "id": 9354,
+     "params": [
+      3,
+      2,
+      20
+     ]
+    },
+    {
+     "id": 9350,
+     "params": [
+      3,
+      2,
+      20
+     ]
+    },
+    {
+     "id": 9355,
+     "params": [
+      3,
+      2,
+      20
+     ]
+    },
+    {
+     "id": 9351,
+     "params": [
+      3,
+      2,
+      20
+     ]
+    }
+   ],
+   "enemy_cp_loss": 20,
+   "taunt_chance": 75,
+   "taunt_status": 224,
+   "taunt_duration": 1,
+   "source": "CN text 122743 + JP offline: 受到攻击时对攻击者 STR/DEF/ATS/ADF -20% 3回合、CP-20、75%嘲讽"
+  }
+ },
+ "art_craft_guard": {
+  "122741": {
+   "reduce": 10,
+   "source": "CN text 122741 + JP offline: 导力魔法/战技击伤敌人后减伤10% 1回合"
+  },
+  "122742": {
+   "reduce": 30,
+   "source": "CN text 122742 + JP offline: 导力魔法/战技击伤敌人后减伤30% 1回合"
+  },
+  "122743": {
+   "reduce": 50,
+   "source": "CN text 122743 + JP offline: 导力魔法/战技击伤敌人后减伤50% 1回合"
   }
  },
  "craft_delay_refresh": {
@@ -8271,6 +8596,69 @@
     "chance": 100,
     "cp": 0,
     "source": "CN text 128973: 使用战场咆哮时我方全体战技伤害+20%持续3回合"
+   }
+  ],
+  "134141": [
+   {
+    "heal_percent": 0,
+    "skill_types": [],
+    "duration": 0,
+    "grants": [
+     {
+      "id": 11124,
+      "params": []
+     }
+    ],
+    "trigger_skills": [
+     134031,
+     134032,
+     134033
+    ],
+    "chance": 100,
+    "cp": 10,
+    "source": "CN text 134141: 使用超战技时我方全体CP+10、获得一次免疫死亡状态"
+   }
+  ],
+  "134142": [
+   {
+    "heal_percent": 0,
+    "skill_types": [],
+    "duration": 0,
+    "grants": [
+     {
+      "id": 11124,
+      "params": []
+     }
+    ],
+    "trigger_skills": [
+     134031,
+     134032,
+     134033
+    ],
+    "chance": 100,
+    "cp": 15,
+    "source": "CN text 134142: 使用超战技时我方全体CP+15、获得一次免疫死亡状态"
+   }
+  ],
+  "134143": [
+   {
+    "heal_percent": 0,
+    "skill_types": [],
+    "duration": 0,
+    "grants": [
+     {
+      "id": 11124,
+      "params": []
+     }
+    ],
+    "trigger_skills": [
+     134031,
+     134032,
+     134033
+    ],
+    "chance": 100,
+    "cp": 20,
+    "source": "CN text 134143: 使用超战技时我方全体CP+20、获得一次免疫死亡状态"
    }
   ]
  },

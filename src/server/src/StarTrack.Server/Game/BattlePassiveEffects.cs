@@ -151,6 +151,20 @@ public static class BattlePassiveEffects
         [property: JsonPropertyName("delay_immunity_turns")] int DelayImmunityTurns,
         [property: JsonPropertyName("source")] string Source);
 
+    /// <summary>隼之击/改: 自己受到攻击时对攻击者施加属性下降/CP 损失/嘲讽.</summary>
+    public sealed record AttackedDebuffRule(
+        [property: JsonPropertyName("statuses")] IReadOnlyList<StatusGrant> Statuses,
+        [property: JsonPropertyName("enemy_cp_loss")] int EnemyCpLoss,
+        [property: JsonPropertyName("taunt_chance")] int TauntChance,
+        [property: JsonPropertyName("taunt_status")] int TauntStatus,
+        [property: JsonPropertyName("taunt_duration")] int TauntDuration,
+        [property: JsonPropertyName("source")] string Source);
+
+    /// <summary>苍骑士·克萝蒂亚: 使用攻击战技/导力魔法击伤敌人后获得 1 回合减伤.</summary>
+    public sealed record ArtCraftGuardRule(
+        [property: JsonPropertyName("reduce")] int Reduce,
+        [property: JsonPropertyName("source")] string Source);
+
     /// <summary>使用战技时概率让敌方全体陷入恐怖 (魔界使者).</summary>
     public sealed record CraftFearRule(
         [property: JsonPropertyName("chance")] int Chance,
@@ -534,6 +548,12 @@ public static class BattlePassiveEffects
         [JsonPropertyName("death_ward_rider")]
         public Dictionary<string, DeathWardRiderRule> DeathWardRider { get; init; } = new();
 
+        [JsonPropertyName("attacked_debuff")]
+        public Dictionary<string, AttackedDebuffRule> AttackedDebuff { get; init; } = new();
+
+        [JsonPropertyName("art_craft_guard")]
+        public Dictionary<string, ArtCraftGuardRule> ArtCraftGuard { get; init; } = new();
+
         [JsonPropertyName("craft_delay_refresh")]
         public Dictionary<string, CraftDelayRefresh> CraftDelayRefresh { get; init; } = new();
 
@@ -697,6 +717,10 @@ public static class BattlePassiveEffects
         Loaded.WindScythe.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DeathWardRiderRule> DeathWardRiderTable =
         Loaded.DeathWardRider.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, AttackedDebuffRule> AttackedDebuffTable =
+        Loaded.AttackedDebuff.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
+    private static readonly IReadOnlyDictionary<int, ArtCraftGuardRule> ArtCraftGuardTable =
+        Loaded.ArtCraftGuard.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, CraftDelayRefresh> CraftDelayTable =
         Loaded.CraftDelayRefresh.ToDictionary(pair => int.Parse(pair.Key), pair => pair.Value);
     private static readonly IReadOnlyDictionary<int, DeathGuardTrigger> DeathGuardTriggerTable =
@@ -866,6 +890,12 @@ public static class BattlePassiveEffects
 
     public static DeathWardRiderRule? DeathWardRiderOf(int skillId) =>
         DeathWardRiderTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static AttackedDebuffRule? AttackedDebuffOf(int skillId) =>
+        AttackedDebuffTable.TryGetValue(skillId, out var effect) ? effect : null;
+
+    public static ArtCraftGuardRule? ArtCraftGuardOf(int skillId) =>
+        ArtCraftGuardTable.TryGetValue(skillId, out var effect) ? effect : null;
 
     public static CraftDelayRefresh? CraftDelayRefreshOf(int skillId) =>
         CraftDelayTable.TryGetValue(skillId, out var effect) ? effect : null;
