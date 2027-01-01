@@ -19,6 +19,18 @@ public static class GmChannel
     {
         var text = string.Join(' ', rpc.String.SelectMany(b => b.Select(System.Text.Encoding.UTF8.GetString)));
         logger.LogInformation("gm command {Command}", text);
+        if (text == "battle exit" || text.StartsWith("battle exit ", StringComparison.Ordinal))
+        {
+            // Test escape hatch: abandon the live fight, clear its resume record, and answer the
+            // console/page so it can restart to a clean scene.
+            conn.Session.ForceExitBattle();
+            logger.LogInformation("gm battle exit: abandoned active battle for {Account}", conn.Session.Account);
+            var reply = new SyncChannels.Reply(RpcChannels.S2C_PlayerGm, 1u,
+                StringBuckets: [["battle"], ["exit"], ["已强制退出战斗"]]);
+            await conn.Send(MessageType.Rpc,
+                new ClientMessage { RpcPack = { SyncChannels.Build(reply, id: 0) } }, ct);
+            return;
+        }
         if (text.StartsWith("battle end", StringComparison.Ordinal))
         {
             foreach (var frame in conn.Session.ForceEndBattle())

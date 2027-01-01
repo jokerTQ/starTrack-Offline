@@ -441,7 +441,7 @@ namespace Game.Battle.Res
 
 		public GameObject GetCloneBatBoard(int id)
 		{
-			SceneRes resObject = GetResObject<SceneRes>(ResType.Scene, id);
+			SceneRes resObject = GetResClone<SceneRes>(ResType.Scene, id);
 			if (resObject == null)
 			{
 				Log.Error("BattleSceneID({0}) is not same with preload ID", id);

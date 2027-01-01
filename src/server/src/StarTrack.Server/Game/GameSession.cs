@@ -769,6 +769,28 @@ public sealed partial class GameSession
     /// to the "battle end" GM command, and that is the only route out of a fight that does not go
     /// through NGUI's tutorial click gate.
     /// </summary>
+    /// <summary>
+    /// True when a live battle has settled account state (payout/quest/defeat) and therefore needs
+    /// the full progress flush rather than the battle-resume-only write used between turns.
+    /// </summary>
+    public bool LiveBattleNeedsFullProgressSave
+    {
+        get
+        {
+            foreach (var battle in new[]
+                     {
+                         TrainingBattle, OpeningBattle, GmBattle, ChallengeBattle,
+                         ArenaBattle, DungeonBattle, RaidBattle,
+                     })
+            {
+                if (!battle.Started) continue;
+                if (battle.Finished || battle.Defeat) return true;
+                if (battle.Victory && !battle.HasNextWave) return true;
+            }
+            return false;
+        }
+    }
+
     public IReadOnlyList<SyncChannels.Reply> ForceEndBattle()
     {
         IBattleScript battle = HasGmBattle
@@ -776,6 +798,37 @@ public sealed partial class GameSession
             : CurrentTrainingId != 0 ? TrainingBattle
             : CurrentChallengeWeekday != 0 ? ChallengeBattle : OpeningBattle;
         return battle.ForceEnd();
+    }
+
+    /// <summary>
+    /// GM test escape hatch (`battle exit`): abandon whichever fight is live instead of forcing a
+    /// win. The client GM page sends this then restarts to the login scene; without abandoning first
+    /// the saved BattleResume would restore the same frozen board on reconnect. Training keeps no
+    /// reward/clear record, matching a retreat, and every script is closed so the next 挑战 is not
+    /// refused as "another fight is already live".
+    /// </summary>
+    public void ForceExitBattle()
+    {
+        lock (_progress)
+        {
+            if (HasGmBattle) EndGmBattle();
+            if (CurrentTrainingId != 0) AbandonTrainingBattle();
+            if (TowerBattlePending) AbandonTowerBattle();
+            AbandonPendingBattle();
+            if (TrainingBattle.Started) TrainingBattle.CloseSandbox();
+            if (OpeningBattle.Started) OpeningBattle.CloseSandbox();
+            if (ChallengeBattle.Started) ChallengeBattle.CloseSandbox();
+            if (ArenaBattle.Started) ArenaBattle.CloseSandbox();
+            if (DungeonBattle.Started) DungeonBattle.CloseSandbox();
+            if (RaidBattle.Started) RaidBattle.CloseSandbox();
+            _arenaFightOpponent = null;
+            _arenaFightSettled = false;
+            _dungeonBattlePending = false;
+            _raidBattlePending = false;
+            CurrentChallengeWeekday = 0;
+            _challengeBattleSettled = false;
+            ClearBattleResume();
+        }
     }
 
     /// <summary>

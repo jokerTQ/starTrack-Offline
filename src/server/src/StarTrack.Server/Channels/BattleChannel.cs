@@ -962,7 +962,12 @@ public static class BattleChannel
         input["total_mob_ids"] = JsonNode.Parse(
             JsonSerializer.Serialize(enemies.Select(member => member.RoleId)));
         var authoredStats = enemies.Any(member => member.AuthoredStats.Count > 0);
-        if (!authoredStats && enemies.Select(member => member.Level).Distinct().Count() <= 1)
+        // The client preloads only what the design role row carries (common attack, counter, skills)
+        // plus RoleData.crafts. Enemy AI rows whose attack differs from the design common attack
+        // (e.g. 加雷斯/扎克斯 sc085_atk) must travel through enemy_roles so AddEnemySkillPayload can
+        // put that skill in crafts; the mob_ids path has nowhere to carry extra preload entries.
+        var needsExtraPayload = enemies.Any(member => ExtraEnemySkills(member).Length > 0);
+        if (!authoredStats && !needsExtraPayload && enemies.Select(member => member.Level).Distinct().Count() <= 1)
         {
             var ids = JsonSerializer.Serialize(enemies.Select(member => member.RoleId));
             input["mob_ids"] = JsonNode.Parse(ids);
@@ -1007,17 +1012,41 @@ public static class BattleChannel
     }
 
     /// <summary>
+    /// Skills the server may make an enemy perform that the client would not preload from its
+    /// design role row. The client preloads CommonAtk, Counter and `skills` (OrderMobs /
+    /// OrderOnePlayreHumRes), plus RoleData.crafts. The reference mob_skills AI table can name a
+    /// different attack than the design CommonAtk (400008/400009 use sc085_atk/8137 while their
+    /// design common attack is sc069_atk/sc070_atk); without putting it in `crafts` the client has
+    /// no BscDirector for it and BattleUnitManager.PlayAttack NREs, freezing the battle.
+    /// </summary>
+    private static int[] ExtraEnemySkills(OpeningBattleCast.Member member)
+    {
+        var preloaded = new HashSet<int>(Game.BattleTiming.SkillsOfRole(member.RoleId));
+        if (Game.BattleTiming.FactsOf(member.RoleId) is { } facts) preloaded.Add(facts.CommonAtk);
+        preloaded.Add(Game.BattleTiming.CounterOf(member.RoleId));
+        var used = new List<int>();
+        if (member.Kit is { Length: > 0 }) used.AddRange(member.Kit);
+        if (!member.Player && Game.BattleAiTables.Of(member.RoleId) is { } ai)
+        {
+            used.Add(ai.Atk);
+            used.Add(ai.Scraft);
+            used.AddRange(ai.Crafts);
+            used.AddRange(ai.Arts);
+        }
+        return used.Where(id => id != 0 && !preloaded.Contains(id) &&
+                                Game.BattleTiming.SkillOf(id) is not null)
+            .Distinct().ToArray();
+    }
+
+    /// <summary>
     /// RoleData.arts is derived from the design role row, but `crafts` is a serialized list the
     /// client preloads alongside it (BattleResUtil.OrderOnePlayreHumRes). A challenge schedule's
-    /// kit is not in that role row, so send the extras or a boss whose script the server can drive
-    /// would freeze when the client reaches the skill. Both the initial 201 and the 214 resume
-    /// carry them.
+    /// kit or an AI table attack not in the role row has to travel here, or the client freezes when
+    /// it reaches the skill. Both the initial 201 and the 214 resume carry them.
     /// </summary>
     private static void AddEnemySkillPayload(JsonObject role, OpeningBattleCast.Member member)
     {
-        var design = Game.BattleTiming.SkillsOfRole(member.RoleId);
-        var extraCrafts = (member.Kit ?? []).Where(id =>
-            id != 0 && !design.Contains(id) && Game.BattleTiming.SkillOf(id) is not null).ToArray();
+        var extraCrafts = ExtraEnemySkills(member);
         if (extraCrafts.Length == 0) return;
         role["crafts"] = JsonNode.Parse(JsonSerializer.Serialize(extraCrafts));
         var scraft = extraCrafts.FirstOrDefault(id =>

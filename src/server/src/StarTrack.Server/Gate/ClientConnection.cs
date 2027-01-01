@@ -65,11 +65,21 @@ public sealed class ClientConnection(
                 await gate.WaitAsync(ct);
                 try
                 {
+                    var flushMode = FlushMode.None;
                     foreach (var rpc in msg.RpcPack)
                     {
                         await router.Route(this, rpc, ct);
+                        var mode = ClassifyFlush(rpc);
+                        if (mode > flushMode) flushMode = mode;
                     }
-                    await FlushProgressIfChanged(ct);
+                    if (flushMode == FlushMode.Full)
+                        await FlushProgressIfChanged(ct);
+                    else if (flushMode == FlushMode.BattleOnly)
+                    {
+                        if (!await progressStore.SaveBattleOnlyIfChangedAsync(
+                                Session.Account, Session.Progress, ct))
+                            await FlushProgressIfChanged(ct);
+                    }
                 }
                 finally
                 {
@@ -126,6 +136,33 @@ public sealed class ClientConnection(
         // so the order here is load-bearing.
         await Send(MessageType.Rpc,
             new ClientMessage { RpcPack = { SessionChannel.NotifyEstablished() } }, ct);
+    }
+
+    private enum FlushMode { None = 0, BattleOnly = 1, Full = 2 }
+
+    /// <summary>
+    /// Which persistence a routed batch needs. Heartbeats and the public-chat poll touch no
+    /// account progress; battle turn commands only move the action resume row; everything else
+    /// (and any turn that settled the fight) takes the full save path.
+    /// </summary>
+    private FlushMode ClassifyFlush(RpcMessage rpc)
+    {
+        var cmd = rpc.Cmd();
+        if (rpc.Index == RpcChannels.C2S_PlayerSession && cmd == 16) return FlushMode.None;
+        if (rpc.Index == RpcChannels.C2S_PlayerChatRoom && cmd == 339) return FlushMode.None;
+        if (rpc.Index == RpcChannels.C2S_PlayerBattle)
+        {
+            switch (cmd)
+            {
+                case 101: case 103: case 104: case 105: case 108:
+                case 109: case 111: case 113: case 114: case 115:
+                    return Session.LiveBattleNeedsFullProgressSave
+                        ? FlushMode.Full : FlushMode.BattleOnly;
+                default:
+                    return FlushMode.Full;
+            }
+        }
+        return FlushMode.Full;
     }
 
     /// <summary>

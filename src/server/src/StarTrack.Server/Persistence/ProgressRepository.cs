@@ -1,3 +1,4 @@
+﻿using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Data.Common;
 using System.Text.Json.Nodes;
@@ -141,6 +142,8 @@ public sealed class ProgressRepository
     private readonly string _label = "";
     private readonly string _transferDir = "";
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly ConcurrentDictionary<string, Dictionary<string, string>> _tableSignatures =
+        new(StringComparer.Ordinal);
 
     public ProgressRepository(IOptions<SavesOptions> options, ILogger<ProgressRepository> logger)
     {
@@ -344,6 +347,7 @@ public sealed class ProgressRepository
                 (string)values[41]!,
                 ReadGachaPreview(connection, transaction, account));
             transaction.Commit();
+            _tableSignatures[account] = BuildTableSignatures(snapshot);
             return snapshot;
         }
         finally
@@ -1120,92 +1124,325 @@ public sealed class ProgressRepository
                 upsert.ExecuteNonQuery();
             }
 
-            foreach (var table in ChildTables)
+            var currentSigs = BuildTableSignatures(snapshot);
+            var previousSigs = _tableSignatures.TryGetValue(account, out var known) ? known : null;
+            bool Changed(string key) =>
+                previousSigs is null || !previousSigs.TryGetValue(key, out var old) || old != currentSigs[key];
+            void DeleteTable(string table) =>
                 Execute(connection, transaction, $"DELETE FROM {table} WHERE account = @account", account);
-
-            foreach (var quest in snapshot.Quests)
+            void CountsIf(string key, string table, IReadOnlyList<PlayerProgressSnapshot.CountRow> rows)
             {
-                using var insert = Command(connection, transaction, """
-                    INSERT INTO save_quest (account, id, status, completed_step, pending_step)
-                    VALUES (@account, @id, @status, @completedStep, @pendingStep)
-                    """);
-                AddWithValue(insert, "@account", account);
-                AddWithValue(insert, "@id", quest.Id);
-                AddWithValue(insert, "@status", quest.Status);
-                AddWithValue(insert, "@completedStep", quest.CompletedStep);
-                AddWithValue(insert, "@pendingStep", quest.PendingStep);
-                insert.ExecuteNonQuery();
+                if (!Changed(key)) return;
+                DeleteTable(table);
+                WriteCounts(connection, transaction, table, account, rows);
             }
 
-            WriteRoles(connection, transaction, account, snapshot);
-            WriteCrafts(connection, transaction, account, snapshot.Crafts);
-            WriteAttrBonuses(connection, transaction, account, snapshot.AttrBonuses);
-            WriteStarPlates(connection, transaction, account, snapshot.StarPlates);
-            WriteStarStones(connection, transaction, account, snapshot.StarStones);
-            foreach (var kill in snapshot.QuestKills)
+            if (Changed("save_quest"))
             {
-                using var insert = Command(connection, transaction, """
-                    INSERT INTO save_quest_kill (account, quest_id, mob_id, count)
-                    VALUES (@account, @questId, @mobId, @count)
-                    """);
-                AddWithValue(insert, "@account", account);
-                AddWithValue(insert, "@questId", kill.QuestId);
-                AddWithValue(insert, "@mobId", kill.MobId);
-                AddWithValue(insert, "@count", kill.Count);
-                insert.ExecuteNonQuery();
+                DeleteTable("save_quest");
+                foreach (var quest in snapshot.Quests)
+                {
+                    using var insert = Command(connection, transaction, """
+                        INSERT INTO save_quest (account, id, status, completed_step, pending_step)
+                        VALUES (@account, @id, @status, @completedStep, @pendingStep)
+                        """);
+                    AddWithValue(insert, "@account", account);
+                    AddWithValue(insert, "@id", quest.Id);
+                    AddWithValue(insert, "@status", quest.Status);
+                    AddWithValue(insert, "@completedStep", quest.CompletedStep);
+                    AddWithValue(insert, "@pendingStep", quest.PendingStep);
+                    insert.ExecuteNonQuery();
+                }
             }
-
-            WriteCounts(connection, transaction, "save_item", account, snapshot.Items);
-            WriteCounts(connection, transaction, "save_storage_item", account, snapshot.StorageItems ?? []);
-            WriteCounts(connection, transaction, "save_currency", account, snapshot.ExtraCurrencies);
-            WriteCounts(connection, transaction, "save_training_entrance", account, snapshot.TrainingEntrance);
-            WriteCounts(connection, transaction, "save_training_day_entrance", account,
-                snapshot.TrainingEntranceDay ?? []);
-            WriteCounts(connection, transaction, "save_training_reward", account, snapshot.TrainingReward);
-            WriteLoginBonuses(connection, transaction, account, snapshot.LoginBonuses);
-            WriteMails(connection, transaction, account, snapshot.Mails);
-            WriteOrbments(connection, transaction, account, snapshot.Orbments);
-            WriteInnateEquipment(connection, transaction, account, snapshot.InnateEquipment);
-            WriteWornEquipment(connection, transaction, account, snapshot.WornEquipment);
-            WriteItemWear(connection, transaction, account, snapshot.ItemWearCounts);
-            WriteItemEnhancements(connection, transaction, account, snapshot.ItemEnhancements);
-            WriteQuartzCells(connection, transaction, account, snapshot.QuartzCells);
-            WriteCounts(connection, transaction, "save_shop_sold", account, snapshot.ShopSold);
-            WriteCounts(connection, transaction, "save_free_ap", account, snapshot.FreeApReceived);
-            WriteCounts(connection, transaction, "save_achievement", account, snapshot.Achievements);
-            WriteCounts(connection, transaction, "save_achievement_claim", account, snapshot.AchievementClaims);
-            WriteNotifications(connection, transaction, account, snapshot.Notifications);
-            WriteCounts(connection, transaction, "save_gacha_pull", account, snapshot.GachaPulls);
-            WriteGachaRoles(connection, transaction, account, snapshot.GachaHistory);
-            WriteGachaEver(connection, transaction, account, snapshot.GachaEver);
-            WriteCounts(connection, transaction, "save_gacha_progress", account,
-                snapshot.GachaProgress ?? []);
-            WriteCounts(connection, transaction, "save_gacha_daily", account,
-                snapshot.GachaDaily ?? []);
-            WriteGachaPerfect(connection, transaction, account, snapshot.GachaPerfect ?? []);
-            WriteGachaPreview(connection, transaction, account, snapshot.GachaPreview ?? []);
-            WriteMonsterBook(connection, transaction, account, snapshot.MonsterBook);
-            WriteGuild(connection, transaction, account, snapshot.Guild);
-            WriteGuildBuilds(connection, transaction, account, snapshot.GuildBuilds);
-            WriteGuildRanks(connection, transaction, account, snapshot.GuildRanks);
-            WriteTowerRoles(connection, transaction, account, snapshot.TowerRoles);
-            WriteTowerCoords(connection, transaction, account, snapshot.TowerCoords);
-            WriteProgressives(connection, transaction, account, snapshot.Progressives);
-            WriteCounts(connection, transaction, "save_mall_bought", account, snapshot.MallBought);
-            WriteAirshipGates(connection, transaction, account, snapshot.AirshipGates);
-            WriteAirshipCabins(connection, transaction, account, snapshot.AirshipCabins);
-            WriteCounts(connection, transaction, "save_carnival_received", account, snapshot.CarnivalReceived);
-            WriteCounts(connection, transaction, "save_carnival_counter", account, snapshot.CarnivalCounters);
-            WriteSettledTriggers(connection, transaction, account, snapshot.SettledTriggers);
-            WriteSeenTutorials(connection, transaction, account, snapshot.SeenTutorials);
-            WriteDeployments(connection, transaction, account, snapshot.Deployments);
-            WriteTeams(connection, transaction, account, snapshot.Teams ?? []);
-            WriteKizuna(connection, transaction, account, snapshot.Kizuna ?? []);
-            // Same transaction as the bags/quests above: a mid-battle item use can never be saved
-            // without the action that spent it, or the other way round.
-            WriteBattle(connection, transaction, account, snapshot.BattleResume);
+            if (Changed("save_role"))
+            {
+                DeleteTable("save_role");
+                WriteRoles(connection, transaction, account, snapshot);
+            }
+            if (Changed("save_craft"))
+            {
+                DeleteTable("save_craft");
+                WriteCrafts(connection, transaction, account, snapshot.Crafts);
+            }
+            if (Changed("save_attr_bonus"))
+            {
+                DeleteTable("save_attr_bonus");
+                WriteAttrBonuses(connection, transaction, account, snapshot.AttrBonuses);
+            }
+            if (Changed("save_star_plate"))
+            {
+                DeleteTable("save_star_plate");
+                DeleteTable("save_star_plate_slot");
+                DeleteTable("save_star_plate_socket");
+                WriteStarPlates(connection, transaction, account, snapshot.StarPlates);
+            }
+            if (Changed("save_star_stone"))
+            {
+                DeleteTable("save_star_stone");
+                WriteStarStones(connection, transaction, account, snapshot.StarStones);
+            }
+            if (Changed("save_quest_kill"))
+            {
+                DeleteTable("save_quest_kill");
+                foreach (var kill in snapshot.QuestKills)
+                {
+                    using var insert = Command(connection, transaction, """
+                        INSERT INTO save_quest_kill (account, quest_id, mob_id, count)
+                        VALUES (@account, @questId, @mobId, @count)
+                        """);
+                    AddWithValue(insert, "@account", account);
+                    AddWithValue(insert, "@questId", kill.QuestId);
+                    AddWithValue(insert, "@mobId", kill.MobId);
+                    AddWithValue(insert, "@count", kill.Count);
+                    insert.ExecuteNonQuery();
+                }
+            }
+            CountsIf("save_item", "save_item", snapshot.Items);
+            CountsIf("save_storage_item", "save_storage_item", snapshot.StorageItems ?? []);
+            CountsIf("save_currency", "save_currency", snapshot.ExtraCurrencies);
+            CountsIf("save_training_entrance", "save_training_entrance", snapshot.TrainingEntrance);
+            CountsIf("save_training_day_entrance", "save_training_day_entrance", snapshot.TrainingEntranceDay ?? []);
+            CountsIf("save_training_reward", "save_training_reward", snapshot.TrainingReward);
+            if (Changed("save_login_bonus"))
+            {
+                DeleteTable("save_login_bonus");
+                WriteLoginBonuses(connection, transaction, account, snapshot.LoginBonuses);
+            }
+            if (Changed("save_mail"))
+            {
+                DeleteTable("save_mail");
+                WriteMails(connection, transaction, account, snapshot.Mails);
+            }
+            if (Changed("save_orbment"))
+            {
+                DeleteTable("save_orbment");
+                DeleteTable("save_orbment_socket");
+                WriteOrbments(connection, transaction, account, snapshot.Orbments);
+            }
+            if (Changed("save_innate_equipment"))
+            {
+                DeleteTable("save_innate_equipment");
+                WriteInnateEquipment(connection, transaction, account, snapshot.InnateEquipment);
+            }
+            if (Changed("save_worn_equipment"))
+            {
+                DeleteTable("save_worn_equipment");
+                WriteWornEquipment(connection, transaction, account, snapshot.WornEquipment);
+            }
+            if (Changed("save_item_wear"))
+            {
+                DeleteTable("save_item_wear");
+                WriteItemWear(connection, transaction, account, snapshot.ItemWearCounts);
+            }
+            if (Changed("save_item_enhancement"))
+            {
+                DeleteTable("save_item_enhancement");
+                WriteItemEnhancements(connection, transaction, account, snapshot.ItemEnhancements);
+            }
+            if (Changed("save_quartz"))
+            {
+                DeleteTable("save_quartz");
+                WriteQuartzCells(connection, transaction, account, snapshot.QuartzCells);
+            }
+            CountsIf("save_shop_sold", "save_shop_sold", snapshot.ShopSold);
+            CountsIf("save_free_ap", "save_free_ap", snapshot.FreeApReceived);
+            CountsIf("save_achievement", "save_achievement", snapshot.Achievements);
+            CountsIf("save_achievement_claim", "save_achievement_claim", snapshot.AchievementClaims);
+            if (Changed("save_notification"))
+            {
+                DeleteTable("save_notification");
+                WriteNotifications(connection, transaction, account, snapshot.Notifications);
+            }
+            CountsIf("save_gacha_pull", "save_gacha_pull", snapshot.GachaPulls);
+            if (Changed("save_gacha_role"))
+            {
+                DeleteTable("save_gacha_role");
+                WriteGachaRoles(connection, transaction, account, snapshot.GachaHistory);
+            }
+            if (Changed("save_gacha_ever"))
+            {
+                DeleteTable("save_gacha_ever");
+                WriteGachaEver(connection, transaction, account, snapshot.GachaEver);
+            }
+            CountsIf("save_gacha_progress", "save_gacha_progress", snapshot.GachaProgress ?? []);
+            CountsIf("save_gacha_daily", "save_gacha_daily", snapshot.GachaDaily ?? []);
+            if (Changed("save_gacha_perfect"))
+            {
+                DeleteTable("save_gacha_perfect");
+                WriteGachaPerfect(connection, transaction, account, snapshot.GachaPerfect ?? []);
+            }
+            if (Changed("save_gacha_preview"))
+            {
+                DeleteTable("save_gacha_preview");
+                WriteGachaPreview(connection, transaction, account, snapshot.GachaPreview ?? []);
+            }
+            if (Changed("save_monster_book"))
+            {
+                DeleteTable("save_monster_book");
+                WriteMonsterBook(connection, transaction, account, snapshot.MonsterBook);
+            }
+            if (Changed("save_guild"))
+            {
+                DeleteTable("save_guild");
+                WriteGuild(connection, transaction, account, snapshot.Guild);
+            }
+            if (Changed("save_guild_build"))
+            {
+                DeleteTable("save_guild_build");
+                WriteGuildBuilds(connection, transaction, account, snapshot.GuildBuilds);
+            }
+            if (Changed("save_guild_rank"))
+            {
+                DeleteTable("save_guild_rank");
+                WriteGuildRanks(connection, transaction, account, snapshot.GuildRanks);
+            }
+            if (Changed("save_tower_team"))
+            {
+                DeleteTable("save_tower_team");
+                WriteTowerRoles(connection, transaction, account, snapshot.TowerRoles);
+            }
+            if (Changed("save_tower_deploy"))
+            {
+                DeleteTable("save_tower_deploy");
+                WriteTowerCoords(connection, transaction, account, snapshot.TowerCoords);
+            }
+            if (Changed("save_progressive"))
+            {
+                DeleteTable("save_progressive");
+                WriteProgressives(connection, transaction, account, snapshot.Progressives);
+            }
+            CountsIf("save_mall_bought", "save_mall_bought", snapshot.MallBought);
+            if (Changed("save_airship_gate"))
+            {
+                DeleteTable("save_airship_gate");
+                WriteAirshipGates(connection, transaction, account, snapshot.AirshipGates);
+            }
+            if (Changed("save_airship_cabin"))
+            {
+                DeleteTable("save_airship_cabin");
+                WriteAirshipCabins(connection, transaction, account, snapshot.AirshipCabins);
+            }
+            CountsIf("save_carnival_received", "save_carnival_received", snapshot.CarnivalReceived);
+            CountsIf("save_carnival_counter", "save_carnival_counter", snapshot.CarnivalCounters);
+            if (Changed("save_settled_trigger"))
+            {
+                DeleteTable("save_settled_trigger");
+                WriteSettledTriggers(connection, transaction, account, snapshot.SettledTriggers);
+            }
+            if (Changed("save_tutorial"))
+            {
+                DeleteTable("save_tutorial");
+                WriteSeenTutorials(connection, transaction, account, snapshot.SeenTutorials);
+            }
+            if (Changed("save_deployment"))
+            {
+                DeleteTable("save_deployment");
+                WriteDeployments(connection, transaction, account, snapshot.Deployments);
+            }
+            if (Changed("save_team"))
+            {
+                DeleteTable("save_team");
+                WriteTeams(connection, transaction, account, snapshot.Teams ?? []);
+            }
+            if (Changed("save_kizuna"))
+            {
+                DeleteTable("save_kizuna");
+                WriteKizuna(connection, transaction, account, snapshot.Kizuna ?? []);
+            }
+            if (Changed("save_battle"))
+                WriteBattle(connection, transaction, account, snapshot.BattleResume);
 
             transaction.Commit();
+            _tableSignatures[account] = currentSigs;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private static Dictionary<string, string> BuildTableSignatures(PlayerProgressSnapshot snapshot)
+    {
+        static string Sig(object? value) => JsonSerializer.Serialize(value);
+        return new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["save_quest"] = Sig(snapshot.Quests),
+            ["save_role"] = Sig(new object?[] { snapshot.OwnedRoles, snapshot.RoleDesigns, snapshot.RoleGrowth, snapshot.LockedRoles }),
+            ["save_craft"] = Sig(snapshot.Crafts),
+            ["save_attr_bonus"] = Sig(snapshot.AttrBonuses),
+            ["save_star_plate"] = Sig(snapshot.StarPlates),
+            ["save_star_stone"] = Sig(snapshot.StarStones),
+            ["save_quest_kill"] = Sig(snapshot.QuestKills),
+            ["save_item"] = Sig(snapshot.Items),
+            ["save_storage_item"] = Sig(snapshot.StorageItems ?? []),
+            ["save_currency"] = Sig(snapshot.ExtraCurrencies),
+            ["save_training_entrance"] = Sig(snapshot.TrainingEntrance),
+            ["save_training_day_entrance"] = Sig(snapshot.TrainingEntranceDay ?? []),
+            ["save_training_reward"] = Sig(snapshot.TrainingReward),
+            ["save_login_bonus"] = Sig(snapshot.LoginBonuses),
+            ["save_mail"] = Sig(snapshot.Mails),
+            ["save_orbment"] = Sig(snapshot.Orbments),
+            ["save_innate_equipment"] = Sig(snapshot.InnateEquipment),
+            ["save_worn_equipment"] = Sig(snapshot.WornEquipment),
+            ["save_item_wear"] = Sig(snapshot.ItemWearCounts),
+            ["save_item_enhancement"] = Sig(snapshot.ItemEnhancements),
+            ["save_quartz"] = Sig(snapshot.QuartzCells),
+            ["save_shop_sold"] = Sig(snapshot.ShopSold),
+            ["save_free_ap"] = Sig(snapshot.FreeApReceived),
+            ["save_achievement"] = Sig(snapshot.Achievements),
+            ["save_achievement_claim"] = Sig(snapshot.AchievementClaims),
+            ["save_notification"] = Sig(snapshot.Notifications),
+            ["save_gacha_pull"] = Sig(snapshot.GachaPulls),
+            ["save_gacha_role"] = Sig(snapshot.GachaHistory),
+            ["save_gacha_ever"] = Sig(snapshot.GachaEver),
+            ["save_gacha_progress"] = Sig(snapshot.GachaProgress ?? []),
+            ["save_gacha_daily"] = Sig(snapshot.GachaDaily ?? []),
+            ["save_gacha_perfect"] = Sig(snapshot.GachaPerfect ?? []),
+            ["save_gacha_preview"] = Sig(snapshot.GachaPreview ?? []),
+            ["save_monster_book"] = Sig(snapshot.MonsterBook),
+            ["save_guild"] = Sig(snapshot.Guild),
+            ["save_guild_build"] = Sig(snapshot.GuildBuilds),
+            ["save_guild_rank"] = Sig(snapshot.GuildRanks),
+            ["save_tower_team"] = Sig(snapshot.TowerRoles),
+            ["save_tower_deploy"] = Sig(snapshot.TowerCoords),
+            ["save_progressive"] = Sig(snapshot.Progressives),
+            ["save_mall_bought"] = Sig(snapshot.MallBought),
+            ["save_airship_gate"] = Sig(snapshot.AirshipGates),
+            ["save_airship_cabin"] = Sig(snapshot.AirshipCabins),
+            ["save_carnival_received"] = Sig(snapshot.CarnivalReceived),
+            ["save_carnival_counter"] = Sig(snapshot.CarnivalCounters),
+            ["save_settled_trigger"] = Sig(snapshot.SettledTriggers),
+            ["save_tutorial"] = Sig(snapshot.SeenTutorials),
+            ["save_deployment"] = Sig(snapshot.Deployments),
+            ["save_team"] = Sig(snapshot.Teams ?? []),
+            ["save_kizuna"] = Sig(snapshot.Kizuna ?? []),
+            ["save_battle"] = Sig(snapshot.BattleResume),
+        };
+    }
+
+    /// <summary>
+    /// Battle-turn persistence: only the action-level resume row moves between turns, so write
+    /// save_battle alone instead of rewriting the account's 40 tables. Returns false when the
+    /// account has no save_player row yet (caller falls back to a full save).
+    /// </summary>
+    public async Task<bool> SaveBattleAsync(string account, BattleResumeState? battle, CancellationToken ct)
+    {
+        if (_path is null) return true;
+        await _gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            using var connection = Open(_path);
+            using var transaction = connection.BeginTransaction();
+            using (var check = Command(connection, transaction, "SELECT 1 FROM save_player WHERE account = @account"))
+            {
+                AddWithValue(check, "@account", account);
+                if (check.ExecuteScalar() is null) return false;
+            }
+            WriteBattle(connection, transaction, account, battle);
+            transaction.Commit();
+            var sigs = _tableSignatures.GetOrAdd(account, _ => new Dictionary<string, string>(StringComparer.Ordinal));
+            lock (sigs) sigs["save_battle"] = JsonSerializer.Serialize(battle);
+            return true;
         }
         finally
         {

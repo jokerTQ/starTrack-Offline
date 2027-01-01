@@ -72,6 +72,7 @@ namespace Game.Console
 				_grid.AddChild(consoleTabBtn.transform);
 			}
 			InstallSaveConsole();
+			InstallBattleExitConsole();
 		}
 
 		/// <summary>
@@ -129,6 +130,67 @@ namespace Game.Console
 				// 存档页是运行时拼的，任何异常都只跳过这一页，不能把 Start 里其它页签的初始化带崩。
 				Debug.LogWarning("save console: install failed: " + ex);
 				Transform broken = transform.Find("8 SaveConsole");
+				if (broken != null)
+				{
+					Object.Destroy(broken.gameObject);
+				}
+			}
+		}
+
+		/// <summary>
+		/// 运行时拼出「退出」页（Game.Console.Battle.UIBattleExitConsole）：测试卡死时的应急退出，
+		/// 发 `battle exit` 让服务端放弃当前战斗并清恢复记录，然后客户端自动重启回登录页。
+		/// </summary>
+		private void InstallBattleExitConsole()
+		{
+			if (_consoles == null || _consoles.Count == 0 || _prefabBtn == null)
+			{
+				return;
+			}
+			if (transform.Find("10 BattleExitConsole") != null)
+			{
+				return;
+			}
+			GameObject serverConsole = null;
+			GameObject titanConsole = null;
+			for (int i = 0; i < _consoles.Count; i++)
+			{
+				if (_consoles[i] == null)
+				{
+					continue;
+				}
+				if (_consoles[i].name == "7 ServerConsole")
+				{
+					serverConsole = _consoles[i];
+				}
+				else if (_consoles[i].name == "1 TitanConsole")
+				{
+					titanConsole = _consoles[i];
+				}
+			}
+			if (serverConsole == null || titanConsole == null)
+			{
+				Debug.LogWarning("battle exit console: templates not found");
+				return;
+			}
+			Transform bgTemplate = serverConsole.transform.Find("Sprite_bg");
+			Transform buttonTemplate = titanConsole.transform.Find("Console/enter_btn");
+			if (bgTemplate == null || buttonTemplate == null)
+			{
+				Debug.LogWarning("battle exit console: templates not found");
+				return;
+			}
+			UIPanel panelTemplate = serverConsole.GetComponent<UIPanel>();
+			try
+			{
+				Game.Console.Battle.UIBattleExitConsole exitConsole =
+					Game.Console.Battle.UIBattleExitConsole.Create(transform, bgTemplate.gameObject, buttonTemplate.gameObject, panelTemplate);
+				AddRuntimeConsole(exitConsole.gameObject, "退出");
+			}
+			catch (System.Exception ex)
+			{
+				Debug.LogWarning("battle exit console: install failed: " + ex);
+				Transform broken = transform.Find("10 BattleExitConsole");
 				if (broken != null)
 				{
 					Object.Destroy(broken.gameObject);

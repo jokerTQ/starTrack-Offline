@@ -1404,6 +1404,9 @@ public sealed class PlayerProgressStore(ProgressRepository repository, ILogger<P
         /// <summary>Fingerprint of what is durably in the database right now, not of what was last offered.</summary>
         public string? Written { get; set; }
 
+        /// <summary>Serialized save_battle payload already written for this account.</summary>
+        public string? WrittenBattle { get; set; }
+
         public bool Warned { get; set; }
 
         /// <summary>
@@ -1513,6 +1516,7 @@ public sealed class PlayerProgressStore(ProgressRepository repository, ILogger<P
             // A brand-new account is fingerprinted against its own seeded state so that nothing is
             // written until the player actually changes something.
             entry.Written = Fingerprint(entry.Progress);
+            entry.WrittenBattle = SerializeBattle(entry.Progress.BattleResume);
             entry.Loaded = true;
         }
 
@@ -1807,6 +1811,29 @@ public sealed class PlayerProgressStore(ProgressRepository repository, ILogger<P
     public Task FlushAsync(string account, PlayerProgress progress, CancellationToken ct) =>
         WriteAsync(account, progress, force: true, ct);
 
+    private static string SerializeBattle(BattleResumeState? battle) =>
+        battle is null ? "" : JsonSerializer.Serialize(battle);
+
+    /// <summary>
+    /// Saves only the live fight's resume row (save_battle). Called after battle turn RPCs, whose
+    /// only persistent change is the action snapshot; a full snapshot/rewrite here costs seconds
+    /// on the offline Android runtime. Returns false when no save_player row exists yet, so the
+    /// caller can fall back to a normal full flush.
+    /// </summary>
+    public async Task<bool> SaveBattleOnlyIfChangedAsync(string account, PlayerProgress progress, CancellationToken ct)
+    {
+        if (!repository.IsEnabled) return true;
+        var key = Key(account);
+        if (!_players.TryGetValue(key, out var entry)) return true;
+        var battle = progress.BattleResume;
+        var signature = SerializeBattle(battle);
+        if (entry.WrittenBattle == signature) return true;
+        var saved = await repository.SaveBattleAsync(key, battle, ct).ConfigureAwait(false);
+        if (!saved) return false;
+        entry.WrittenBattle = signature;
+        return true;
+    }
+
     private async Task WriteAsync(string account, PlayerProgress progress, bool force, CancellationToken ct)
     {
         if (!repository.IsEnabled) return;
@@ -1821,6 +1848,7 @@ public sealed class PlayerProgressStore(ProgressRepository repository, ILogger<P
         {
             await repository.SaveAsync(key, snapshot, ct).ConfigureAwait(false);
             entry.Written = fingerprint;
+            entry.WrittenBattle = SerializeBattle(progress.BattleResume);
             logger.LogInformation("saved progress for {Account}", key);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
