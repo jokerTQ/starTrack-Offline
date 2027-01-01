@@ -30,7 +30,7 @@ sha256（2026-12-29，**v0.0.7**：修正开服固定招募链——删除错误
 
 sha256（2026-12-29，**v0.0.9 / vc328**：游击士的考核计划七日签到——第 2/3/5/7 天赠送角色改为 5★（1805 克萝蒂亚 / 4605 罗伊德 / 2605 尤莉亚 / 4705 艾莉，第 2/3/5/7 天新增 group 8 专用邮件/礼盒 70000005/6，不动 group 2）；箱子等级从误填的星级改为合法 0/1/2（角色日全部 grade=2 高箱），修「送角色那几天不显示箱子」；design 新包 `design_bin_1_1700000197` + `holderVersion=1586316138`，第一层热更 `patch` r2 已发 3 个文件。GM 控制台「存档」页新增「导出存档 / 导入存档」：导出当前账号整份进度到 `Android/data/com.bilibili.xzgj.offline/files/StartTrackSaves/StarTrack-save-<账号>-<时间>.json`，导入自动取该目录最新 `.json`（校验 schema + sha256 + snapshot format）覆盖当前账号并回登录页；GM 命令 `save export`、`save import [file]`（`Saves:TransferDir`）。版本号 **vc328**（跳过已装在手机上的 vc326/vc327 测试包，否则更新检查判 `versionCode <= 当前` 不提示）；发布只带**一份 STP2 通用补丁** `StarTrack-Offline-1.2.8-universal-vc328.stap`（24.59 MB，sha256 `136686EA2E43BD4B6E14162DFB8DD3B5638690AA0CC0D7E38D94C715D1FF5CC1`，4425 REF / 14 DATA，实测可从测试 vc326/vc327 还原出逐字节一致 vc328；旧的 vc323–vc325 无 STP2 解析器需手动装完整 APK 一次）。**未上模拟器/真机复测**）：`9BFF2E8EDE6F2781C18C19085F2BC7C751DA0696849F061A7106FB4736244518`（1,549,751,886 字节 / 1478.0 MB；`package com.bilibili.xzgj.offline` / label `英雄传说：星之轨迹 离线版` / versionCode **328** versionName 1.2.8；zip 含 `assets/patchroot/design/design_bin_1_1700000197.unity3d`、`holderVersion 1586316138`；精简 patchroot 358 文件）
 
-**手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（5 个权限 Allow、开头动画、110 MB 更新确认、用户协议、公告）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
+**手机上怎么用**：装这个 APK → 点桌面「英雄传说：星之轨迹 离线版」图标 → 过一遍官服固有的一次性弹窗（开头动画、110 MB 更新确认、用户协议、公告；启动权限页已去掉，Android 13+ 可能只弹一次通知权限，可拒绝、不影响游戏）→ 登录页（首次安装预填本地账号 `player` / `player`）→ 自己点「登入」进游戏。
 
 - **换账号 / 建新号**：点一下账号框或密码框，会弹 Android 系统原生输入对话框（系统 AlertDialog + 输入框），打完点「确定」写回；改个新账号名 + 密码点「登入」，离线服务端首次登录自动建号（日志 `account <名字> claimed at first sign-in`），每个号独立存档；密码输错弹「无效的ID或者密码。」留在登录页。
 - 「记住账号」勾着时会把最后一次点的账号密码记下来，下次启动登录页直接带出来，仍需手点「登入」（不再写死自动登录）。
@@ -209,6 +209,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
   - **vc326 → vc327（STP2，只给通用补丁）**：`update-327.json` 只有 `universal`、不含 `patches`；启动日志 `apk update check: installed vc=326` → 下载 `universal-vc327.stap` 24,524,259 字节（4425 `REF` / 13 `DATA`）→ `apk update prepared: vc=327 session=736865319 patch=24524259 bytes` → 游戏内自动弹就绪窗「新版本 v1.2.8（vc327）已下载并校验完成。增量包 23.4 MB 覆盖安装不会清除存档。」→ 点「立即安装」→ 系统确认“更新现有应用、数据不会丢失” → INSTALL 后 2s 内 `versionCode=327`；新版本启动后 `ready.json` 自动清理、`startrack.db` 保留、不再重复下载（`installed vc=327`）。
   - **vc325 → vc326（过渡版 STP1）**：`update-326.json` 只带 `patches[fromVersionCode=325]`（STP1 18,505,512 字节）；`apk update prepared: vc=326 session=1453349460 patch=18505512 bytes` → 同样就绪弹窗/系统确认 → 覆盖安装成功 `versionCode=325→326`。
   - 测试注意：模拟器本地 `adb reverse` 快速下发 ~20MB 补丁时连接尾部易被截断，客户端报 `unexpected end of stream` 并安全放弃；测试服务端发完数据后保持连接数秒即可（真实 GitHub 下载无此问题）。`/data` 要留足空间（旧 `vmdl*.tmp` 会话目录每个 1.4GB，空间不足时系统确认点 INSTALL 会静默失败并清掉会话，重启游戏会重新下载）。
+- 2027-01-01 权限精简后重打测试包 `work/test-perms-vc335.apk`（基于当时工作区 client.apk/host apk，versionCode 335 / versionName 1.3.1，sha256 `EB36CDD0C0AE62372661BF1EB677C5F05C1189580DEBE3DF5A23325A37D22EC8`）：`aapt2 dump permissions` 只剩 8 项（`WAKE_LOCK`、`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_SPECIAL_USE`、`POST_NOTIFICATIONS`、`REQUEST_INSTALL_PACKAGES`、`INTERNET`、`ACCESS_NETWORK_STATE`、`ACCESS_WIFI_STATE`）；`aapt2 dump badging` 的 `launchable-activity` 为 `com.bilibili.xzgj.MainActivity`（不再经 `AskPermissionActivity2` 权限页），`nfc.hce`/蓝牙/麦克风等隐含特性消失；`apksigner verify` 通过、证书仍为离线版 `ba03319e…858373`。**未上模拟器/真机复测**（仅清单级+签名验证）。
 
 ## 已修的关键 bug（合并版）
 
@@ -284,6 +285,15 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts\build_merged_apk.ps1   # �
 13. **v0.0.3 包体退回为“宿主外壳+内嵌客户端”，导致装不上覆盖、旧存档不可见（v0.0.4 已修）**：
    - 原因：v0.0.3 为把 `assets/data` overlay 打进包，直接跑了遗留脚本 `build_server_apk.ps1`（输出同名 `dist\StarTrack-Offline-1.2.8.apk`，实为 `com.startrack.offline.server` + debug keystore 签名 + 内嵌 `com.bilibili.xzgj`），而不是给 `merge_into_client_apk.py` 补 `assets/data/**` 合并后跑 `build_merged_apk.ps1`。包名/签名都变 → 不能覆盖旧版 `com.bilibili.xzgj.offline`，新包存档在 `com.startrack.offline.server` 沙盒里看不到旧档。
    - 修复：`merge_into_client_apk.py` 现合并宿主 `assets/data/*` 到单包；`OfflineServerRuntime.ReleaseDataOverlays` 跳过客户端自带的 `assets/data/battle_asset/` 目录（并对单文件容错），避免 `Assets.Open` 抛异常挡住后续 overlay；`build_server_apk.ps1` 改为只产合并模板（不内嵌 client/patchroot、不写 dist）；`build_merged_apk.ps1` 重打 v0.0.4（sh `0313C0E7…21BDE4`）。
+
+14. **权限精简 + 启动不再经过 AskPermissionActivity2 权限页（2027-01-01）**：
+   - 现象/风险：官方包声明了 20 多项权限；启动页 `AskPermissionActivity2` 对 `Permission.ALL`（37 个权限字符串，含大量未声明权限/受限权限）一次性 `requestPermissions`，第一次启动要连点 5 个危险权限（手机状态/电话、麦克风、存储×2、账户）。其中 `READ_PHONE_STATE`/`RECORD_AUDIO`/`GET_ACCOUNTS`/存储等离线版实际都不用；Android 16 受限权限（此前 `RECEIVE_SMS`）或部分 OEM 对全量权限请求的回调异常会让 Unity 起不来 → 黑屏。
+   - 修复：
+     - 新增 `scripts/offline_permissions.py` 统一维护「离线版用不到的权限/特性」名单：`READ_PHONE_STATE`、`RECEIVE_SMS`、`RECORD_AUDIO`、`READ/WRITE_EXTERNAL_STORAGE`、`GET/MANAGE_ACCOUNTS`、`SYSTEM_ALERT_WINDOW`、`WRITE_SETTINGS`、`READ_LOGS`、`GET_TASKS`、`CHANGE_CONFIGURATION`、`CHANGE_NETWORK_STATE`、`CHANGE_WIFI_STATE`、`NFC`、`SMARTCARD`、`BLUETOOTH(_ADMIN)` 以及 `uses-feature android.hardware.nfc.hce`。
+     - `patch_manifest_sdk.py`（客户端清单阶段）与 `merge_into_client_apk.py`（合并清单阶段）都按这份名单删除；`merge_into_client_apk.py` 还把 `MAIN/LAUNCHER` intent-filter 从 `AskPermissionActivity2` 移到 Unity 的 `MainActivity`，启动直接进游戏，不再弹权限页（`AskPermissionActivity2` 保留为无入口死组件）。
+     - 保留 8 项：`INTERNET`（本机 127.0.0.1 回环服务端）、`ACCESS_NETWORK_STATE`/`ACCESS_WIFI_STATE`（启动网络状态检测）、`WAKE_LOCK`、`FOREGROUND_SERVICE`/`FOREGROUND_SERVICE_SPECIAL_USE`（`:offline` 前台服务）、`POST_NOTIFICATIONS`（更新通知）、`REQUEST_INSTALL_PACKAGES`（APK 增量更新安装）。
+   - 依据：SDK 里 `getDeviceId`/`getLine1Number`/wifi 等都有 try/catch；账号/蓝牙/NFC 没有任何业务调用；离线版只写应用专属目录 `Android/data/com.bilibili.xzgj.offline/files`（API 19+ 免存储权限）；语音聊天只在 `Game.Talk` 用到且离线不用。
+   - 验证：`work/test-perms-vc335.apk`（基于当时工作区产物）`aapt2 dump permissions` 只剩上述 8 项、`launchable-activity` 为 `MainActivity`、`apksigner verify` 通过；**未上模拟器/真机复测**。
 
 ## 已知限制 / 待验证
 

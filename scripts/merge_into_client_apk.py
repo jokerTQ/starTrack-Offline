@@ -29,6 +29,7 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import axml  # noqa: E402
+from offline_permissions import UNNEEDED_FEATURES, UNNEEDED_PERMISSIONS  # noqa: E402
 
 ANDROID_NS = "http://schemas.android.com/apk/res/android"
 RES_LABEL = 0x01010001
@@ -51,6 +52,11 @@ SERVICE_NAME = "com.startrack.offline.server.OfflineService"
 # 必须和 MonoRuntimeProvider 同在 :offline 进程，否则主进程（Unity）里没有 Mono 运行时。
 UPDATE_ACTIVITY_NAME = "com.startrack.offline.server.UpdateInstallActivity"
 PROVIDER_AUTHORITY_SUFFIX = ".mono.MonoRuntimeProvider.__mono_init__"
+# 官方启动页 AskPermissionActivity2 会对 Permission.ALL（37 个权限，含大量未声明权限/受限权限）
+# 一次性 requestPermissions，部分机型/OEM 上权限回调不返回会让 Unity 永远起不来（黑屏）。
+# 离线版把 MAIN/LAUNCHER 直接挂到它拿完权限后本来就要跳转的 Unity MainActivity 上，启动不再经过权限页。
+LAUNCHER_SOURCE_ACTIVITY = "com.bilibili.xzgj.AskPermissionActivity2"
+LAUNCHER_TARGET_ACTIVITY = "com.bilibili.xzgj.MainActivity"
 
 EXTRA_PERMISSIONS = [
     "android.permission.WAKE_LOCK",
@@ -75,6 +81,94 @@ def attr_template(host_ax, elem_name, attr_name):
 def patch_manifest(client_bytes, host_bytes, new_package=None, version_code=None, version_name=None):
     ax = axml.parse(client_bytes)
     host_ax = axml.parse(host_bytes)
+
+    def attr_str(nd, attr_name):
+        """android:<attr_name> (or plain attr_name) string value of a node, or None."""
+        for a in nd.attrs:
+            rid = ax.res_id_of_attr(a.name)
+            if (rid == RES_NAME or ax.s(a.name) == attr_name) and a.data_type == axml.TYPE_STRING:
+                return ax.s(a.data)
+        return None
+
+    # ---- 删除离线单机版用不到的权限 / 硬件特性（统一名单见 offline_permissions.py） ----
+    drop = set()
+    removed = []
+    i = 0
+    while i < len(ax.nodes):
+        nd = ax.nodes[i]
+        tag = ax.s(nd.name) if nd.kind == "start" else None
+        if tag in ("uses-permission", "uses-permission-sdk-23", "uses-feature"):
+            end = axml.find_end_of(ax, i)
+            name = attr_str(nd, "name")
+            unwanted = (name in UNNEEDED_FEATURES) if tag == "uses-feature" else (name in UNNEEDED_PERMISSIONS)
+            if unwanted:
+                drop.update(range(i, end + 1))
+                removed.append(name)
+            i = end + 1
+        else:
+            i += 1
+    if drop:
+        ax.nodes = [nd for idx, nd in enumerate(ax.nodes) if idx not in drop]
+        print("dropped permissions/features: %s" % ", ".join(sorted(set(removed))))
+
+    # ---- 启动跳过 AskPermissionActivity2 权限页：把 MAIN/LAUNCHER intent-filter 移到 MainActivity ----
+    def find_activity(class_name):
+        for idx, nd in enumerate(ax.nodes):
+            if nd.kind == "start" and ax.s(nd.name) == "activity" and attr_str(nd, "name") == class_name:
+                return idx
+        return -1
+
+    def is_launcher_filter(start, end):
+        has_main = has_launcher = False
+        for k in range(start + 1, end):
+            n2 = ax.nodes[k]
+            if n2.kind == "start" and ax.s(n2.name) in ("action", "category"):
+                v = attr_str(n2, "name")
+                if v == "android.intent.action.MAIN":
+                    has_main = True
+                elif v == "android.intent.category.LAUNCHER":
+                    has_launcher = True
+        return has_main and has_launcher
+
+    src = find_activity(LAUNCHER_SOURCE_ACTIVITY)
+    dst = find_activity(LAUNCHER_TARGET_ACTIVITY)
+    if src >= 0 and dst >= 0:
+        src_end = axml.find_end_of(ax, src)
+        ranges = []
+        i = src + 1
+        while i < src_end:
+            nd = ax.nodes[i]
+            if nd.kind == "start" and ax.s(nd.name) == "intent-filter":
+                end = axml.find_end_of(ax, i)
+                if is_launcher_filter(i, end):
+                    ranges.append((i, end))
+                i = end + 1
+            else:
+                i += 1
+        if ranges:
+            moved = []
+            drop = set()
+            for s, e in ranges:
+                moved.extend(ax.nodes[s:e + 1])
+                drop.update(range(s, e + 1))
+            ax.nodes = [nd for idx, nd in enumerate(ax.nodes) if idx not in drop]
+            dst = find_activity(LAUNCHER_TARGET_ACTIVITY)
+            dst_end = axml.find_end_of(ax, dst)
+            target_has = False
+            i = dst + 1
+            while i < dst_end:
+                nd = ax.nodes[i]
+                if nd.kind == "start" and ax.s(nd.name) == "intent-filter":
+                    end = axml.find_end_of(ax, i)
+                    if is_launcher_filter(i, end):
+                        target_has = True
+                    i = end + 1
+                else:
+                    i += 1
+            if not target_has:
+                ax.nodes[dst_end:dst_end] = moved
+                print("launcher activity: %s -> %s (skip permission-gate page)"
+                      % (LAUNCHER_SOURCE_ACTIVITY, LAUNCHER_TARGET_ACTIVITY))
 
     # android namespace uri index (from the document's own namespace declarations)
     ns_idx = None

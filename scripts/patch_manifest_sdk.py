@@ -6,20 +6,25 @@ targetSdkVersion 24..27; 28 (Android 9) clears it while staying on the legacy st
 2020 Unity client uses. Android 9 also blocks cleartext HTTP by default once targetSdk >= 28, so
 `<application android:usesCleartextTraffic="true">` is added in the same binary XML edit.
 
-The shipped manifest also asks for `android.permission.RECEIVE_SMS`. Android 16 leaves that
-restricted permission ungranted for apps installed through the phone's package installer, and
-Unity 4.7's startup permission fragment waits forever for its callback -- the game stays on a
-pure black screen with no scene initialisation. The client never reads SMS, so the
-`<uses-permission>` element is removed from the rebuilt manifest.
+The shipped manifest also asks for `android.permission.RECEIVE_SMS` plus a pile of permissions
+the offline single-player build never uses (phone state, microphone, storage, accounts, NFC,
+Bluetooth, overlay/settings/...). Android 16 leaves restricted permissions ungranted for apps
+installed through the phone's package installer, and the launcher's permission gate can stall
+Unity on a pure black screen. Drop every permission/feature listed in offline_permissions.py
+from the rebuilt manifest (the same list is applied again when merging the host APK).
 
 Usage: python scripts/patch_manifest_sdk.py <apk> <out-manifest-path>
 The caller replaces AndroidManifest.xml in the APK (e.g. with 7z) before zipalign/signing.
 """
 from __future__ import annotations
 
+import os
 import struct
 import sys
 import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from offline_permissions import UNNEEDED_FEATURES, UNNEEDED_PERMISSIONS  # noqa: E402
 
 ATTR_TARGET_SDK = 0x01010270
 ATTR_USES_CLEARTEXT = 0x010104EC
@@ -178,14 +183,20 @@ def patch_manifest(data: bytes) -> tuple[bytes, bool]:
         chunks[app_idx] = (t, bytes(buf))
         changed = True
 
-    # 3) drop <uses-permission android:name="android.permission.RECEIVE_SMS"/>; Android 16
-    #    silently denies SMS to phone-installer apps and Unity 4.7 stalls on that permission.
+    # 3) drop permissions/features the offline build never uses (offline_permissions.py):
+    #    RECEIVE_SMS (Android 16 restricted) and the phone/mic/storage/account/NFC/Bluetooth/...
+    #    pile the official SDK asks for. Keeps the startup permission gate from stalling Unity.
     remove = set()
     for idx, (t, chunk) in enumerate(chunks):
         if t != CHUNK_START_ELEMENT:
             continue
         _, name_idx = struct.unpack_from("<II", chunk, 16)
-        if strings[name_idx] != "uses-permission":
+        tag = strings[name_idx]
+        if tag in ("uses-permission", "uses-permission-sdk-23"):
+            unwanted = UNNEEDED_PERMISSIONS
+        elif tag == "uses-feature":
+            unwanted = UNNEEDED_FEATURES
+        else:
             continue
         base, asize, acount = attrs_of(chunk)
         for j in range(acount):
@@ -194,11 +205,12 @@ def patch_manifest(data: bytes) -> tuple[bytes, bool]:
             res_id = res_ids[aname] if aname < len(res_ids) else 0
             if ((res_id == 0x01010003 or (aname < len(strings) and strings[aname] == "name"))
                     and dtype == 0x03 and value < len(strings)
-                    and strings[value] == "android.permission.RECEIVE_SMS"):
+                    and strings[value] in unwanted):
                 remove.add(idx)
                 if idx + 1 < len(chunks) and chunks[idx + 1][0] == CHUNK_END_ELEMENT:
                     remove.add(idx + 1)
                 changed = True
+                break
     if remove:
         chunks = [item for idx, item in enumerate(chunks) if idx not in remove]
 
@@ -217,7 +229,7 @@ def main() -> int:
     with open(out_path, "wb") as f:
         f.write(patched)
     print(f"manifest: {len(manifest)} -> {len(patched)} bytes; changed={changed} "
-          f"(targetSdk={TARGET_SDK}, usesCleartextTraffic=true, no RECEIVE_SMS)")
+          f"(targetSdk={TARGET_SDK}, usesCleartextTraffic=true, unneeded permissions/features removed)")
     return 0
 
 

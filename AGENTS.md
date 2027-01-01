@@ -20,6 +20,7 @@
 
 ## 数据 / 修复规则
 
+- 离线版清单权限/特性名单统一维护在 `scripts/offline_permissions.py`（`patch_manifest_sdk.py` 与 `merge_into_client_apk.py` 共用）：不要把电话状态/短信/麦克风/存储/账户/悬浮窗/NFC/蓝牙等官方 SDK 权限加回清单；启动入口保持 `MainActivity`（合并脚本会把 `MAIN/LAUNCHER` 从 `AskPermissionActivity2` 权限页移过去），不要恢复启动权限申请页。
 - 能改数据/服务端就不改客户端；客户端改动或 APK 构建/安装需用户当次授权，不自动沿用历史版本的授权。
 - 七日签到（`login_bonus_CNAN` group 8）在离线版设计表与 `src/server/.../login-bonus.json` 中同步维护：送角色必须是 5★（1805/4605/2605/4705/1205），`grade` 只能是箱子等级 0/1/2（角色日全部 2）；重拷 patchroot 后必须重跑 `scripts/patch_login_bonus_display.py` 与 `scripts/patch_login_bonus_rewards.py`。主仓库 `work/login-bonus-custom.json` 仍是旧数据（未动主仓库）。
 - GM 控制台「存档」页的导出/导入：`save export` 写 `Android/data/com.bilibili.xzgj.offline/files/StartTrackSaves/`，`save import [file]` 取该目录最新 `.json`（先校验 schema + payload sha256 + snapshotFormat，再走与读档相同的 ApplyTo/SeedDerived/指纹重置）。服务端传输目录由 `Saves:TransferDir` 配置，桌面服务端留空即禁用。
