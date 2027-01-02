@@ -1,6 +1,6 @@
 # StarTrack-Offline 工作区规则
 
-《英雄传说：星之轨迹》国服 1.2.8 单 APK 离线单机版（包名 `com.bilibili.xzgj.offline`）。结构、构建与已修 bug 见 `README.md`；这里是必须遵守的硬规则。
+《英雄传说：星之轨迹》国服 1.2.8 单 APK 离线单机版（包名 `com.bilibili.xzgj.offline`）。`README.md` 面向用户；架构/构建/热更机制见 `docs/dev/`，版本账本/验证记录/已修 bug 见 `docs/reports/`；这里是必须遵守的硬规则。
 
 ## 第二层 APK 增量更新（发布铁律，勿再犯）
 
