@@ -18,6 +18,11 @@
 5. **历史 Release 清理与命名**：发行 tag 统一用版本号（如 `1.3.1`）；GitHub Releases 的 APK 发行版只保留当前最新一版，发布新版后删除所有旧发行 Release 和 tag（含历史 `v0.0.x`）。资源热更的 `patch-rN` prerelease 是 `patch` 分支 manifest 引用的下载源，不要删。
 6. 本机没有 pwsh 7 时，可把 `scripts/build_merged_apk.ps1` 加 UTF-8 BOM 临时拷贝成 `scripts/_tmp_*.ps1` 用 `powershell.exe` 运行，用完删除临时文件；不要改原脚本编码。
 
+## 国内更新源（测试中）
+
+- 阿里云 ECS 国内更新源（`https://update.sunreal.asia`，实例 `i-2ze26cq60mz6kmpka2yb`）的接入、nginx/证书、暂存清单与待办见 `docs/dev/ecs-update-mirror.md`。
+- 现状只到 ECS 暂存测试源：客户端默认清单仍是 GitHub，GitHub 发布流程和第一层 `patch` 尚未切换；是否切换默认源/改客户端必须用户当次批准。Workbench CLI 凭证在 `~/.workbench/config.json`，不要写入仓库。
+
 ## 数据 / 修复规则
 
 - 离线版清单权限/特性名单统一维护在 `scripts/offline_permissions.py`（`patch_manifest_sdk.py` 与 `merge_into_client_apk.py` 共用）：不要把电话状态/短信/麦克风/存储/账户/悬浮窗/NFC/蓝牙等官方 SDK 权限加回清单；启动入口保持 `MainActivity`（合并脚本会把 `MAIN/LAUNCHER` 从 `AskPermissionActivity2` 权限页移过去），不要恢复启动权限申请页。

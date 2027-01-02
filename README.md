@@ -50,6 +50,7 @@
 - [docs/dev/architecture.md](docs/dev/architecture.md) — 包结构、运行时流程、体积账
 - [docs/dev/build.md](docs/dev/build.md) — 获取官方 APK、源码与脚本清单、构建步骤
 - [docs/dev/hot-update.md](docs/dev/hot-update.md) — 资源热更（第一层）与 APK 增量更新（第二层）机制及发布纪律
+- [docs/dev/ecs-update-mirror.md](docs/dev/ecs-update-mirror.md) — 国内更新源（阿里云 ECS + update.sunreal.asia）：Workbench CLI 接入、nginx/证书、暂存清单与模拟器测试
 - [docs/reports/versions.md](docs/reports/versions.md) — 各版本交付物 sha256 账本
 - [docs/reports/verification-log.md](docs/reports/verification-log.md) — 验证记录与待验证事项
 - [docs/reports/fixed-bugs.md](docs/reports/fixed-bugs.md) — 已修的关键 bug 与根因
